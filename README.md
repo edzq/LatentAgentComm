@@ -1,5 +1,9 @@
 # LatentAgentComm
 
+**December 2026 literature search** · [92 records](data/papers.csv) · [Search methods and coverage](data/search-2026-12-19.md) · [Candidate BibTeX](Survey/candidates.bib)
+
+The December search adds 50 candidates for full-text screening to the 42 references in the [survey draft](Survey/main.tex). The counts below describe the September draft.
+
 > A living survey and evidence map for latent communication between LLM agents
 
 LatentAgentComm tracks how LLM-based agents communicate through continuous internal representations—including embeddings, hidden states, KV caches, modality bridges, and temporary weight updates—instead of relying exclusively on natural-language messages.
