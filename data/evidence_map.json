@@ -649,6 +649,516 @@
     }
    ],
    "note": "The accelerated mode, which has the best accuracy, does not use the source agent: it embeds the Bridge-side task prompt through a vocabulary map, and its accuracies in Table 2 are identical whichever source model is used (e.g. 57.0/45.5 for both Qwen and Llama sources). It therefore delivers the task text, not a message from a sender. In basic mode the Bridge also reads the task prompt itself, so dependence on its output does not show that the source agent's states matter. Missing text, full-input and single-model baselines. Case I.1 shows the Bridge answering correctly while the target fails."
+  },
+  {
+   "key_bib": "arxiv261216395",
+   "id": "2612.16395",
+   "lack": "evidence",
+   "lack_quote": "The sender transmits passage representations; only the receiver sees the question and answer choices.",
+   "lack_line": 363,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "No Message condition on two-hop mapping, RACE and MCTest (single-model run on ARC-C/GSM8K).",
+     "quote": "No Message. The receiver uses only its own context.",
+     "line": 345
+    },
+    "swap": {
+     "v": "yes",
+     "why": "Shuffled State: a real state computed from unrelated evidence, same depth and size, on all evidence tasks; RMS-matched random states are an extra control on the mapping task.",
+     "quote": "Shuffled State. The receiver obtains states from unrelated evidence at the same extraction depth and message capacity.",
+     "line": 350
+    },
+    "text": {
+     "v": "yes",
+     "why": "Only in the reasoning setting (ARC-C, GSM8K, n=64 each): TextMAS agents exchange generated text. In the evidence tasks the only text condition is the full passage.",
+     "quote": "TextMAS exchanges accumulated textual histories.",
+     "line": 2464
+    },
+    "full": {
+     "v": "yes",
+     "why": "Full Text condition on the evidence tasks.",
+     "quote": "Full Text. The receiver directly observes all textual evidence.",
+     "line": 337
+    },
+    "strong": {
+     "v": "no",
+     "why": "Every team uses copies of one frozen model; the 'Single' run is the plain single model, with no matched token or GPU budget. Searched: self-consis, majority, matched, budget, sample.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "yes",
+     "why": "GPU hours and payload in KiB/GiB per method on ARC-C and GSM8K.",
+     "quote": "Tokens and payload are averaged per question, while GPU hours are accumulated over 64 questions.",
+     "line": 1404
+    }
+   },
+   "seeds": "95% CIs from 2,000 paired cluster-bootstrap resamples for the evidence tasks; none for the 64-question reasoning tables (one fixed seed)",
+   "key": [
+    {
+     "claim": "Swap: on the mapping task native states beat shuffled states by 64.06 points (88.28% vs 24.22%; no message 25.00%, full text 89.84%)",
+     "quote": "a message gain of 64.06 percentage points (pp) for native over shuffled states (95% CI [53.13, 75.00]).",
+     "line": 493
+    },
+    {
+     "claim": "Full text: Ouro-2.6B native 89.94% RACE / 97.56% MCTest vs full text 91.41 / 97.66 (Table 2: no message 60.55 / 42.58, shuffled 58.11 / 40.33)",
+     "quote": "mean communication accuracies of 89.94% on RACE and 97.56% on MCTest, approaching full-text accuracies of 91.41% and 97.66%, respectively",
+     "line": 556
+    },
+    {
+     "claim": "Reasoning setting: accuracy gain over the single model is small (Table 6, Ouro-2.6B-Thinking: ARC-C 89.06 single, 93.75 TextMAS, 90.63 NLC-Direct, 95.31 NLC-Generated; GSM8K 96.88, 96.88, 96.88, 98.44)",
+     "quote": "NLC-Direct improves overall reasoning accuracy while generating 10.62% fewer tokens than single-model reasoning",
+     "line": 1557
+    }
+   ],
+   "note": "Main experiments fit the evidence group; Section 5.5 is a separate reasoning setting in which all agents see the same question. There NLC-Direct beats the single model by one question of 64 on ARC-C and ties on GSM8K, and TextMAS beats NLC-Direct on ARC-C (93.75 vs 90.63), all without intervals. Shuffled states score below no message on RACE and MCTest (Qwen3-1.7B on RACE: 45.51 vs 59.38), so gain over shuffled overstates benefit: there native reaches 59.28, no better than no message, despite a 13.77-point gain over shuffled. Huginn gets no gain from the recurrent state; only its input anchor carries the message.",
+   "scope": {
+    "in": true,
+    "why": "Recurrent hidden states of one language-model instance replace states at reserved positions in another instance."
+   },
+   "carrier": "hidden state",
+   "method": "Native Latent Communication (NLC)",
+   "one_line": "Copies the recurrent hidden states of one looped Transformer instance into reserved positions of another instance with the same frozen weights, without training or alignment."
+  },
+  {
+   "key_bib": "arxiv260701308",
+   "id": "2607.01308",
+   "lack": "evidence",
+   "lack_quote": "Each thinker receives only its data fragment; the global query reaches only the judger, after the merge.",
+   "lack_line": 337,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "partial",
+     "why": "The judger with the question and no cache is never run. Nearest: a single agent of the same model that reads ONE fragment as text (5% and 2%), and a control with zero latent steps, where the merged prompt cache is still sent (0%).",
+     "quote": "an agent reading only ta scores 5%, an agent reading only tb scores 2%",
+     "line": 303
+    },
+    "swap": {
+     "v": "no",
+     "why": "No cache from another problem. 'Swap' here means reversing the order of the two fragments of the same problem; 'random' is a random order. Searched: shuffl, mismatch, another problem, unrelated, noise, permut.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "No sender writes text. The 'text-fusion reference' puts the source fragments themselves in one prompt (see full). Searched: TextMAS, debate, message, summary, natural language.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "yes",
+     "why": "One agent reads both fragments and the question as text, on the synthetic benchmark (1.7B, 4B, Llama-3.1-8B), HotpotQA and MuSiQue.",
+     "quote": "a single agent receives both fragments and the question in its prompt, at the same generation budget as the headline cells",
+     "line": 1199
+    },
+    "strong": {
+     "v": "no",
+     "why": "One model throughout. The single agent that reads all the text is the full-text reference; no matched-compute run.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "yes",
+     "why": "Payload per fragment in MB and hash, render and decode times are measured (medians over five problems); there is no end-to-end comparison with sending text.",
+     "quote": "a fragment of 141 cache tokens is a 16.2 MB payload",
+     "line": 696
+    }
+   },
+   "seeds": "three problem draws (n = 300) for the main 1.7B comparison with paired bootstrap CIs, McNemar and Holm correction; most other analyses use one draw",
+   "key": [
+    {
+     "claim": "Full text is better: 1.00 on the synthetic benchmark, while the merged cache loses 4 points (query known) and 14 points (query blind).",
+     "quote": "up 4 pp in query-known and 14 pp in query-blind (seed 42), while output-level PackLLM gives up 45 pp",
+     "line": 1202
+    },
+    {
+     "claim": "HotpotQA (n = 200): merged cache is 0.067 F1 below reading the text, CI [-0.119, -0.018]; on MuSiQue the difference is -0.007 (n.s.).",
+     "quote": "ceiling is detectable: paired per-problem F1 difference CanonicalMerge − C0 is −0.067 [−0.119, −0.018]",
+     "line": 1298
+    },
+    {
+     "claim": "With zero latent steps every cell scores 0.00, although the cached fragment text is still sent.",
+     "quote": "the merged prompt-token state alone is unusable by the judger",
+     "line": 1148
+    }
+   ],
+   "note": "Group disagrees with the provisional label: each sender holds a different fragment that the judger never gets, so lack = evidence. The paper explicitly rejects the same-input design: in its own pilot the second cache added essentially nothing. With Llama-3.1-8B the caches give only 0.40-0.59 against 1.00 for text, and with three fragments flat merging falls to 0.03-0.07 on some families. The 16.2 MB payload is about four orders of magnitude larger than the text. The accuracy claim is parity with the best order of an existing merge, not a gain.",
+   "scope": {
+    "in": true,
+    "why": "KV caches of several agents are merged into the cache from which another agent decodes."
+   },
+   "carrier": "KV cache",
+   "method": "CanonicalMerge",
+   "one_line": "Merges the agents' KV caches in an order set by their content, so the result is identical for any arrival order and duplicates are absorbed."
+  },
+  {
+   "key_bib": "arxiv260500444",
+   "id": "2605.00444",
+   "lack": "evidence",
+   "lack_quote": "each Am perceives a video segment V (m) via a local transformation",
+   "lack_line": 237,
+   "models": "finetuned",
+   "tests": {
+    "none": {
+     "v": "partial",
+     "why": "The coordinator with the question only is not run. The same Qwen3-VL-8B alone is scored, but it watches 16 frames of the whole video, a different input.",
+     "quote": "Compared with the Qwen3-VL-8B, MACF achieves consistent gains of +4.5%, +6.1%, +7.0%, and +7.7%",
+     "line": 736
+    },
+    "swap": {
+     "v": "no",
+     "why": "No tokens from another video or edited tokens are tested. Searched: swap, shuffl, random, mismatch, another, zero, noise.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "MapReduce baseline with Qwen3-VL-8B: agents describe their segment in text for the coordinator.",
+     "quote": "MACF outperforms text-based communication by 20.3%, 18.6%, 9.7%, and 15.9%, respectively.",
+     "line": 812
+    },
+    "full": {
+     "v": "partial",
+     "why": "The receiver model watches the source video itself, but only 16 frames in total against 16 per agent for 6 agents; no run gives it all 96 frames, so this is not an upper bound.",
+     "quote": "The perception budget is specified as the sampled frame number times processing resolution (F × h × w).",
+     "line": 711
+    },
+    "strong": {
+     "v": "yes",
+     "why": "Mixed-backbone setting only (Table 5: Qwen2.5-VL-7B agents, Qwen3-VL-8B coordinator): the strongest model, Qwen3-VL-8B, is scored alone in Table 1, with one sixth of the frames. No run matches total compute.",
+     "quote": "we conducted experiments with a fixed coordinator backbone (Qwen3-VL-8B) and different local agent backbones.",
+     "line": 996
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Inference time is measured, but message size is given only as token or KV-entry counts (192 tokens vs 387 tokens), not bytes.",
+     "quote": "As shown in Table 3, we report the communication throughout and response latency for different communication methods.",
+     "line": 999
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Text: MACF beats text messages by 20.3 / 18.6 / 9.7 / 15.9 points (reported as %) on the four benchmarks",
+     "quote": "MACF outperforms text-based communication by 20.3%, 18.6%, 9.7%, and 15.9%, respectively.",
+     "line": 812
+    },
+    {
+     "claim": "Single model (Qwen3-VL-8B, 16 frames) vs MACF (6 agents, 16 frames each), Table 1: Video-MME 55.9 vs 60.4, LongVideoBench 50.7 vs 56.8, LVBench 33.2 vs 40.2, MLVU-Test 41.5 vs 49.2",
+     "quote": "MACF achieves consistent gains of +4.5%, +6.1%, +7.0%, and +7.7% on Video-MME, LongVideoBench, LVBench, and MLVU-Test, respectively.",
+     "line": 737
+    },
+    {
+     "claim": "Mixed backbones, Table 5: with Qwen2.5-VL-7B agents Video-MME is 56.4, close to 55.9 for Qwen3-VL-8B alone",
+     "quote": "the results confirm that MACF generalizes beyond a single model family.",
+     "line": 1043
+    }
+   ],
+   "note": "The 'identical budget' is per agent: six agents see 96 frames while each single model sees 16, so the gain over single models mixes more visual input with the latent channel. The text baseline is an untrained MapReduce adaptation that falls below the single model (Video-MME 46.7 vs 55.9), and LatentMAS only matches the single model (55.7); MACF is trained in three stages. Sender and coordinator are fine-tuned copies of one VLM. The paper refers to an appendix for baseline details, but the arXiv file has none.",
+   "scope": {
+    "in": true,
+    "why": "Hidden states of vision-language agents are projected into tokens read by a coordinator vision-language model."
+   },
+   "carrier": "hidden state",
+   "method": "MACF",
+   "one_line": "Splits a long video among vision-language agents, each of which sends 32 compact tokens made from its last-layer hidden states to a coordinator that answers."
+  },
+  {
+   "key_bib": "arxiv261211675",
+   "id": "2612.11675",
+   "scope": {
+    "in": true,
+    "why": "Pooled final-layer embeddings of one agent's private text pass through a latent graph that adapts another instance of the same frozen model, and this is run on Qwen2.5-0.5B."
+   },
+   "carrier": "hidden state",
+   "method": "HIVE",
+   "one_line": "Agents write their encoded observations into a shared latent graph, whose node states generate LoRA or soft-prompt adaptations of each agent's frozen language model.",
+   "lack": "evidence",
+   "lack_quote": "Agent i routes its own event encoding to node i and reads only node i. There is no global node or shared text in local-context conditions",
+   "lack_line": 2446,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Disconnected graph (no path between agents), trained separately, in the pretrained-LLM pilots H2 and H3; zeroed graph states are also tested.",
+     "quote": "compare connected and disconnected topology",
+     "line": 2686
+    },
+    "swap": {
+     "v": "yes",
+     "why": "Graph states are shuffled across episodes (Table 3, 'Shuf'); in-sample, and the swap also replaces the receiver's own node state.",
+     "quote": "joint TF accuracy under zeroed or episode-shuffled graph states",
+     "line": 2517
+    },
+    "text": {
+     "v": "no",
+     "why": "No agent writes a text message; the text arms share raw observations or the full transcript (see full). Searched: language communication, shared text, message. The authors leave this comparison to future work.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "yes",
+     "why": "Full-transcript oracle: each agent reads all evidence as text (H2).",
+     "quote": "The full-transcript oracle reaches 100%",
+     "line": 2689
+    },
+    "strong": {
+     "v": "no",
+     "why": "Both agents are the same frozen model and no matched-compute single-agent run exists. Searched: single agent, budget, compute-matched, self-consistency.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "no",
+     "why": "Only total run time of each training configuration is listed; neither communication latency nor message size is measured. Searched: latency, bytes, bits, bandwidth.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "none for the pretrained-LLM pilots (3 seeds with SD only for toy-model pilots)",
+   "key": [
+    {
+     "claim": "None vs message, 4 episodes: joint policy NLL 1.2986 connected, 1.4741 disconnected",
+     "quote": "1.2986 nats versus 1.4741 disconnected",
+     "line": 913
+    },
+    {
+     "claim": "None vs message vs full text, same pilot: joint accuracy 25% with or without the graph, 100% with the full transcript",
+     "quote": "both achieve only 25% joint teacher-forced accuracy",
+     "line": 2689
+    },
+    {
+     "claim": "Swap, 16 episodes: joint accuracy 87.5%, falling to zero with zeroed or shuffled graph states",
+     "quote": "shuffled graph states reduce joint teacher-forced accuracy to zero",
+     "line": 2694
+    }
+   ],
+   "note": "Architecture paper; the pretrained-LLM evidence is 1-16 training episodes scored in-sample on a 0.5B model, with a fixed random graph, so communication itself is not learned. In the direct comparison the message does not raise joint accuracy over no message. In a separate toy-model radar pilot, no learned model differs in task performance, and the graph does not help. The authors disclaim generalisation and superiority over text."
+  },
+  {
+   "key_bib": "arxiv260811676",
+   "id": "2608.11676",
+   "lack": "evidence",
+   "lack_quote": "The sender receives the context document only and the receiver receives the question only",
+   "lack_line": 992,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "NoComm: the receiver sees only the question, all pairs and tasks.",
+     "quote": "NoComm, where the receiver sees only the question",
+     "line": 999
+    },
+    "swap": {
+     "v": "partial",
+     "why": "Counterfactual edit of the same example: the answer entity is replaced, separately in the token channel (LAM) and the hidden-state channel (LEB), on 100 HotpotQA samples. No message from another example.",
+     "quote": "replacing every occurrence of the answer entity in the context with an unrelated entity of the same type",
+     "line": 1183
+    },
+    "text": {
+     "v": "yes",
+     "why": "NLComm baseline: the sender writes a summary of at most 128 tokens.",
+     "quote": "For NLComm baselines, the sender generates a 128-token summary via greedy decoding.",
+     "line": 994
+    },
+    "full": {
+     "v": "yes",
+     "why": "FullComm: the receiver reads the whole context.",
+     "quote": "FullComm, where the receiver reads the full context directly",
+     "line": 1000
+    },
+    "strong": {
+     "v": "yes",
+     "why": "Qwen to Llama pair: the larger model, Llama-3.1-8B, reads all the evidence alone as the FullComm receiver (61.2 avg); Table 13 also has a Llama single-sender full-context run. No matched-compute run.",
+     "quote": "(63.2 vs. 55.2 for Llama→Qwen, 61.9 vs. 61.2 for Qwen→Llama, 65.0 vs. 55.2 for Mistral→Qwen)",
+     "line": 1014
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Only latency per sample is measured (HotpotQA); message size is not reported. Searched: bytes, KB, MB, bandwidth, payload.",
+     "quote": "XBRIDGE achieves 11× lower latency than NLComm (0.15 s vs. 1.70 s per sample on HotpotQA)",
+     "line": 1206
+    }
+   },
+   "seeds": "none for F1; a paired t-test over 196 samples only for an entity cosine-similarity probe",
+   "key": [
+    {
+     "claim": "Edited-entity test: changing only the hidden-state channel never changes the output entity (45 original, 0 swapped, 55 neither); changing the token channel does",
+     "quote": "Swapping LEB alone does not change the output entity: conditions A and D produce identical outputs (45 original, 0 swapped, 55 neither).",
+     "line": 1186
+    },
+    {
+     "claim": "Hidden states alone barely beat no message on HotpotQA (30.3 vs 24.6 F1); mapped tokens alone 56.5; both 78.8",
+     "quote": "The +22.3 pp gain from adding LEB to LAM contrasts with the modest +5.7 pp from LEB-only over NoComm",
+     "line": 1172
+    },
+    {
+     "claim": "Text: average gain over sender-written summaries 21.4, 14.3 and 20.9 points for the three pairs",
+     "quote": "gains of +21.4 pp (Llama→Qwen), +14.3 pp (Qwen→Llama), and +20.9 pp (Mistral→Qwen).",
+     "line": 1011
+    }
+   ],
+   "note": "The message includes the complete source context as re-tokenized text tokens, so the receiver effectively reads the source and the latent channel is an add-on; the authors say XBridge 'sees what FullComm sees'. Keeping text summaries as the discrete channel works better on HotpotQA than mapped tokens (81.0 vs 78.8 with the bridge). Without the bridge, mapped tokens give 56.5 against 78.4 for FullComm although the content is nearly the same, which the paper does not explain. The bridge is trained on 587 task samples while the text and full-context baselines are untrained. Same-model variant loses to KVComm on MultiFieldQA (45.6 vs 48.3).",
+   "scope": {
+    "in": true,
+    "why": "The receiver cross-attends to the sender LLM's last-layer hidden states, although the full context is also sent as discrete tokens."
+   },
+   "carrier": "hidden state",
+   "method": "XBridge",
+   "one_line": "Sends the sender's context tokens mapped to the receiver's vocabulary, plus its last-layer hidden states, which the frozen receiver reads through trained gated cross-attention."
+  },
+  {
+   "key_bib": "arxiv261026840",
+   "id": "2610.26840",
+   "lack": "evidence",
+   "lack_quote": "With text passing, the receiver LLM reads x followed by r and generates the answer y, so it processes x again for every prompt",
+   "lack_line": 445,
+   "models": "mixed",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Query-only: the frozen receiver with the prompt only. 'No packet' with the trained readers is also scored (39.60).",
+     "quote": "Query-only gives the frozen receiver only the prompt",
+     "line": 968
+    },
+    "swap": {
+     "v": "yes",
+     "why": "Appendix D, Table 11 (4B encoder, 0.8B receiver): same trained readers, packet of a different test question's context. The separately trained Constant packet (mean of 2,048 packets) is an additional control and alone would be partial.",
+     "quote": "The packet of another context comes from a different test question.",
+     "line": 2383
+    },
+    "text": {
+     "v": "no",
+     "why": "The sender never writes text; the text condition is the original document. LLMLingua-2 is discussed but not run. Searched: summar, generated, text message, LLMLingua, debate.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "yes",
+     "why": "Raw-text: the frozen, untrained receiver reads the whole context.",
+     "quote": "Raw-text gives the frozen receiver the original context before the prompt.",
+     "line": 965
+    },
+    "strong": {
+     "v": "yes",
+     "why": "Default pair only: the larger 4B encoder answers from the full text and is right on 76% of task test questions (used to split the gain, Fig. 6). No other encoder is scored alone.",
+     "quote": "answers them correctly when it reads the full text, which holds for 76% of the questions",
+     "line": 2714
+    },
+    "cost": {
+     "v": "yes",
+     "why": "Time per question, encoding time and memory on QuALITY; packet size given in KiB.",
+     "quote": "The receiver then answers a question in 131 ms with the packet, against 511 ms from the full text",
+     "line": 1378
+    },
+    "quality": {
+     "v": "yes",
+     "why": "Multiple-choice accuracy against the same receiver reading the full text, on 12 task and 3 held-out datasets.",
+     "quote": "Every trained method is above Raw-text on the task datasets and below it on the held-out datasets",
+     "line": 1179
+    }
+   },
+   "seeds": "3 seeds for Stage 2 of the default pair (SD 0.23 points); every other configuration one seed",
+   "key": [
+    {
+     "claim": "Swap: Task Avg 65.39 own packet, 45.59 another context's packet, 39.60 no packet",
+     "quote": "reach 65.39 Task Avg with the packet of the question's own context, 45.59 with the packet of another context, and 39.60 without a packet.",
+     "line": 2675
+    },
+    {
+     "claim": "Trained constant packet without context information already reaches 60.25, so content adds 5.2 points (6.4 held-out)",
+     "quote": "LatComm is also above the Constant packet by 5.2 points on Task Avg and by 6.4 points on Held-out Avg.",
+     "line": 1174
+    },
+    {
+     "claim": "Full text: LatComm is far below native reading on held-out data (49.76 vs 65.06) but above it on training-task data (65.43 vs 51.43, receiver untrained)",
+     "quote": "(41.72–49.76 against 65.06 Held-out Avg), and this includes the Constant packet.",
+     "line": 1181
+    }
+   ],
+   "note": "Group disagreement: provisionally evidence. The receiver is indeed not given the context and the packet is its only source, but the stated problem is re-reading a context the receiver could read, and the headline claims are 57x fewer input tokens and 3x less time, so computation under the addendum; evidence is defensible. Most of the gain over the untrained receiver comes from task training: a constant packet beats full text on the task datasets (60.25 vs 51.43). Another context's packet gives no gain on held-out data (36.28 vs 36.41 without a packet). Gains are only on questions the encoder itself can answer. Weighting Fig. 6 by its shares puts LatComm near 67% per question, below the 4B encoder alone at 76% (our calculation). Multiple choice only, and no multi-agent task. Group: placed under evidence because the receiver reads only the question in every experiment and accuracy with and without the context is the main measure; the authors also claim reuse savings.",
+   "scope": {
+    "in": true,
+    "why": "Learned vectors compressed from one LLM's hidden states are read by another frozen LLM through cross-attention."
+   },
+   "carrier": "hidden state",
+   "method": "LatComm",
+   "one_line": "Compresses a frozen encoder LLM's hidden states for a context into a fixed-size reusable packet that another frozen LLM reads through gated cross-attention."
+  },
+  {
+   "key_bib": "arxiv260613945",
+   "id": "2606.13945",
+   "lack": "evidence",
+   "lack_quote": "Each hospital agent then retrieves relevant cases only from its own private database Di and constructs a local prompt xi from the query phenotypes and retrieved local cases.",
+   "lack_line": 305,
+   "models": "mixed",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Zero-shot (host with the query only) and Single RAG (host with its own retrieved case only), same backbone.",
+     "quote": "Zero-shot uses only the query phenotypes. Single RAG retrieves cases only from the query hospital's own local database.",
+     "line": 1736
+    },
+    "swap": {
+     "v": "no",
+     "why": "No block from another patient or edited block is given to the host; the no-transmission control concerns attackers only, and MLP-Pool32 is another trained interface. Searched: swap, shuffl, random, mismatch, another case, unrelated, no-transmission.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "TextMAS: each hospital agent writes a one-line diagnosis and a one-sentence rationale; the host also sees the retrieved cases.",
+     "quote": "emits a one-line diagnosis with a one-sentence rationale.",
+     "line": 1823
+    },
+    "full": {
+     "v": "yes",
+     "why": "Distributed RAG: the host reads every hospital's retrieved case as text; Global RAG pools all databases.",
+     "quote": "lets each hospital retrieve from its own database and shares the retrieved text with the host agent.",
+     "line": 1746
+    },
+    "strong": {
+     "v": "yes",
+     "why": "Cross-family setting only (Llama host with Qwen3-4B hospitals, Table 2): Qwen3-4B, the largest model, is scored alone with its own case and with all cases as text in Table 1. Main same-backbone setting has no matched-compute run.",
+     "quote": "Every method runs on Llama-3.2-3B, Qwen3-4B and MediPhi.",
+     "line": 803
+    },
+    "cost": {
+     "v": "yes",
+     "why": "Time per query and KV size in MB per hospital; only the latent methods are timed, and text size is listed as variable.",
+     "quote": "Table 12 reports the measured footprint using each backbone's own tokenizer and KV geometry.",
+     "line": 2253
+    }
+   },
+   "seeds": "95% paired bootstrap CIs over 401 test cases; one training seed (42); learned attacks averaged over 3 seeds",
+   "key": [
+    {
+     "claim": "Against the strongest baseline: accuracy +0.003 (not significant) on Qwen3-4B, +0.262 on Llama-3.2-3B",
+     "quote": "+0.003 [−0.047, +0.050] +0.262 [+0.212, +0.317]",
+     "line": 3270
+    },
+    {
+     "claim": "Overall accuracy, Table 1: Qwen3-4B 0.64 vs 0.57 Single RAG, 0.54 TextMAS, 0.61 Dist. RAG, 0.64 Struct. RAG; Llama-3.2-3B 0.73 vs 0.39, 0.32, 0.45, 0.42",
+     "quote": "LatentDx achieves the strongest overall utility, with the best overall accuracy and macro F1 and competitive or best judge scores.",
+     "line": 929
+    },
+    {
+     "claim": "Cost: 18-21% of the raw prompt KV cache per hospital",
+     "quote": "LatentDx-H transmits 18–21% of the prompt-length KV cache per hospital, so Raw KV incurs 4.8–5.6× as much KV traffic.",
+     "line": 2257
+    }
+   ],
+   "note": "On Qwen3-4B, sending only the retrieved disease label and a similarity score (Struct. RAG) ties LatentDx in accuracy (0.64), and Raw KV is below plain text sharing (0.59 vs 0.61). TextMAS is worse than the single-hospital baseline on all three backbones. LatentDx is trained on the diagnosis task while the text and raw-latent baselines are not; the only trained control, MLP-Pool32, collapses to 0.03-0.05 accuracy, so how much of the Llama gain is task training is not isolated, and no swap test checks it. The second claim is privacy: less content can be recovered than from raw KV.",
+   "scope": {
+    "in": true,
+    "why": "Compact KV blocks (or projected hidden states across model families) pass from hospital LLM agents to a host LLM."
+   },
+   "carrier": "KV cache",
+   "method": "LatentDx",
+   "one_line": "Each hospital agent distills its local prompt into 32 latent KV positions that a host agent concatenates to diagnose a rare disease; projectors handle different model families."
   }
  ],
  "reasoning": [
@@ -1956,6 +2466,510 @@
     }
    ],
    "note": "Compression study of Vision Wormhole, not a new channel. With no receiver-alone or swap run, unchanged accuracy could also mean the receiver ignores the message. Dense accuracy is low for a 9B model (GSM8K 59.14, AIME 0%). The GPQA interval uses n=594, which is the number of messages (3 per question), not of questions."
+  },
+  {
+   "key_bib": "arxiv261037779",
+   "id": "2610.37779",
+   "lack": "reasoning",
+   "lack_quote": "the Judger receives the accumulated state, appends its prompt, and decodes the answer",
+   "lack_line": 1302,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "HyLaMAS only: Single agent on all six benchmarks at 2B, 4B and 9B, plus a 'None' ablation that removes all transferred state (MedQA, 9B). SelectKV has no such run.",
+     "quote": "Single LLM Agents, where one LLM strictly performs standard autoregressive generation with token-level decoding",
+     "line": 517
+    },
+    "swap": {
+     "v": "no",
+     "why": "Neither method gets a message from another example. SelectKV: 'Random-90' keeps random positions of the true cache. HyLaMAS: channels are removed, not replaced. Searched: shuffl, mismatch, random, another example, unrelated, noise, permut.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "HyLaMAS only: sequential TextMAS at 2B, 4B and 9B. SelectKV is compared only with uncompressed LatentMAS.",
+     "quote": "agents exchange natural-language messages. HyLaMAS: agents exchange the KV cache of full-attention layers and the recurrent and causal-convolution states",
+     "line": 524
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "Both methods: all agents are one model instance and no matched-compute single-agent run exists. Searched: self-consist, majority, vote, budget, samples.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "yes",
+     "why": "SelectKV: logical KV payload in MiB and wall-clock time per example in the main table (no transfer time). HyLaMAS: time in the main tables, payload in MiB only in the MedQA ablation.",
+     "quote": "logical KV payload (MiB), and inference time (s), each averaged per example",
+     "line": 367
+    }
+   },
+   "seeds": "one seed (42), n = 100 per benchmark; 95% bootstrap CIs (SelectKV), binomial CIs and McNemar tests (HyLaMAS ablation)",
+   "key": [
+    {
+     "claim": "HyLaMAS with no transferred state is not worse (MedQA, 9B): both channels 88%, KV only 87%, recurrent state only 84%, none 90%; no difference is significant.",
+     "quote": "with KV only, 84% with GDN state only, and 90% with neither channel",
+     "line": 1030
+    },
+    {
+     "claim": "HyLaMAS at 9B, MBPP+: single agent 85%, latent team 76% (text team 79%).",
+     "quote": "Single achieves 85% accuracy and HyLaMAS achieves 76%",
+     "line": 886
+    },
+    {
+     "claim": "SelectKV cuts payload by 9.7-9.9%, but HumanEval+ falls from 89% to 83%.",
+     "quote": "six points lower on HumanEval+ (89% to 83%) despite a 9.8% payload reduction",
+     "line": 506
+    }
+   ],
+   "note": "Removing the message entirely gives the highest score of the HyLaMAS ablation. Over 18 model-benchmark cells, HyLaMAS is above the single agent in 8, tied in 1 and below in 9 (our count), and slower in most; the authors say the benefits do not imply gains over one agent. SelectKV is an independent method with a saving of only about 10%. The Judger prompt is not printed; that it contains the question is inferred from the LatentMAS protocol both methods follow.",
+   "scope": {
+    "in": true,
+    "why": "KV caches, and for HyLaMAS also recurrent states, pass between agents of one language model."
+   },
+   "carrier": "KV cache",
+   "method": "SelectKV; HyLaMAS",
+   "one_line": "SelectKV sends only the most relevant and novel new KV positions between agents; HyLaMAS also passes recurrent states so latent teams work with hybrid linear-attention models."
+  },
+  {
+   "key_bib": "arxiv260937017",
+   "id": "2609.37017",
+   "lack": "reasoning",
+   "lack_quote": "Given task input q, each sender Ai observes its context xi and reasons directly in latent space.",
+   "lack_line": 127,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "No receiver-alone or single-agent score. Solvable-by-one-model examples are only filtered out of the training data. Searched: single, alone, no communication, without, baseline.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "Messages from other examples are used only as negatives in the training losses, never at test time. Searched: shuffl, mismatch, random, other examples, unrelated, noise.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "TextMAS uses the same sender roles, receiver and prompts and passes generated text.",
+     "quote": "Each sender agent generates a textual response according to its assigned role, and the receiver conditions on the concatenated sender outputs",
+     "line": 1941
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "Senders and receiver are the same model and no single-agent matched-compute run exists. Searched: self-consist, majority, vote, single, budget.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "End-to-end speed-up and compressor time are measured; message size is given only as a slot count (64), not bytes. The GiB/MiB values are compressor memory. Searched: bytes, MB, payload, bandwidth.",
+     "quote": "We report end-to-end inference speed-up and average output token usage for each method on Qwen34B",
+     "line": 812
+    }
+   },
+   "seeds": "none (greedy decoding)",
+   "key": [
+    {
+     "claim": "Average of 7 benchmarks, Qwen3-4B: TextMAS 75.64, LatentMAS 75.92, LatCom 76.27 (+0.63 and +0.35 points).",
+     "quote": "75.64 (↑0.83%) 75.92 (↑0.46%) 74.37 (↑2.56%)",
+     "line": 682
+    },
+    {
+     "claim": "Average, Qwen3-8B: TextMAS 79.20, LatentMAS 79.58, LatCom 80.15.",
+     "quote": "79.20 (↑1.20%) 79.58 (↑0.72%) 78.38 (↑2.26%)",
+     "line": 761
+    },
+    {
+     "claim": "Average 2.46x faster than LatentMAS and 70.3% fewer output tokens (Qwen3-4B).",
+     "quote": "average 2.46× inference speed-up over LatentMAS and reduces output token usage by 70.3%",
+     "line": 151
+    }
+   ],
+   "note": "Without a receiver-alone score, the paper cannot show that the messages help at all. Text is better than LatCom on MedQA, MBPP+ and HumanEval+ at 4B and on ARC-Easy at 8B. Average gains over text and LatentMAS are below 1 point and no uncertainty is given. The compressor is TRAINED on split evidence (HotpotQA, MuSiQue), where senders read documents that the receiver does not, but every evaluation uses shared questions; no result on the evidence tasks is reported. It adds a 7.49 GiB compressor model.",
+   "scope": {
+    "in": true,
+    "why": "Hidden-state trajectories of several sender agents are compressed and fed to a receiver agent."
+   },
+   "carrier": "hidden state",
+   "method": "LatCom",
+   "one_line": "A trained compressor jointly fuses the hidden-state trajectories of several senders into 64 soft tokens that are placed before the receiver's prompt."
+  },
+  {
+   "key_bib": "arxiv261023056",
+   "id": "2610.23056",
+   "lack": "reasoning",
+   "lack_quote": "beacon-compressed latent information from previous agents for reference and a target question to solve",
+   "lack_line": 1947,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Single-agent with the same backbone answers every benchmark alone; its prompt is not printed.",
+     "quote": "Single-agent: a single model using the same backbone and a matched total decoding budget",
+     "line": 540
+    },
+    "swap": {
+     "v": "partial",
+     "why": "Zero or random vectors, not another example's message, replace the block embeddings before rendering; the compressed context bank stays matched (Qwen3-8B, 11 benchmarks).",
+     "quote": "replacing the block embeddings Ei with zero or random vectors while leaving the rest of the pipeline unchanged",
+     "line": 591
+    },
+    "text": {
+     "v": "yes",
+     "why": "Text-MAS uses the same roles and number of agents and passes natural-language messages.",
+     "quote": "agents follow the same role decomposition as our method but exchange natural-language messages",
+     "line": 541
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "The single agent is given a matched total decoding budget. This is a cap: it actually uses far fewer tokens than the teams (e.g. 233 against 1717), and there is no multi-sample voting.",
+     "quote": "Compared with the decoding-budget-matched Single Text baseline, Thought Blocks achieve higher accuracy in all 12 backbone–category settings",
+     "line": 574
+    },
+    "cost": {
+     "v": "yes",
+     "why": "End-to-end wall-clock latency and decoding-time KV-cache load in MB are both given; the MB are computed from tensor shapes and cover the loaded cache, not only the message.",
+     "quote": "Thought Blocks load 8.35 MB on average, compared with 58.29 MB for Latent-MAS and 71.13 MB for Text-MAS",
+     "line": 1183
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "None/strong: +4.25 points on average over the budget-matched single agent, in all 12 backbone-category settings.",
+     "quote": "higher accuracy in all 12 backbone–category settings, with a +4.25-point average improvement",
+     "line": 575
+    },
+    {
+     "claim": "Text: average accuracy difference -0.15 points, with 8.6x lower latency; against autoregressive latent messages -0.72 points and 2.5x.",
+     "quote": "8.6× average latency speedup with an average accuracy difference of only −0.15 points",
+     "line": 573
+    },
+    {
+     "claim": "Zero or random content (Qwen3-8B, mean of 11): full 79.64, zero 73.44, random 71.06.",
+     "quote": "method to 73.44 with Z ERO -E (−6.20 points) and to 71.06 with R ANDOM -E (−8.58 points)",
+     "line": 1007
+    }
+   ],
+   "note": "The latent message does not beat text or LatentMAS in accuracy on average; the gain is speed. With zero content the team (73.44) is slightly below the single agent on the same 11 benchmarks (about 74.5, our average of the appendix tables), so a wrong message harms the receiver. The single agent is faster than Thought Blocks in most settings. Training cost pays back only after about 3.4e5 tasks (latency).",
+   "scope": {
+    "in": true,
+    "why": "A KV memory block built from one agent's states is passed to the next agent."
+   },
+   "carrier": "KV cache",
+   "method": "Thought Blocks",
+   "one_line": "A trained writer builds a fixed-size KV message in one forward pass, replacing the step-by-step latent rollout that the sender would otherwise run."
+  },
+  {
+   "key_bib": "arxiv261121250",
+   "id": "2611.21250",
+   "lack": "reasoning",
+   "lack_quote": "User: {problem} Conclusions shared by other agents (in their own latent words)",
+   "lack_line": 2877,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "The agent-number ablation includes N = 1, i.e. one agent of the same model with no message from others (Fig. 9, Qwen3-8B; MATH-500, GPQA-D, MedQA, BBH); it still runs its own latent refinement. A 'No communication' condition is also shown for three example problems only (Fig. 5).",
+     "quote": "Figure 9 examines how belief capacity, agent population, interaction cycles, and local-refinement depth shape collective reasoning",
+     "line": 2489
+    },
+    "swap": {
+     "v": "no",
+     "why": "No belief from another problem. 'Forced consensus' replaces each belief by the mean of the agents' beliefs on the SAME problem, for three example problems only. Searched: shuffl, mismatch, random, another problem, unrelated, noise, permut.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "Multi-agent debate with the same base model exchanges full text solutions; the workflow is not identical (3 agents, 2 rounds, against 4 agents and up to 16 cycles).",
+     "quote": "in the debate round every agent is shown the full solutions of the other two agents",
+     "line": 2926
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "partial",
+     "why": "One model per run. Single-model latent baselines (Soft Thinking, SwiReasoning) are matched to SoB in sequential steps only, not in total compute over four agents; no self-consistency run. Searched: self-consist, majority, vote, budget, matched.",
+     "quote": "The sequential decoding budget is matched to our method on each benchmark and base model.",
+     "line": 2946
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Only token counts: sequential generation depth ('token latency') and text tokens. No wall-clock time and no message bytes. Searched: second, runtime, byte, MB, memory.",
+     "quote": "We measure token latency by sequential generation depth, including both latent and text tokens.",
+     "line": 2028
+    }
+   },
+   "seeds": "± values in the tables (not defined there); bootstrap 68%/95% intervals in the ablation figure; number of seeds not stated",
+   "key": [
+    {
+     "claim": "Text against latent, Qwen3-8B (MATH-500, GPQA-D, MedQA, BBH): debate 86.4/53.0/73.7/93.5, latent 77.2/44.9/76.3/93.5. Over the 32 cells of Table 1, latent is above debate in 10, tied in 3 and below in 19 (our count).",
+     "quote": "86.4±2.1 53.0±3.4 73.7±2.6 93.5±1.3",
+     "line": 1441
+    },
+    {
+     "claim": "One agent against four (Qwen3-8B, read from Fig. 9, approximate): MATH-500 72 to 77, GPQA-D 43.5 to 45, MedQA 72 to 76, BBH 91 to 93.5; the 95% intervals overlap.",
+     "quote": "increasing the number of agents yields taskdependent benefits",
+     "line": 2492
+    },
+    {
+     "claim": "More interaction cycles do not help consistently.",
+     "quote": "Increasing the number of interaction cycles or local refinements produces no consistent improvement in accuracy",
+     "line": 2494
+    }
+   ],
+   "note": "The abstract compares only with latent baselines; text debate is better in most cells of Table 1. N = 1 already gives most of the accuracy, and the number of cycles has almost no effect, so the gain from communication is small. Distributed-evidence problems (each agent sees part of the input) appear only as single illustrations (Figs. 3, 5), without accuracy. The efficiency claim is about sequential depth; the authors say total compute is not reduced.",
+   "scope": {
+    "in": true,
+    "why": "Blocks of continuous vectors built from a language model's next-token distributions pass between agents as input embeddings."
+   },
+   "carrier": "embedding",
+   "method": "Stream of Belief (SoB)",
+   "one_line": "Agents exchange and repeatedly revise blocks of probability-weighted token embeddings, then each decodes an answer and a majority vote decides."
+  },
+  {
+   "key_bib": "arxiv261016165",
+   "id": "2610.16165",
+   "lack": "reasoning",
+   "lack_quote": "The sharer and receiver each prefill the same prompt independently",
+   "lack_line": 144,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Receiver decodes from its own prefill (theta = 0) on the same questions, for all four pairs and four benchmarks.",
+     "quote": "the receiver model decodes normally from its own prefill",
+     "line": 204
+    },
+    "swap": {
+     "v": "no",
+     "why": "No cache from another question. 'Replace' (theta = 1) uses the sharer's cache of the SAME question. Searched: shuffl, mismatch, random, another question, unrelated, noise, permut.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "T2T: the sharer writes a one-sentence hint that is put before the receiver's question.",
+     "quote": "text communication baseline in which the sharer model generates a one-sentence hint that is prepended to the receiver’s prompt",
+     "line": 210
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "Sharer alone is scored in every row, including the larger Qwen3-8B and Qwen3-1.7B sharers.",
+     "quote": "the sharer model decodes its own prefill (single-model baseline, no intermodel communication)",
+     "line": 205
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Only latency (TTFT and time to end of answer) is measured; message size is not reported. Searched: bytes, MB, payload, bandwidth, memory.",
+     "quote": "mean per-query time-tofirst-token (TTFT) and time-to-end-of-answer (TTEoA)",
+     "line": 238
+    }
+   },
+   "seeds": "average of two seeds (40, 42); no SD, CI or test",
+   "key": [
+    {
+     "claim": "8B to 4B (ARC-C; OBQA; then MMLU-R, MMLU-P): sharer 8B alone 91.21/85.00/73.88/44.41, receiver 87.03/78.00/69.95/41.08, latent 91.72/86.60/74.70/45.33, text 90.19/83.80/72.26/43.87. Latent beats the larger model alone by only 0.5-1.6 points, with theta picked on the test set.",
+     "quote": "91.21 87.03 91.72 90.19 85.00 78.00 86.60 83.80",
+     "line": 598
+    },
+    {
+     "claim": "With one theta chosen on held-out data (Top-1), 8B to 4B gives 91.21 (ARC-C) and 84.40 (OBQA): no longer above the 8B sharer alone (91.21, 85.00).",
+     "quote": "91.21 (θ =0.7) 84.40 (θ =0.4)",
+     "line": 1405
+    },
+    {
+     "claim": "1.7B to 0.6B (ARC-C; OBQA): sharer alone 73.89/65.40 is far above latent 61.09/54.60; receiver 52.65/53.60, text 59.39/52.40.",
+     "quote": "73.89 52.65 61.09 59.39 65.40 53.60 54.60 52.40",
+     "line": 652
+    }
+   ],
+   "note": "Main results use the best theta per benchmark picked on the test set. In 4B to 8B, text beats latent on all four benchmarks (91.98/87.80/75.60/46.85 vs 91.72/86.00/74.77/44.79). In 0.6B to 1.7B, text is below the receiver alone, latent gains at most 0.85 points (0 on MMLU-R), and the held-out Top-1 theta is below the receiver (73.63/65.20 vs 73.89/65.40). Full replacement falls to chance level except for 8B to 4B. Answers are scored from option logits without reasoning. Both models must share cache shape.",
+   "scope": {
+    "in": true,
+    "why": "The sharer's KV cache is blended into the cache of another language model."
+   },
+   "carrier": "KV cache",
+   "method": "CacheFuse",
+   "one_line": "Linearly interpolates the KV caches that two same-shape models of different size compute for the same prompt, with one scalar weight and no training."
+  },
+  {
+   "key_bib": "arxiv261111761",
+   "id": "2611.11761",
+   "lack": "reasoning",
+   "lack_quote": "uses a larger model for prefill and a smaller model of the same family for decoding",
+   "lack_line": 12,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "The same small decode model alone on the same prompt (task-tuned with a matched trainable-parameter budget) is scored in all 30 settings. This is the same run as `full`.",
+     "quote": "For every plotted setting, BridgeKV improves over the fine-tuned decode anchor while keeping the same small model for generation.",
+     "line": 900
+    },
+    "swap": {
+     "v": "no",
+     "why": "No stitched cache from another example is used. Searched: shuffle, swap, random, mismatch, zero, wrong, unrelated.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "The large model never passes text at inference; its outputs serve only as an optional training target. Searched: text, summary, hint, message, generated output.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "na",
+     "why": "Both models could read the same prompt; the small model reading it natively is the receiver-alone run (see none).",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "The larger prefill model alone is scored in all 30 settings (e.g. CoQA 81.8 versus 80.6 for BridgeKV).",
+     "quote": "fine-tuned Llama-3.1-Instruct-8B reaches 81.8 F1 against 77.2 for fine-tuned Llama-3.2Instruct-1B",
+     "line": 75
+    },
+    "cost": {
+     "v": "yes",
+     "why": "Request latency is measured on an A40, and prompt cache volume is given in GiB (0.13 GiB at 1,024 tokens) and per token; the volume is calculated from the cache shape.",
+     "quote": "0.13 GiB",
+     "line": 1540
+    }
+   },
+   "seeds": "none (latency is the median of 20 runs; one score per setting)",
+   "key": [
+    {
+     "claim": "Receiver alone: BridgeKV beats the matched small-model baseline in all 30 settings (relative gain 0.2% to 8.4%)",
+     "quote": "BridgeKV outperforms fine-tuned small-model baselines with matched trainable parameter budgets in all 30 settings",
+     "line": 18
+    },
+    {
+     "claim": "Llama 8B to 1B, CoQA / NarrativeQA F1 and latency: 8B alone 81.8 / 68.2 in 8.83 s; 1B alone 77.2 / 62.6 in 2.80 s; BridgeKV 80.6 / 66.1 in 2.96 s",
+     "quote": "8.83 s 81.8 68.2 Llama 1B 2.80 s 77.2 62.6 BridgeKV 2.96 s 80.6 66.1",
+     "line": 126
+    },
+    {
+     "claim": "In 12 of the 30 settings the small model keeps exactly its baseline weights and still improves",
+     "quote": "BridgeKV still scores higher in all 12",
+     "line": 911
+    }
+   ],
+   "note": "Disagrees with the provisional group. Relative to the receiver no time is saved (2.96 s versus 2.80 s for the small model alone; simulated TTFT 111.4 versus 27.5 ms); the gain is better answers, and the speedup is only against running the large model alone. If it is kept under computation, `quality` would be \"yes\" (F1/ROUGE-L versus native prefill) and `none` should become \"no\". BridgeKV is trained per pair and dataset and stays below the larger model in the quoted cases. Serving and energy numbers, including 33.86x, are simulated; 70B to 1B has no quality result, and its source is called Llama-3.1-70B in the main text but Llama-2-70B in Appendix E. No agent workflow; it is one request split over two models.",
+   "scope": {
+    "in": true,
+    "why": "The prompt KV cache of one LLM is mapped into a different LLM that generates the answer."
+   },
+   "carrier": "KV cache",
+   "method": "BridgeKV",
+   "one_line": "A large model prefills the prompt and a trained stitching module maps its KV cache into a small model, which then generates the answer."
+  },
+  {
+   "key_bib": "arxiv260936159",
+   "id": "2609.36159",
+   "lack": "reasoning",
+   "lack_quote": "Every later agent conditions on both its own input context and the thought it receives.",
+   "lack_line": 369,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "The solver models (Qwen2.5-Math-1.5B, Qwen3.5-4B) are scored alone, without any system, on the same benchmarks (Table 6).",
+     "quote": "the values here give the accuracy of each agent before any system is applied",
+     "line": 4076
+    },
+    "swap": {
+     "v": "no",
+     "why": "No thought from another question is given to an agent; colliding thoughts are only analysed geometrically. Searched: shuffl, mismatch, random, another question, unrelated, noise, permut.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "partial",
+     "why": "The solver is given an ORACLE refined plan as text, not text written by the sender at test time, and only the share of recovered accuracy is shown (Fig. 6b). The 'text baseline' is each model alone.",
+     "quote": "compares the performance of the solver when given the oracle refined plan compared to the thought representation",
+     "line": 1740
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "All six participating models are scored alone, including the largest of each team (Qwen3-1.7B; Qwen3.5-4B and Gemma-3-4B).",
+     "quote": "each frozen model answers at a level that varies substantially across domains, and no single model leads on every benchmark within either agent composition",
+     "line": 4074
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Only decoded token counts are reported; no time and no message bytes. Searched: latency, second, runtime, wall, byte, MB, GPU.",
+     "quote": "REST decodes 15.4% more tokens on average at inference",
+     "line": 314
+    }
+   },
+   "seeds": "mean of three training seeds; average standard error of the mean change is 0.7 points",
+   "key": [
+    {
+     "claim": "Gain of REST over training with answer loss only, multi-agent: +3.5 points on average, at best +7.5.",
+     "quote": "points in the multi-agent setting and +3.3 in the single-agent setting, under a matched training budget",
+     "line": 311
+    },
+    {
+     "claim": "Solver Qwen3.5-4B alone: MATH500 79.1, GPQA-D 62.5, MedQA 83.8, AIME25 81.1, AIME26 90.0, LCB 41.1. The Scaled team at r = 3 without REST (86.6/59.1/79.7/80.0/60.0/33.5) is below it on five of six; the best REST variant (87.0/60.1/85.0/83.3/86.7/41.7) is above it on four.",
+     "quote": "79.1 993 62.5 2526 83.8 1086 81.1 10752 90.0 10888 70.9 272 41.1 1883",
+     "line": 4217
+    },
+    {
+     "claim": "Zero latent budget (Scaled, r = 1, read from Fig. 13, approximate): about 86.5/62/54.5 on MATH500/GPQA-D/LiveCodeBench, close to the values at the default budget of 32.",
+     "quote": "The two objectives stay close at the smallest budgets.",
+     "line": 7121
+    }
+   ],
+   "note": "Judged on the multi-agent setting only. The method is a training loss; the channel is that of RecursiveMAS. In the Light team, the planner Qwen3-1.7B alone beats every Light REST variant on GPQA-D (33.5), MedQA (46.2) and MBPP+ (57.3) by large margins. The paper compares with single models only for the Light team on mathematics, where REST matches or beats the best one. In Fig. 13 a latent budget of 0 is about as good as larger ones (single runs), which questions what the thought adds. Single-agent recursion gives nearly the same gain as the team.",
+   "scope": {
+    "in": true,
+    "why": "Hidden states of one language model are mapped into the input space of another by a trained link."
+   },
+   "carrier": "hidden state",
+   "method": "REST",
+   "one_line": "Adds four losses on the transferred hidden-state thought, beside the answer loss, when training the links of a recursive latent multi-agent system."
   }
  ],
  "computation": [
@@ -2761,6 +3775,313 @@
    "note": "Group fit: mobility handover, not agents. The proposed latency is time to 99% of full accuracy, while baselines are timed to full restoration, so the latency targets differ."
   },
   {
+   "key_bib": "arxiv260212029",
+   "id": "2602.12029",
+   "scope": {
+    "in": true,
+    "why": "One base model's KV cache is consumed by several differently fine-tuned agent models."
+   },
+   "carrier": "KV cache",
+   "method": "PrefillShare",
+   "one_line": "A frozen base model prefills the shared context once, and task-specific decoders are fine-tuned to generate from that shared KV cache in a disaggregated server.",
+   "lack": "computation",
+   "lack_quote": "each model must independently prefill the same context and maintain its own KV cache",
+   "lack_line": 54,
+   "models": "finetuned",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "No decoder is scored without the prompt; the 'Baseline'/Inherent row is the untuned base model. Searched: without context, no context, alone, single agent.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "No cache of a different prompt is used. Searched: shuffle, mismatch, random, wrong, swap.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "Serving runs only (latency and throughput, no accuracy): in the baseline each agent re-prefills a session context containing the other agents' generated responses. Lengths are fixed by trace statistics.",
+     "quote": "Across agent transitions, both systems append generated responses to the session context",
+     "line": 1183
+    },
+    "full": {
+     "v": "yes",
+     "why": "Full-FT prefills the prompt with its own weights (accuracy), and the per-model disaggregated baseline recomputes every prefix (serving).",
+     "quote": "compare cache-conditioned fine-tuning against full fine-tuning (Full-FT)",
+     "line": 459
+    },
+    "strong": {
+     "v": "partial",
+     "why": "The base prefill model alone and an equally sized fully fine-tuned model alone are scored, but the cache-conditioned decoder on its own prefill is not, and no matched-compute single agent is run.",
+     "quote": "We compare cache-conditioned fine-tuning against full fine-tuning",
+     "line": 459
+    },
+    "cost": {
+     "v": "partial",
+     "why": "TTFT, TPOT, p95 latency and throughput are measured; KV size (2.0 vs 0.5 GiB for a 4K prefix) is derived from 128 KiB per token, not measured as transferred bytes.",
+     "quote": "LLaMA-3.1-8B stores 128 KiB of KV state per token",
+     "line": 1778
+    },
+    "quality": {
+     "v": "yes",
+     "why": "Accuracy on GSM8K, GSM+, MATH-500, HumanEval(+), BFCL and others against Full-FT with native prefill.",
+     "quote": "remains within 1% of Full-FT",
+     "line": 485
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Speed: up to 4.5x lower p95 latency and 2.0x higher throughput than per-model prefill",
+     "quote": "4.5× lower p95 latency and 2.0× higher throughput",
+     "line": 37
+    },
+    {
+     "claim": "Quality: GSM8K, Llama-3.1-8B: base 25.9, Full-FT 71.3, PrefillShare 71.4",
+     "quote": "25.9 71.3 71.4",
+     "line": 589
+    },
+    {
+     "claim": "Attribution: pooling prefill workers alone gives +84% throughput; cross-model KV reuse adds 20%",
+     "quote": "improves throughput by 84% and reduces p95 latency by 59%",
+     "line": 1444
+    }
+   ],
+   "note": "Most of the serving gain comes from pooling prefill workers, not from sharing caches: pooling gives +84% throughput and reuse a further 20%. Gains persist with only 0.2% prefix overlap. Accuracy is measured on single-turn benchmarks, never on the multi-agent workflows used for speed. Each decoder must be fine-tuned (12.1 GPU-hours for three)."
+  },
+  {
+   "key_bib": "arxiv261223532",
+   "id": "2612.23532",
+   "scope": {
+    "in": true,
+    "why": "KV pages of shared prefixes are reused across concurrent subagents and sessions of one model on different GPU ranks."
+   },
+   "carrier": "KV cache",
+   "method": "CoKV",
+   "one_line": "All data-parallel ranks of a server jointly store KV pages, one owner per page, so any rank can load a cached agent prefix quickly.",
+   "lack": "computation",
+   "lack_quote": "The new rank must restore the missing prefix from a slower memory tier over a single PCIe link or recompute",
+   "lack_line": 25,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "na",
+     "why": "No output quality is scored for the handoff; the receiver without the cache still holds the text, so \"alone\" is recomputation (see full).",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "na",
+     "why": "No output quality is scored for the handoff; a cache of other content would only be a wrong input to a speed benchmark.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "Agent traffic is a trace replay with identical text in every condition; the cache system is the only variable. Searched: text, message, handoff, transcript.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "partial",
+     "why": "No always-recompute baseline: HiCache and emulated LMCache both cache, and recomputation happens only on misses.",
+     "quote": "delay prefix writes to shared storage, leading to expensive recomputation",
+     "line": 1015
+    },
+    "strong": {
+     "v": "na",
+     "why": "Serving/speed study with one model and no task-accuracy comparison, so a stronger or matched-compute model has nothing to be compared on.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Latency and bandwidth are measured, but the KV footprint is given in cached tokens, not bytes.",
+     "quote": "CoKV stores 14.38M tokens, 22.3% fewer than HiCache Sticky",
+     "line": 1452
+    },
+    "quality": {
+     "v": "no",
+     "why": "Only throughput, TTFT, bandwidth and footprint are reported. Searched: accuracy, quality, task success, F1, output agreement.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Speed: up to 37% higher prefill throughput and 5x lower p95 TTFT than HiCache and emulated LMCache",
+     "quote": "up to 37% higher prefill throughput and 5x lower",
+     "line": 67
+    },
+    {
+     "claim": "Storage: 22.3% fewer cached tokens than HiCache and 33.7% fewer than LMCache on 163 subagents",
+     "quote": "22.3% fewer than HiCache Sticky and 33.7% fewer than",
+     "line": 1452
+    },
+    {
+     "claim": "Sharing: the median prefix shared by concurrent subagents is 92.5% of the launch prompt",
+     "quote": "covering 92.5% of the launch prompt",
+     "line": 378
+    }
+   ],
+   "note": "Group fit: cache placement and scheduling inside one server; agents never exchange a latent message, they only hit a common prefix. Prefill only, with decode emulated at 100 tokens/s. The LMCache baseline is an emulation. On H200 throughput is similar to LMCache and p95 TTFT only 11% lower."
+  },
+  {
+   "key_bib": "arxiv260316104",
+   "id": "2603.16104",
+   "scope": {
+    "in": true,
+    "why": "KV states of shared prefixes are reused across agent calls of one model within and across workflows."
+   },
+   "carrier": "KV cache",
+   "method": "Helium",
+   "one_line": "Treats a multi-agent workflow as a query plan, pre-warms shared prompt caches and orders LLM calls so that agents reuse each other's KV prefixes.",
+   "lack": "computation",
+   "lack_quote": "redundantly reprocess the entire context",
+   "lack_line": 385,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "na",
+     "why": "No output quality is scored for the handoff; the receiver without the cache still holds the text, so \"alone\" is recomputation (see full).",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "na",
+     "why": "No output quality is scored for the handoff; a cache of other content would only be a wrong input to a speed benchmark.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "Agents exchange text in every condition; scheduling and caching are the only variables, so there is no latent-versus-text contrast. Searched: text, message, transcript.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "partial",
+     "why": "No run with reuse switched off: all baselines, including naive vLLM, keep automatic prefix caching, so recomputation occurs only on misses.",
+     "quote": "with automatic prefix caching and chunked prefill enabled",
+     "line": 1178
+    },
+    "strong": {
+     "v": "na",
+     "why": "Serving/speed study with one model and no task-accuracy comparison, so a stronger or matched-compute model has nothing to be compared on.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "End-to-end latency is measured; only cache hit rate, capacity limits in tokens and scheduler metadata size are given, not the size of reused KV state.",
+     "quote": "We evaluate all frameworks using end-to-end latency",
+     "line": 1187
+    },
+    "quality": {
+     "v": "no",
+     "why": "Identical outputs are assumed ('semantic preserving'), not checked. Searched: accuracy, quality, F1, output agreement.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "none (only average, minimum and maximum across workloads)",
+   "key": [
+    {
+     "claim": "Speed: up to 1.56x faster than the best prior agent serving system (KVFlow)",
+     "quote": "Helium outperforms KVFlow by up to 1.56×",
+     "line": 1271
+    },
+    {
+     "claim": "Ablation: removing proactive KV caching costs only 3.55% latency; plan pruning costs 23.35%",
+     "quote": "Proactive KV caching has a smaller but still meaningful effect (3.55%",
+     "line": 1578
+    },
+    {
+     "claim": "Scheduling alone raises prefix-cache hit rate by 32.9% over an online prefix-aware policy",
+     "quote": "improves hit rates by 32.9%",
+     "line": 1521
+    }
+   ],
+   "note": "Group fit: workflow scheduling over ordinary prefix caching, not a cache message between agents. Most of the gain is not from KV reuse: pre-warmed KV contributes 3.55%, and some gain comes from removing duplicate calls and caching outputs. With Qwen3-14B naive vLLM has a slightly higher hit rate than Helium."
+  },
+  {
+   "key_bib": "arxiv251217914",
+   "id": "2512.17914",
+   "lack": "computation",
+   "lack_quote": "transmit raw text instead, forcing receiving agents to recompute similar representations from scratch",
+   "lack_line": 50,
+   "models": "mixed",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "No receiver-only score is reported. Searched: no context, without context, no communication, query only, alone.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "No cache from another example. Searched: swap, shuffl, random, mismatch, another, wrong.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "No sender-written text baseline; the only text baseline named is full text. Searched: summar, message, natural language, generate.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "no",
+     "why": "Full text and uncompressed KV are named as baselines, but no number for either appears in any table, figure or sentence. Searched: full text, baseline, uncompressed.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "Neither TinyLlama-1.1B nor Qwen2.5-1.5B is scored alone. Searched: single, alone, self-consis, majority, stronger.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "yes",
+     "why": "Inference time per bit width and cache volume saved in MB are reported, but only for Q-KVComm itself, with no baseline time.",
+     "quote": "HotpotQA achieves maximum savings from 4.87 to 5.23 GB due to multiple document contexts",
+     "line": 459
+    },
+    "quality": {
+     "v": "no",
+     "why": "No task metric against native reading: only contextual relevance and coherence of the method's own outputs are given. Searched: accuracy, F1, exact match, completeness, full text.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Compression is 6.93x at 4-bit to 5.06x at 8-bit, the same on all three datasets",
+     "quote": "ratios decreasing uniformly from 6.93× at 4-bit to 5.06× at 8-bit across all datasets",
+     "line": 446
+    },
+    {
+     "claim": "The reported quality measure is question-prediction similarity, not correctness",
+     "quote": "We measure contextual relevance as the semantic similarity between prediction and question",
+     "line": 419
+    }
+   ],
+   "note": "Group disagreement: provisionally evidence. The receiver is not given the document, but the claim is lower bandwidth and no recomputation, so computation. The paper names three baselines (full text, uncompressed KV, uniform quantization) and reports results for none of them. 'Less than 5% quality degradation' across architectures has no supporting table, and the sender-receiver pairing behind Table I is not stated, so `models` is uncertain. The message also contains extracted facts prepended as text, and no ablation separates them from the cache. Inference is slower at 6-bit than at 4-bit.",
+   "scope": {
+    "in": true,
+    "why": "Quantized KV caches are sent from one LLM agent to another and concatenated with the receiver's cache."
+   },
+   "carrier": "KV cache",
+   "method": "Q-KVComm",
+   "one_line": "Sends selected layers of the sender's KV cache, quantized to 4-8 bits per layer and calibrated across models, together with a short text list of extracted facts."
+  },
+  {
    "key_bib": "dery2026latentkv",
    "id": "2601.06123",
    "lack": "computation",
@@ -2911,6 +4232,406 @@
     }
    ],
    "note": "Only paper in this group with both a no-message and a true wrong-message control. In Experiment 1 KV-only transfer is barely better than an empty receiver (3.115 vs 3.246) and the fully translated state loses to continued 4B (2.368 vs 2.307). The near-native gate failed."
+  },
+  {
+   "key_bib": "arxiv260932259",
+   "id": "2609.32259",
+   "lack": "computation",
+   "lack_quote": "text-based communication requires each receiver to prefill shared context already processed by the sender",
+   "lack_line": 21,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "HiddenBench only: each agent votes on its own facts before any message (initial accuracy 11.5%), the same agents as after communication. In the QA benchmarks the receiver is never scored without the context.",
+     "quote": "Initial accuracy precedes communication; the remaining metrics are measured after 15 rounds.",
+     "line": 1356
+    },
+    "swap": {
+     "v": "no",
+     "why": "No message from another example is used. Same-index token pairing (Tables 1, 3) misaligns the mapping of the same prompt and is a mapper ablation, not a message control. Searched: shuffle, swap, random, mismatch, zero, wrong, unrelated.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "HiddenBench: TextMas sends the agents' generated messages as text in the same 15-round workflow. In single-hop QA \"TextMas\" is only the original prompt.",
+     "quote": "TextMas sends generated messages as text for receiver prefill.",
+     "line": 2214
+    },
+    "full": {
+     "v": "yes",
+     "why": "Single-hop QA: the receiver natively prefills the original prompt (row \"TextMas\", six directions; also same-family Table G).",
+     "quote": "The original prompt is provided directly to the receiver, which processes it through native prefill",
+     "line": 2224
+    },
+    "strong": {
+     "v": "yes",
+     "why": "Ministral-3-14B, the largest model, is scored alone with native prefill as the receiver in two directions (e.g. Qasper 45.59); no matched-compute run.",
+     "quote": "45.59 64.56 52.01 83.32 92.66 75.63 61.56 68.33 94.69",
+     "line": 1094
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Transfer latency is measured at 4K/16K/32K. Mapper size (0.40-0.50 GB) and peak extra receiver memory (figure, GiB) are reported, but not the size of the transferred cache itself.",
+     "quote": "Latency sums synchronized stage timings across two NVIDIA H100 80GB GPUs connected by NVLink",
+     "line": 1534
+    },
+    "quality": {
+     "v": "yes",
+     "why": "F1/accuracy on nine QA benchmarks against the receiver's native prefill (Table 1).",
+     "quote": "TextMas uses lossless text communication with native receiver prefill.",
+     "line": 833
+    }
+   },
+   "seeds": "none (latency is the median of three runs; no seeds, CI or test for quality)",
+   "key": [
+    {
+     "claim": "HiddenBench (65 tasks), order TextMas / Dense Latent+TA / KV Ridge+TA / HeteroFold: initial 11.5 for all; average accuracy after communication 29.2 / 18.5 / 21.8 / 30.6; majority 27.7 / 7.7 / 16.9 / 29.2",
+     "quote": "11.5 11.5 11.5 11.5 29.2 18.5 21.8 30.6 27.7 7.7 16.9 29.2",
+     "line": 1375
+    },
+    {
+     "claim": "Speed: 10.7x faster than native prefill at 32K, Llama-3.1-8B to Ministral-3-14B, sender prefill excluded",
+     "quote": "transfer is 10.7× faster than Native Prefill",
+     "line": 30
+    },
+    {
+     "claim": "Quality, Llama-3.1-8B to Ministral-3-14B: native Qasper 45.59 and HotpotQA 64.56, versus HeteroFold 21.58 and 39.00",
+     "quote": "45.59 64.56 52.01 83.32 92.66 75.63 61.56 68.33 94.69",
+     "line": 1094
+    }
+   ],
+   "note": "Long-context quality stays well below native prefill: into Ministral-14B, Qasper falls from 45.59 to about 21 and HotpotQA from 64.56 to 39-43; the abstract states only that it beats other cache transfers. HiddenBench is an evidence setting (private facts) inside a computation paper; there the cache matches text, on 65 tasks without uncertainty, and Qwen-to-Qwen messages remain text for every method. If the sender has not yet processed the context, its prefill (3.1-3.4 s at 32K) must be added.",
+   "scope": {
+    "in": true,
+    "why": "A mapped KV cache passes from one LLM to an LLM of another family."
+   },
+   "carrier": "KV cache",
+   "method": "HeteroFold",
+   "one_line": "Aligns tokens and layers across model families and maps the sender's KV cache with calibrated affine maps, so the receiver decodes without prefilling."
+  },
+  {
+   "key_bib": "arxiv260900891",
+   "id": "2609.00891",
+   "lack": "computation",
+   "lack_quote": "every switch forces the target to re-prefill history the source already processed",
+   "lack_line": 24,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "The target is never scored without the history. Searched: no context, without history, closed-book, zero, source-only.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "No cache from another example is injected. Searched: shuffle, swap, random, mismatch, wrong, unrelated.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "partial",
+     "why": "Only tau-bench: the 14B agent acts first and the 32B re-prefills the accumulated history as text, which should include source-written turns, but the paper does not list its contents. All other tasks re-read source documents or prompts.",
+     "quote": "Qwen3 14B hands off retail tasks to 32B after the first successful get_order_details or get_product_details call, or after six agent calls.",
+     "line": 1059
+    },
+    "full": {
+     "v": "yes",
+     "why": "Re-prefill: the target rebuilds its own KV from the text history, on all 11 tasks and tau-bench.",
+     "quote": "Re-prefill rebuilds target KV from text history, providing quality and serving references.",
+     "line": 1021
+    },
+    "strong": {
+     "v": "yes",
+     "why": "The target is the larger model in all five main pairs and its native re-prefill scores are given alone (Table 25); no matched-compute run.",
+     "quote": "Re-prefill rows give raw scores (0–100); transfer rows give retention (%).",
+     "line": 5024
+    },
+    "cost": {
+     "v": "yes",
+     "why": "Handoff and serving TTFT are measured, and the received cache volume is given in GiB per rank, plus mapper and buffer memory in MiB.",
+     "quote": "target rank receives only its own shard, 0.5 GiB at 8K tokens",
+     "line": 850
+    },
+    "quality": {
+     "v": "yes",
+     "why": "Accuracy/F1/EM on 11 tasks for five pairs, and tau-bench task success, against target re-prefill.",
+     "quote": "CacheBridge succeeds on 43/165 tasks (26.1%), versus 44 (26.7%) for re-prefill.",
+     "line": 1062
+    }
+   },
+   "seeds": "none for quality; the serving runs pool 1,024 requests from two seeds without a spread",
+   "key": [
+    {
+     "claim": "Agent task success, 14B to 32B on tau-bench: 26.1% with transfer versus 26.7% with re-prefill",
+     "quote": "CacheBridge succeeds on 43/165 tasks (26.1%), versus 44 (26.7%) for re-prefill.",
+     "line": 1062
+    },
+    {
+     "claim": "Quality: mean retention relative to re-prefill is 97.94% (chat/reasoning) and 102.94% (RAG)",
+     "quote": "Mean retention is 97.94% on chat/reasoning and 102.94% on RAG workloads.",
+     "line": 1580
+    },
+    {
+     "claim": "Speed: serving mean TTFT lower by 30-98% and P99 by 29-97% at 1-24 QPS",
+     "quote": "Mean TTFT falls by 30–98% and P99 by 29–97%",
+     "line": 1128
+    }
+   ],
+   "note": "Mean retention above 100% is helped by weak native references: Qwen3-32B re-prefill scores 45.26 on GSM8K while Qwen3-14B re-prefill scores 96.89 (Table 25), and Ministral-14B Qasper is 28.67 with 161-175% retention. Failures: CoQA on Qwen3 8B to 14B keeps 31.07% (89.11% with a 10x larger mapper), and the reverse pair 14B to 8B keeps 0% on GSM8K. Re-prefill is faster below about 2K tokens. The 53x TTFT gain at 5 QPS is mostly reduced queueing. CacheLink (2610.15509) reimplements this method and finds it below the ridge baseline on all four of its pairs.",
+   "scope": {
+    "in": true,
+    "why": "A mapped KV cache of the shared history passes between two different LLMs during routing or agent handoff."
+   },
+   "carrier": "KV cache",
+   "method": "CacheBridge",
+   "one_line": "Maps a source model's KV cache to a larger same-family target with compact calibrated linear maps and a pipelined serving system, replacing history re-prefill."
+  },
+  {
+   "key_bib": "arxiv260830963",
+   "id": "2608.30963",
+   "lack": "computation",
+   "lack_quote": "The target therefore does not independently prefill the full prompt.",
+   "lack_line": 349,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "The target is never scored without the context; \"native\" and \"self-inference\" are full prefill. Searched: no context, without context, closed-book, zero, random.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "No cache from another prompt is injected. Searched: shuffle, swap, random, mismatch, wrong, zero.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "The source writes no text; only a prompt is shared. Searched: text, summary, message, generated, debate.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "yes",
+     "why": "Target self-inference: the target prefills the same prompt itself, in all three pairs.",
+     "quote": "We compare this handoff path with source self-inference and target self-inference, in which the corresponding model performs both prefill and decoding.",
+     "line": 349
+    },
+    "strong": {
+     "v": "yes",
+     "why": "The larger source is scored alone: Qwen2.5-7B (45.69%) and Llama3.1-70B (44.0%); no matched-compute run.",
+     "quote": "The handoff remains below the 45.69% accuracy of native 7B inference",
+     "line": 400
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Prefill and handoff latency are measured; no message or cache size in bytes. Searched: GB, MB, bytes, bandwidth, memory.",
+     "quote": "Handoff takes 34.5 ms for 8K–16K contexts, compared with 158.7 ms for 1.5B prefill",
+     "line": 411
+    },
+    "quality": {
+     "v": "yes",
+     "why": "Multiple-choice accuracy against native target prefill for two pairs (Tables 1 and 7); the Qwen to Gemma pair has only perplexity.",
+     "quote": "achieves 44.0% accuracy, matching native Llama3.1-70B and trailing native Qwen2.5-7B by only 1.7 percentage points",
+     "line": 483
+    }
+   },
+   "seeds": "none (116 LongBench2 samples; latency from three samples per bucket)",
+   "key": [
+    {
+     "claim": "Qwen2.5-7B to 1.5B, LongBench2: 34.48% with handoff versus 27.59% for the 1.5B native prefill (7B alone: 45.69%)",
+     "quote": "improves the frozen 1.5B target from 27.59% to 34.48%, an absolute gain of 6.89 percentage points",
+     "line": 398
+    },
+    {
+     "claim": "Llama3.1-70B to Qwen2.5-7B: 44.0% versus 45.7% for the native target; the 70B source alone also scores 44.0%",
+     "quote": "achieves 44.0% accuracy, matching native Llama3.1-70B and trailing native Qwen2.5-7B by only 1.7 percentage points",
+     "line": 483
+    },
+    {
+     "claim": "Speed: 138 ms handoff versus 899 ms native target prefill (source prefill excluded)",
+     "quote": "handoff takes 138 ms, compared with 899 ms for native",
+     "line": 486
+    }
+   ],
+   "note": "Mixed claim: mainly saved prefill, but for 7B to 1.5B the handoff also beats the receiver's own prefill (+6.89 points). That is 40 versus 32 of 116 four-choice questions by our count, near the 25% chance level and without a test. In the other accuracy pair the 70B source is not better than the 7B target, so no gain could be expected there. The translator (\"learned transport module\") is not specified, and no agent workflow is run.",
+   "scope": {
+    "in": true,
+    "why": "A translated KV cache passes between different LLMs."
+   },
+   "carrier": "KV cache",
+   "method": null,
+   "one_line": "A learned transport module translates one model's prompt KV cache into another model's space, within or across families, so the target skips prefill."
+  },
+  {
+   "key_bib": "arxiv261015509",
+   "id": "2610.15509",
+   "lack": "computation",
+   "lack_quote": "model switching breaks this reuse and forces the receiver to prefill the context again",
+   "lack_line": 22,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "The receiver is never scored without the prefix. Searched: no context, without context, closed-book, zero, empty.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "partial",
+     "why": "No other-example cache. The \"source-swap intervention\" replaces only K or only V of the mapped cache with the receiver's own native K or V for the same example, i.e. one of two channels, as an oracle repair.",
+     "quote": "RR is the deployable Ridge state; NR, RN, and NN are oracle interventions",
+     "line": 661
+    },
+    "text": {
+     "v": "no",
+     "why": "The sender writes no text; the shared prefix is source content. Searched: text, summary, message, generated, debate.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "yes",
+     "why": "Native receiver: re-prefills the reusable prefix, in all four pairs and seven panels.",
+     "quote": "Native receiver re-prefills the reusable prefix and serves as the large-model reference",
+     "line": 837
+    },
+    "strong": {
+     "v": "yes",
+     "why": "The receiver is the larger model in every pair and is scored alone; the sender alone is also scored. No matched-compute run.",
+     "quote": "Native receiver is shown as the large-model reference and is excluded from boldface selection.",
+     "line": 845
+    },
+    "cost": {
+     "v": "partial",
+     "why": "End-to-end handoff latency is measured from 2K to 32K; no cache or message size in bytes. Searched: GB, MB, bytes, bandwidth, memory.",
+     "quote": "We measure end-to-end handoff latency in the intended deployment setting",
+     "line": 1169
+    },
+    "quality": {
+     "v": "yes",
+     "why": "Task scores on seven panels for four pairs against the receiver's own prefill (Table 1).",
+     "quote": "Main results across four sender→receiver model pairs. Scores are percentages.",
+     "line": 844
+    }
+   },
+   "seeds": "none (fixed panels; seed 20260926 only selects the diagnostic subset)",
+   "key": [
+    {
+     "claim": "Speed: up to 7.27x lower handoff latency than receiver re-prefill at 32K (sender prefill excluded)",
+     "quote": "handoff latency by up to 7.27× relative to receiver re-prefill",
+     "line": 37
+    },
+    {
+     "claim": "Qwen3 14B to 32B, native receiver column (SciQ ... BABILong, mean): mean 48.14; CacheLink mean 50.32, sender 38.70, Ridge 43.48",
+     "quote": "73.30 48.96 36.03 39.20 29.00 48.28 62.20 48.14",
+     "line": 872
+    },
+    {
+     "claim": "Qwen3 14B to 32B, CacheLink column: mean 50.32",
+     "quote": "83.90 47.46 40.32 42.20 38.12 44.83 55.40 50.32",
+     "line": 917
+    }
+   ],
+   "note": "CacheLink's seven-panel mean exceeds the receiver's own full prefill in two of four pairs (Qwen3 14B to 32B: 50.32 vs 48.14; Qwen3 8B to 14B: 44.62 vs 42.88) and is below it in the others (41.52 vs 45.24; 37.10 vs 42.96). The task-supervised mapper may explain part of this, since gains are largest on short multiple-choice tasks (SciQ 81.90 vs 59.70), while BABILong is lower in all four pairs. The sender alone beats CacheLink in 7 of 28 comparisons. Reimplemented CacheBridge is below Ridge in every pair, against the claim of its own paper (2609.00891), and both it and LatentAlign score 0.00 on several long-context panels.",
+   "scope": {
+    "in": true,
+    "why": "A translated KV cache passes from one LLM to another when the model is switched."
+   },
+   "carrier": "KV cache",
+   "method": "CacheLink",
+   "one_line": "Adds a learned joint key/value correction, trained through the frozen receiver's outputs, to a linear KV mapping so the receiver continues without prefill."
+  },
+  {
+   "key_bib": "arxiv260932610",
+   "id": "2609.32610",
+   "scope": {
+    "in": true,
+    "why": "A source model's KV cache is translated and read by a different target language model."
+   },
+   "carrier": "KV cache",
+   "method": "KV-Lingo",
+   "one_line": "Trains per-layer linear maps by self-distillation that turn one frozen model's KV cache into a cache another frozen model can decode from, avoiding re-prefill.",
+   "lack": "computation",
+   "lack_quote": "although the context has already been processed by one model, the incoming model must process it again",
+   "lack_line": 9,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "Target is never scored without the context; RepLiQA is only said to rule out parametric memory. Searched: no context, without context, closed-book, parametric, empty.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "No cache from another example is injected. Searched: random, shuffle, mismatch, wrong, another example; random hits concern initialisation, head permutations and a speed-only test.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "Appendix T, Table 30 (1.7B to 0.6B, reasoning-on): the target reads the source's generated reasoning trace as text with its own prefill, against the translated cache of the same trace.",
+     "quote": "answering from its own prefill of prompt + trace, which is what an errorless map would hand it",
+     "line": 7514
+    },
+    "full": {
+     "v": "yes",
+     "why": "Target decoding from its own native cache is reported for every main pair, and full re-prefill in the multi-turn runs.",
+     "quote": "Decoding from the target’s cache",
+     "line": 266
+    },
+    "strong": {
+     "v": "yes",
+     "why": "The large model alone on its own cache is the reference in every pair (as receiver in S to L, as sender in L to S).",
+     "quote": "large model, own cache",
+     "line": 731
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Time to first token, translation and prefill times are measured; cache size is given only as a count of values (7.4M per 100 tokens) plus process peak memory, with no transferred bytes.",
+     "quote": "the switch reaches the first token 4.8 to 5.6× sooner already at 2k tokens",
+     "line": 1058
+    },
+    "quality": {
+     "v": "yes",
+     "why": "Accuracy, F1, recall and judge scores on up to ten benchmarks against the target's native cache (Tables 8, 9, 14-17, 22).",
+     "quote": "Small to large evaluation suite, Qwen3 pairs with the same shape, reasoning-off",
+     "line": 3125
+    }
+   },
+   "seeds": "3 training seeds for the two same-shape Qwen3 pairs, single seed elsewhere; standard errors over evaluation items",
+   "key": [
+    {
+     "claim": "Speed: first token 4.8-5.6x sooner at 2k tokens and 12-29x sooner at 32k on an H100 (source cache assumed already computed)",
+     "quote": "12 to 29× sooner at 32k",
+     "line": 1059
+    },
+    {
+     "claim": "Quality, 0.6B/8B, nine-benchmark mean: translated cache 0.476 (L to S) and 0.577 (S to L), against 0.506 for the small model alone",
+     "quote": "0.476 against 0.466 in L → S, 0.577 against 0.597 in S → L",
+     "line": 793
+    },
+    {
+     "claim": "Text vs latent, GSM8K, after the source's reasoning trace: small alone 0.641, large alone 0.746, text 0.848, translated trace 0.862",
+     "quote": "0.641±0.030 0.746±0.027 0.848±0.023 0.031±0.011 0.297±0.029 0.686±0.025 0.862±0.020",
+     "line": 7545
+    },
+    {
+     "claim": "Text vs latent, MMLU-Pro, same protocol: small 0.319, large 0.473, text 0.508, translated trace 0.473",
+     "quote": "0.319±0.012 0.473±0.013 0.508±0.013 0.001±0.001 0.335±0.012 0.260±0.009 0.473±0.013",
+     "line": 7541
+    },
+    {
+     "claim": "Dense to MoE: translation fails on long context",
+     "quote": "Translation fails on long context, mostly on RULER",
+     "line": 933
+    }
+   ],
+   "note": "Translated caches usually sit near the small model rather than the large target. On 0.6B to 1.7B (Table 20, seed 42) ARC-C is 0.467, below the 0.568 of the source alone and far from the target's native 0.770. Averages for 0.6B/8B in L to S are below the small receiver reading the text itself. Speedups exclude the source's own prefill: counted in, the MoE gain is 1.8x at 64 tokens and none at 1024. No multi-agent task is run; the setting is model switching. Translation is timed in PyTorch outside vLLM."
   }
  ],
  "audits": [
@@ -3434,6 +5155,32 @@
     }
    ],
    "note": "NOT an audit of other papers' methods: it tests its own channels. Nothing is injected into a running receiver; answers are cosine nearest neighbours between vectors, and the sender and the text receiver read the same passage. Should not be cited as evidence on published agent channels. The abstract's 99.4% vs 80.4% is probe accuracy, where text is only the concept name."
+  }
+ ],
+ "excluded": [
+  {
+   "id": "2611.37149",
+   "why": "RELAY passes image crops, not model states."
+  },
+  {
+   "id": "2610.30215",
+   "why": "AI Mindmeld connects protein and molecule encoders to a language model; the sender is not a language-model agent."
+  },
+  {
+   "id": "2609.11365",
+   "why": "Portable Semantics analyses interfaces trained in earlier work; it proposes no method."
+  },
+  {
+   "id": "2609.16947",
+   "why": "Transmitted states are fused and read by probes; a receiving language model reads them only inside a training loss."
+  },
+  {
+   "id": "2609.17921",
+   "why": "Concept paper with no experiment; it proposes linked images, records and claims, and mentions feature adapters only as a possible approach."
+  },
+  {
+   "id": "2609.25782",
+   "why": "Each session's KV cache is moved between memory tiers and reused only by that same session; nothing passes between models or agents."
   }
  ]
 }

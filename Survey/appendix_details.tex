@@ -81,7 +81,7 @@ This survey & Latent communication between LLM agents & What the receiver lacks,
 \section{How the Evidence Map Was Coded}
 \label{app:coding}
 
-Each judgment in Table~\ref{tab:evidence-map} rests on the paper's own experiments with its own method, including its appendix. Related work and plans do not count. Language models made a first pass and had to attach a quotation and its location to every positive judgment. We then checked every result quoted in Section~\ref{sec:answers} against the paper, and searched again for swap tests in the papers marked as having none. The companion repository contains all judgments with their reasons and quotations.
+Each judgment in Table~\ref{tab:evidence-map} rests on the paper's own experiments with its own method, including its appendix. Related work and plans do not count. Language models made a first pass and had to attach a quotation and its location to every positive judgment. We then checked every result quoted in Section~\ref{sec:answers} against the paper, and searched again, with two sets of search terms, for swap tests in the papers marked as having none. The companion repository contains all judgments with their reasons and quotations.
 
 \begin{itemize}[leftmargin=1.4em]
   \item \textbf{None} requires the same receiver, with its usual input and no message. A different single-agent workflow counts in part.
@@ -203,8 +203,46 @@ MentorPulse \citep{arxiv260820927} & Refresh the sent states as the receiver wri
 \end{tabularx}
 \end{table*}
 
-\paragraph{Two boundary cases.}
-\method{SYNC} transmits discrete symbol indices and reconstructs directions locally \citep{arxiv261019696}. We classify the wire format separately from the continuous receiver operation. \method{LatentPort} transfers recurrent and attention state across a matched model pair \citep{arxiv260925053}. Its continuation loss measures state recovery, leaving collaborative question answering untested.
+\begin{table*}[t]
+\centering
+\caption{Methods and systems added after screening the December candidates in full.}
+\label{tab:added}
+\fontsize{8}{9.5}\selectfont
+\begin{tabularx}{\textwidth}{P{.27\textwidth}P{.11\textwidth}P{.10\textwidth}Y}
+\toprule
+Method & Receiver lacks & Carrier & What it does \\
+\midrule
+\method{NLC} \citep{arxiv261216395} & Evidence & Hidden state & Copies the recurrent state of one looped Transformer into another instance, without training. \\
+\method{CanonicalMerge} \citep{arxiv260701308} & Evidence & KV cache & Merges the caches of several agents in an order set by their content, so arrival order does not matter. \\
+\method{MACF} \citep{arxiv260500444} & Evidence & Hidden state & Splits a long video among agents; each sends 32 tokens built from its final hidden states. \\
+\method{HIVE} \citep{arxiv261211675} & Evidence & Hidden state & Stores observations in a latent graph whose states adapt each agent's frozen model. \\
+\method{XBridge} \citep{arxiv260811676} & Evidence & Hidden state & Sends source tokens mapped to the receiver's vocabulary, plus hidden states read through cross-attention. \\
+\method{LatComm} \citep{arxiv261026840} & Evidence & Hidden state & Compresses a context once into a fixed-size packet that another model reads for every question. \\
+\method{LatentDx} \citep{arxiv260613945} & Evidence & KV cache & Distills a private clinical record into 32 latent positions for a host agent. \\
+\method{SelectKV}/\method{HyLaMAS} \citep{arxiv261037779} & Reasoning & KV cache & Sends only relevant new cache positions; or sends both caches and recurrent states of hybrid models. \\
+\method{LatCom} \citep{arxiv260937017} & Reasoning & Hidden state & Fuses the hidden states of several senders into 64 soft tokens. \\
+Thought Blocks \citep{arxiv261023056} & Reasoning & KV cache & Writes a fixed-size cache message in one forward pass instead of a step-by-step rollout. \\
+Stream of Belief \citep{arxiv261121250} & Reasoning & Embedding & Agents exchange and revise blocks of expected embeddings, then vote. \\
+\method{CacheFuse} \citep{arxiv261016165} & Reasoning & KV cache & Averages the caches of two same-shaped models with one scalar weight; no training. \\
+\method{BridgeKV} \citep{arxiv261111761} & Reasoning & KV cache & Maps a large model's prompt cache into a small model, which writes the answer. \\
+\method{REST} \citep{arxiv260936159} & Reasoning & Hidden state & Adds four losses on the states that pass between agents to the answer loss. \\
+\method{PrefillShare} \citep{arxiv260212029} & Computation & KV cache & Trains task-specific decoders to read the cache of one frozen base model. \\
+\method{CoKV} \citep{arxiv261223532} & Computation & KV cache & Gives each cache page one owner so that every worker of a server can load it. \\
+\method{Helium} \citep{arxiv260316104} & Computation & KV cache & Plans a workflow so that agents reuse the same cached prefixes. \\
+\method{Q-KVComm} \citep{arxiv251217914} & Computation & KV cache & Quantizes selected cache layers and adds a short list of extracted facts. \\
+\method{HeteroFold} \citep{arxiv260932259} & Computation & KV cache & Aligns tokens and layers across families, then maps the cache with calibrated affine maps. \\
+\method{CacheBridge} \citep{arxiv260900891} & Computation & KV cache & Maps a cache to a larger model of the same family inside a serving system. \\
+Context-reuse layer \citep{arxiv260830963} & Computation & KV cache & Translates a prompt cache within or across families so that the target skips prefill. \\
+\method{CacheLink} \citep{arxiv261015509} & Computation & KV cache & Adds a joint key and value correction, trained through the receiver's outputs, to a linear map. \\
+\method{KV-Lingo} \citep{arxiv260932610} & Computation & KV cache & Trains linear maps per layer so that the target predicts as it would from its own cache. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Table~\ref{tab:added} summarizes the methods and systems added in the last round of screening.
+
+\paragraph{Boundary cases.}
+\method{SYNC} transmits discrete symbol indices and reconstructs directions locally \citep{arxiv261019696}. We classify the wire format separately from the continuous receiver operation. \method{LatentPort} transfers recurrent and attention state across a matched model pair \citep{arxiv260925053}. Its continuation loss measures state recovery, leaving collaborative question answering untested. AI Mindmeld connects encoders of proteins and small molecules to a language model \citep{arxiv261030215}. It includes a control with the embedding of another object, but its senders are not language models. \citet{arxiv260911365} test whether packets learned by one group of small agents work in another group trained separately, with swapped packets as a control. No group could read the packets of a group trained from a different starting point. We also left out four other candidates: in one, only image crops pass between agents; in another, receiving models read the states only during training; one proposes a concept without experiments; and one keeps each session's cache to itself.
 
 \subsection{System-level reuse: related, valuable, and scientifically distinct}
 

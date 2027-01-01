@@ -16,40 +16,40 @@
    [{Evidence\\[1pt]\normalfont only the sender has seen it}, need=needevidence
     [Same model or fine-tuned variants, rel=needevidence
      [KV cache, car=needevidence
-      [{\method{KVComm} (Shi) \citep{shi2026kvcomm}, \method{LCF-X} \citep{rossi2026lcf}, \method{CacheBack} \citep{arxiv260932046}}, pap]]
+      [{\method{KVComm} (Shi) \citep{shi2026kvcomm}, \method{LCF-X} \citep{rossi2026lcf}, \method{CacheBack} \citep{arxiv260932046}, \method{CanonicalMerge} \citep{arxiv260701308}, \method{LatentDx}$^{\ddagger}$ \citep{arxiv260613945}}, pap]]
      [Hidden state, car=needevidence
-      [{Activation Communication$^{\dagger\ddagger}$ \citep{ramesh2025activations}, \method{SDE}$^{\dagger}$ \citep{tang2025sde}}, pap]]]
+      [{Activation Communication$^{\dagger\ddagger}$ \citep{ramesh2025activations}, \method{SDE}$^{\dagger}$ \citep{tang2025sde}, \method{NLC}$^{\dagger}$ \citep{arxiv261216395}, \method{MACF}$^{\ddagger}$ \citep{arxiv260500444}, \method{HIVE} \citep{arxiv261211675}}, pap]]]
     [Different models, rel=needevidence
      [KV cache, car=needevidence
       [{\method{XKV} \citep{liu2026xkv}, \method{SwaT} \citep{arxiv261015095}, \method{Civil-Relay} \citep{arxiv261140679}}, pap]]
      [Hidden state, car=needevidence
-      [{\method{PreLat} \citep{arxiv261202983}, \method{LatBridge} \citep{arxiv261027813}}, pap]]]]
+      [{\method{PreLat} \citep{arxiv261202983}, \method{LatBridge} \citep{arxiv261027813}, \method{XBridge} \citep{arxiv260811676}, \method{LatComm} \citep{arxiv261026840}}, pap]]]]
    [{Reasoning\\[1pt]\normalfont both see the same input}, need=needreasoning
     [Same model, rel=needreasoning
      [KV cache, car=needreasoning
-      [{\method{LatentMAS} \citep{zou2026latentmas}, \method{OBF} \citep{li2026obf}, \method{KITE} \citep{arxiv261008820}, \method{DiffMAS} \citep{yu2026diffmas}, \method{Agent Primitives} \citep{jin2026primitives}}, pap]]
+      [{\method{LatentMAS} \citep{zou2026latentmas}, \method{OBF} \citep{li2026obf}, \method{KITE} \citep{arxiv261008820}, \method{DiffMAS} \citep{yu2026diffmas}, \method{Agent Primitives} \citep{jin2026primitives}, \method{SelectKV} and \method{HyLaMAS} \citep{arxiv261037779}, Thought Blocks \citep{arxiv261023056}}, pap]]
      [Hidden state, car=needreasoning
-      [{\method{StateBridge} \citep{peng2026statebridge}, \method{Interlat}$^{\ddagger}$ \citep{du2026interlat}, \method{ThoughtComm} \citep{zheng2025thoughtcomm}}, pap]]
+      [{\method{StateBridge} \citep{peng2026statebridge}, \method{Interlat}$^{\ddagger}$ \citep{du2026interlat}, \method{ThoughtComm} \citep{zheng2025thoughtcomm}, \method{LatCom} \citep{arxiv260937017}}, pap]]
      [Embedding, car=needreasoning
-      [{\method{CIPHER}$^{\ddagger}$ \citep{pham2024cipher}}, pap]]
+      [{\method{CIPHER}$^{\ddagger}$ \citep{pham2024cipher}, Stream of Belief \citep{arxiv261121250}}, pap]]
      [Weight update, car=needreasoning
       [{\method{TFlow} \citep{bao2026tflow}}, pap]]]
     [Different models, rel=needreasoning
      [KV cache, car=needreasoning
-      [{\method{C2C} \citep{fu2026c2c}, \method{LCF} \citep{rossi2026lcf}, Dense Latent Communication$^{\dagger}$ \citep{chen2026dense}, \method{Draft-KV}$^{\dagger}$ \citep{arxiv260934754}}, pap]]
+      [{\method{C2C} \citep{fu2026c2c}, \method{LCF} \citep{rossi2026lcf}, Dense Latent Communication$^{\dagger}$ \citep{chen2026dense}, \method{Draft-KV}$^{\dagger}$ \citep{arxiv260934754}, \method{CacheFuse} \citep{arxiv261016165}, \method{BridgeKV} \citep{arxiv261111761}}, pap]]
      [Hidden state, car=needreasoning
-      [{\method{MoT} \citep{feinashley2025mot}, \method{RecursiveMAS} \citep{zou2026recursivemas}, \method{J-Comm} \citep{arxiv261032871}, \method{MentorPulse} \citep{arxiv260820927}}, pap]]
+      [{\method{MoT} \citep{feinashley2025mot}, \method{RecursiveMAS} \citep{zou2026recursivemas}, \method{J-Comm} \citep{arxiv261032871}, \method{MentorPulse} \citep{arxiv260820927}, \method{REST} \citep{arxiv260936159}}, pap]]
      [Visual tokens, car=needreasoning
       [{\method{Vision Wormhole} \citep{liu2026visionwormhole}, with sparse coding \citep{wu2026sparsecoding}}, pap]]]]
    [{Computation\\[1pt]\normalfont it could read the content itself}, need=needcompute
     [Same model or fine-tuned variants, rel=needcompute
      [Reuse across agents, car=needcompute
-      [{\method{DroidSpeak} \citep{liu2026droidspeak}, \method{KVCOMM} (Ye) \citep{ye2025kvcomm}, \method{LRAgent} \citep{jeon2026lragent}, \method{TokenDance} \citep{bian2026tokendance}, \method{RelayCaching} \citep{geng2026relaycaching}}, pap]]
+      [{\method{DroidSpeak} \citep{liu2026droidspeak}, \method{KVCOMM} (Ye) \citep{ye2025kvcomm}, \method{LRAgent} \citep{jeon2026lragent}, \method{TokenDance} \citep{bian2026tokendance}, \method{RelayCaching} \citep{geng2026relaycaching}, \method{PrefillShare} \citep{arxiv260212029}, \method{Q-KVComm} \citep{arxiv251217914}}, pap]]
      [{Store, move and schedule}, car=needcompute
-      [{Agent Memory \citep{shkolnikov2026agentmemory}, \method{QKVShare} \citep{honavar2026qkvshare}, \method{AAFLOW+} \citep{sarker2026aaflow}, \method{CacheScout} \citep{zhang2026cachescout}, edge handover \citep{lee2026edgehandover,kim2026impactho}}, pap]]]
+      [{Agent Memory \citep{shkolnikov2026agentmemory}, \method{QKVShare} \citep{honavar2026qkvshare}, \method{AAFLOW+} \citep{sarker2026aaflow}, \method{CacheScout} \citep{zhang2026cachescout}, edge handover \citep{lee2026edgehandover,kim2026impactho}, \method{CoKV} \citep{arxiv261223532}, \method{Helium} \citep{arxiv260316104}}, pap]]]
     [Different models, rel=needcompute
      [Live context handoff, car=needcompute
-      [{\method{LatentK-V} \citep{dery2026latentkv}, \method{LatentPort} \citep{arxiv260925053}}, pap]]]]]
+      [{\method{LatentK-V} \citep{dery2026latentkv}, \method{LatentPort} \citep{arxiv260925053}, \method{HeteroFold} \citep{arxiv260932259}, \method{CacheBridge} \citep{arxiv260900891}, context-reuse layer \citep{arxiv260830963}, \method{CacheLink} \citep{arxiv261015509}, \method{KV-Lingo} \citep{arxiv260932610}}, pap]]]]]
 \end{forest}
 \caption{Taxonomy of latent communication by what the receiver lacks, then by model relation and by message carrier (for computation, by use). Each paper sits under its main experimental setting, or the first reported when there are several. $^{\dagger}$Also tested when the receiver lacks something else. $^{\ddagger}$Also tested across different models. Benchmarks, audits, attacks and discrete-symbol methods are discussed in the text.}
 \label{fig:taxonomy}
