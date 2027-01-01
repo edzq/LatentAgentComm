@@ -1,0 +1,24 @@
+% Figure: the four decisions behind a latent message. Shared by main.tex and arr_main.tex.
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=.01\textwidth,y=1mm,font=\fontsize{7.5}{9}\selectfont,
+  stage/.style={draw=needevidence!80,fill=needevidence!14,rounded corners=1.5pt,minimum width=.185\textwidth,minimum height=8mm,align=center,inner sep=1pt,font=\fontsize{8}{9.5}\selectfont\bfseries},
+  agent/.style={draw=boundarygray,fill=boundarygray!12,rounded corners=1.5pt,minimum width=.08\textwidth,minimum height=8mm,inner sep=0pt},
+  opts/.style={anchor=north,text width=.185\textwidth,align=left,inner sep=1pt,execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\relax}},
+  flow/.style={-{Stealth[length=1.5mm]},line width=.7pt,draw=boundarygray}]
+\node[agent] (S) at (4.2,0) {Sender};
+\node[stage] (A) at (19.5,0) {1. Choose a state};
+\node[stage] (B) at (39.9,0) {2. Select a part};
+\node[stage] (C) at (60.3,0) {3. Align the spaces};
+\node[stage] (D) at (80.7,0) {4. Fuse};
+\node[agent] (R) at (95.9,0) {Receiver};
+\draw[flow] (S)--(A); \draw[flow] (A)--(B); \draw[flow] (B)--(C); \draw[flow] (C)--(D); \draw[flow] (D)--(R);
+\node[opts] at (19.5,-6) {\textbf{Embedding:} \method{CIPHER}\\[2pt]\textbf{Hidden state:} \method{Interlat}, \method{StateBridge}, \method{PreLat}\\[2pt]\textbf{KV cache:} \method{C2C}, \method{XKV}, \method{LatentMAS}};
+\node[opts] at (39.9,-6) {\textbf{Everything:} \method{LatentMAS}, \method{C2C}\\[2pt]\textbf{Fixed rule or summary:} \method{KVComm} (Shi), \method{KITE}, \method{LCF-X}\\[2pt]\textbf{Receiver takes part:} \method{CacheBack}, \method{XKV}};
+\node[opts] at (60.3,-6) {\textbf{None, same model:} \method{KVComm} (Shi), \method{KITE}\\[2pt]\textbf{One map per pair:} \method{C2C}, \method{LCF}, \method{XKV}, \method{SwaT}\\[2pt]\textbf{Shared space:} \method{Vision Wormhole}, \method{LatentK-V}};
+\node[opts] at (80.7,-6) {\textbf{Add or replace:} Activation Comm., \method{C2C}, \method{XKV}\\[2pt]\textbf{Extra context:} \method{Interlat}, \method{PreLat}, \method{Vision Wormhole}\\[2pt]\textbf{Weight update:} \method{TFlow}};
+\draw[flow,dashed,draw=needreasoning] (R.north) -- ++(0,4.5) -| node[pos=.25,above,inner sep=1.5pt,text=needreasoning] {the receiver's request or its own cache} (B.north);
+\end{tikzpicture}
+\caption{Four decisions behind a latent message, with example methods. In most designs, information flows only from left to right. In a few, the receiver influences what is selected (dashed).}
+\label{fig:pipeline}
+\end{figure*}

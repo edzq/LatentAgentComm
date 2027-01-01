@@ -1,0 +1,47 @@
+% Teaser for page 1: one agent, two agents with text, two agents with latent state.
+\suppressfloats[t]
+\begin{figure}[t]
+\centering
+\definecolor{teasertext}{HTML}{5B6573}
+\definecolor{teaserlatent}{HTML}{1F5FA8}
+\newcommand{\teaserstate}[2]{% #1 = position, #2 = colour: a strip of cells for model state
+  \foreach \k/\o in {0/35,1/80,2/50,3/95,4/60}
+    \fill[#2!\o] ([xshift=\k*1.5mm-3.65mm,yshift=-.7mm]#1) rectangle ++(1.3mm,1.4mm);}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\fontsize{7.5}{9}\selectfont,
+  agent/.style={draw=teasertext!80,fill=white,rounded corners=1.2pt,minimum width=15mm,minimum height=11mm,inner sep=0pt},
+  flow/.style={-{Stealth[length=1.6mm]},line width=.7pt},
+  head/.style={anchor=west,font=\fontsize{8}{9.5}\selectfont\bfseries},
+  note/.style={anchor=west,text=teasertext,font=\fontsize{7.5}{9}\selectfont\itshape}]
+% (a) one agent
+\fill[teasertext!7,rounded corners=2pt] (0,0) rectangle (76,-23);
+\node[head] at (1,-3) {(a) One agent: latent reasoning};
+\node[agent] (A) at (38,-12) {}; \node at (38,-9.4) {Agent}; \teaserstate{38,-14}{teasertext}
+\draw[flow,teasertext] (45.5,-10) .. controls (53,-8) and (53,-16) .. (45.5,-14);
+\node[note] at (1,-20.6) {State stays inside one model. Nothing is communicated.};
+% (b) two agents, text
+\begin{scope}[yshift=-25mm]
+\fill[teasertext!7,rounded corners=2pt] (0,0) rectangle (76,-23);
+\node[head] at (1,-3) {(b) Two agents: text communication};
+\node[agent] (S) at (10,-12) {}; \node at (10,-9.4) {Sender}; \teaserstate{10,-14}{teasertext}
+\node[agent] (R) at (66,-12) {}; \node at (66,-9.4) {Receiver}; \teaserstate{66,-14}{teasertext}
+\node[draw=teasertext!60,fill=white,rounded corners=3pt,inner sep=1.3mm] (T) at (38,-12) {``Gate is now B7.''};
+\draw[flow,teasertext] (S) -- node[above,inner sep=1pt] {write} (T);
+\draw[flow,teasertext] (T) -- node[above,inner sep=1pt] {read} (R);
+\node[note] at (1,-20.6) {People can read it, but it costs writing and reading.};
+\end{scope}
+% (c) two agents, latent
+\begin{scope}[yshift=-50mm]
+\fill[teaserlatent!8,rounded corners=2pt] (0,0) rectangle (76,-23);
+\node[head,text=teaserlatent] at (1,-3) {(c) Two agents: latent communication};
+\node[agent,draw=teaserlatent] (S) at (10,-12) {}; \node at (10,-9.4) {Sender}; \teaserstate{10,-14}{teaserlatent}
+\node[agent,draw=teaserlatent] (R) at (66,-12) {}; \node at (66,-9.4) {Receiver}; \teaserstate{66,-14}{teaserlatent}
+\draw[flow,teaserlatent,line width=1.1pt] (S) -- (R);
+\fill[white,draw=teaserlatent,rounded corners=1.2pt] (32.5,-14) rectangle (43.5,-10); \teaserstate{38,-12}{teaserlatent}
+\node[above,inner sep=1pt,text=teaserlatent] at (38,-9.7) {hidden states, KV cache};
+\node[below,inner sep=1pt,text=teasertext] at (38,-14.3) {translated if models differ};
+\node[note] at (1,-20.6) {No text in between, but people cannot read it.};
+\end{scope}
+\end{tikzpicture}
+\caption{What is latent communication? One agent may reason over its own state (a). Two agents usually exchange text (b). In latent communication, the sender's state itself reaches the receiver (c).}
+\label{fig:teaser}
+\end{figure}

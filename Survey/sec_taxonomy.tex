@@ -2,7 +2,7 @@
 \section{A Taxonomy by What the Receiver Lacks}
 \label{sec:taxonomy}
 
-We classify a method by the relation between its message and what its receiver can already see. If the receiver cannot obtain the content from its own input, the message supplies \emph{evidence}. If both agents see the same input and the message carries what the sender worked out, it supplies \emph{reasoning}. If the receiver has the content or could read it itself, the message saves \emph{computation}. Figure~\ref{fig:taxonomy} places each paper by its main experiment, then by model relation and carrier. The category belongs to an experiment rather than to an interface, so one method can appear in different categories when its inputs change. Appendix~\ref{app:axes} describes the interface choices in detail, and Appendix~\ref{app:methods} tabulates the methods.
+We classify a method by the relation between its message and what its receiver can already see. If the receiver cannot obtain the content from its own input, the message supplies \emph{evidence}. If both agents see the same input and the message carries what the sender worked out, it supplies \emph{reasoning}. If the receiver has the content or could read it itself, the message saves \emph{computation}. Figure~\ref{fig:taxonomy} places each paper by its main experiment, then by model relation and carrier. The category belongs to an experiment rather than to an interface, so one method can appear in different categories when its inputs change. Section~\ref{sec:build} turns to the interface, and Appendix~\ref{app:methods} tabulates the methods.
 
 \input{fig_taxonomy}
 
@@ -18,7 +18,7 @@ When both agents run the same model, a cache can be read without translation, an
 Here the message must also cross representation spaces. \method{XKV} pools the caches of both models, so the translation can depend on what the receiver already holds \citep{liu2026xkv}. \method{SwaT} maps a cache across model families so that the receiver reads no source text \citep{arxiv261015095}. \method{Civil-Relay} passes visual evidence from a vision-language model to a text-only receiver \citep{arxiv261140679}. \method{PreLat} compresses the sender's prefill states into a few slots that the receiver reads as soft tokens \citep{arxiv261202983}. \method{LatBridge} gives the target agent a fixed instruction and the message, without the original task input, and studies whether the interface survives a change of model \citep{arxiv261027813}.
 
 \paragraph{What to test.}
-The message should help only when it belongs to the current example. A swapped message tests this dependence, and a condition with no message shows whether the correct one helps or the wrong one harms. Sending the source as text shows what the latent form adds or loses.
+The message should help only when it belongs to the current example. A swapped message tests this dependence, and a condition with no message shows whether the correct one helps or the wrong one harms. Sending the source as text shows what the latent form adds or loses. The swap is informative only if the receiver does worse without the evidence and the swapped message does not happen to contain it.
 
 \subsection{Missing Reasoning}
 \label{sec:reasoning}
@@ -51,6 +51,6 @@ The reference is the receiver reading the same content itself. The comparison sh
 \subsection{Why the Distinction Matters}
 \label{sec:distinction}
 
-\citet{cheng2026pay} audit \method{LatentMAS} under two conditions. When the receiver needs information that only the sender holds, on Qwen3-8B the correct cache yields about 100\% accuracy, against 23--25\% for caches unrelated to the answer. On standard benchmarks that the receiver could attempt alone, correct and mismatched caches are equivalent within 2.8 points in most of the tested settings. The interface is the same, and what the receiver lacks decides whether the identity of the message matters.
+\citet{cheng2026pay} audit \method{LatentMAS} under two conditions. When the receiver needs information that only the sender holds, on Qwen3-8B the correct cache yields about 100\% accuracy, against 23--25\% for caches unrelated to the answer. On standard benchmarks that the receiver could attempt alone, correct and mismatched caches are equivalent within 2.8 points in most of the tested settings. The interface is the same. In this audit, what the receiver lacks decides whether the identity of the message matters.
 
 The carrier does not settle the category either. KV caches appear in all three branches, and hidden states in two. Interface choices still determine what is feasible. Same-model methods avoid translation, pairwise translators must be trained for each pair, and shared spaces trade some of that cost for a common representation. We therefore read each result through both questions: what the receiver lacked, and which interface supplied it.

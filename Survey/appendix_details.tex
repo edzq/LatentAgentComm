@@ -14,7 +14,7 @@ Activation Communication \citep{ramesh2025activations} & 2025, ICML & Intermedia
 \method{Agent Primitives} \citep{jin2026primitives} & 2026, arXiv & Internal KV caches & Largely same backbone & Review, voting, planning primitives & Cache-based reusable modules & Treats latent communication as a reusable systems abstraction; semantic contribution is entangled with workflow redesign. \\
 \method{DiffMAS} \citep{yu2026diffmas} & 2026, arXiv; under review & Shared KV trace & Same or compatible backbone & Multi-stage trajectory & Cross-attention; LoRA training on final agent & Jointly optimizes latent communication and reasoning; acceptance status must not be inferred from ``under review at COLM 2026.'' \\
 \method{RecursiveMAS} \citep{zou2026recursivemas} & 2026, arXiv & Latent states through RecursiveLink & Learned link across heterogeneous agents & Recursive collaboration loop & Inner--outer-loop joint optimization & Reports accuracy, token, and speed gains across four patterns; message semantics and scaling beyond studied loops remain open. \\
-\method{Vision Wormhole} \citep{liu2026visionwormhole} & 2026, arXiv / work in progress & States mapped into visual tokens & Universal visual hub across VLM families & Heterogeneous reasoning & Inject through receiver visual pathway & Reduces pairwise alignment from $O(N^2)$ toward $O(N)$; evidence is early and modality-specific. \\
+\method{Vision Wormhole} \citep{liu2026visionwormhole} & 2027, ICLR & States mapped into visual tokens & Universal visual hub across VLM families & Heterogeneous reasoning & Inject through receiver visual pathway & Reduces pairwise alignment from $O(N^2)$ toward $O(N)$; evidence is early and modality-specific. \\
 \method{LCF}/\method{LCF-X} \citep{rossi2026lcf} & 2026, ICML workshop & Compressed KV cache / fixed-size summary & Learned lightweight pairwise adapter; LCF-X tested between copies of one model & Shared context and different contexts & Shared low-dimensional cache channel & A 13 MB adapter is reported against a 956 MB C2C adapter; LCF-X reports cross-context gains and 8.5$\times$ lower TTFT than text, but experiments are early and controlled. \\
 }
 \newcommand{\methodrowsB}{%
@@ -52,10 +52,51 @@ General MARL communication & Learned continuous messages without LLM-agent focus
 \end{tabularx}
 \end{table*}
 
+\section{Comparison With Existing Surveys}
+\label{app:surveys}
+
+Table~\ref{tab:surveys} compares the closest surveys. Two cover agent communication broadly, by workflow design \citep{arxiv250214321} or by who communicates, when and why \citep{chen2026fivews}. \citet{yu2026latentspace} review latent representations across language models and treat collaboration as one of seven abilities. Only \citet{liu2026beyond} focuses on latent communication between agents, organizing eighteen methods by what is sent, which spaces are aligned and how the state is fused. \citet{sironi2026agent} compare latent state with four other message types and give a rule for choosing among them.
+
+Two methods can send the same kind of cache through the same kind of adapter and still do different jobs. One may deliver a fact the receiver has never seen, another may pass on reasoning about a shared question, and a third may only save the receiver from reading a document again. A taxonomy based on the interface places them together, although each needs a different test. \citet{liu2026beyond} separates semantic messages from cache reuse and calls for baselines with matched access to information, but does not discuss message-swap controls. \citet{sironi2026agent} go further: they review swap tests and use what the receiver lacks to choose a message type and to group benchmarks. Their tree of methods, however, is still organized by message type and carrier.
+
+\begin{table*}[t]
+\centering\tablefont
+\caption{Closest surveys and what each leaves open for the question studied here. The last column describes scope, not quality.}
+\label{tab:surveys}
+\begin{tabularx}{\textwidth}{P{.17\textwidth}YYY}
+\toprule
+Survey & Scope & Organized by & Open for our question \\
+\midrule
+\citet{arxiv250214321} & LLM multi-agent workflows & Architecture, goals, protocols, strategies and content & How latent messages are built and tested \\
+\citet{chen2026fivews} & Reinforcement learning, emergent language and LLM agents & Who, whom, when, what and why & Transfer of internal state between pretrained LLMs \\
+\citet{yu2026latentspace} & Latent space in language-based models & Foundation, evolution, mechanism, ability and outlook & Controls for agent-to-agent transfer \\
+\citet{liu2026beyond} & Latent communication, eighteen methods & What is sent, which spaces align, how state is fused & Message-swap evidence and the receiver's prior access \\
+\citet{sironi2026agent} & Five message types, from designed symbols to model state & Message type, with a rule for each handoff & Methods grouped by what the receiver lacks \\
+\midrule
+This survey & Latent communication between LLM agents & What the receiver lacks, with interface and evidence & --- \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{How the Evidence Map Was Coded}
+\label{app:coding}
+
+Each judgment in Table~\ref{tab:evidence-map} rests on the paper's own experiments with its own method, including its appendix. Related work and plans do not count. Language models made a first pass and had to attach a quotation and its location to every positive judgment. We then checked every result quoted in Section~\ref{sec:answers} against the paper, and searched again for swap tests in the papers marked as having none. The companion repository contains all judgments with their reasons and quotations.
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{None} requires the same receiver, with its usual input and no message. A different single-agent workflow counts in part.
+  \item \textbf{Swap} requires a real message computed for another example. Noise, zeros, added distractors or an unrelated request count in part. So does replacing only one component: \method{Civil-Relay} replaces the image, and \method{J-Comm} replaces one of two channels.
+  \item \textbf{Text} requires text written by the sender. Copying the source document into the receiver's prompt counts under \textbf{Full}.
+  \item \textbf{Full} does not apply when both agents already see the same input.
+  \item \textbf{Strong} requires the strongest participating model alone, or a single model given a comparable budget. \method{Agent Primitives} uses self-consistency with more tokens than the method itself, which we accept.
+  \item \textbf{Cost} requires both time and message size. Token counts alone count in part.
+  \item \textbf{Quality} requires a task metric. Perplexity, logit agreement or a transferred cache as the reference counts in part.
+\end{itemize}
+
 \section{Interface Design Axes}
 \label{app:axes}
 
-Section~\ref{sec:taxonomy} groups methods by what the receiver lacks. This appendix describes the interface itself. The WHAT/WHICH/HOW axes introduced by \citet{liu2026beyond} are a useful spine, but they do not by themselves expose several experimental confounds.  We retain them and add four axes.
+Section~\ref{sec:taxonomy} groups methods by what the receiver lacks. Section~\ref{sec:build} compares the main interface decisions. This appendix lists the options in more detail. The WHAT/WHICH/HOW axes introduced by \citet{liu2026beyond} are a useful spine, but they do not by themselves expose several experimental confounds.  We retain them and add four axes.
 
 \subsection{Carrier: what crosses the boundary?}
 

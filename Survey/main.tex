@@ -26,14 +26,14 @@
 \definecolor{needevidence}{HTML}{1F5FA8}
 \definecolor{needreasoning}{HTML}{B4570B}
 \definecolor{needcompute}{HTML}{3F7358}
+\newcommand{\tablefont}{\fontsize{8}{9.5}\selectfont}
 \newcommand{\method}[1]{\textsc{#1}}
 \newcommand{\preprint}{\textit{arXiv preprint}}
 \newcommand{\boundary}{\textcolor{boundarygray}{system boundary}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 
-\title{Latent Communication Between LLM Agents:\\
-Interfaces, Evaluation, and Evidence}
+\title{A Survey of Latent Communication Between LLM Agents}
 \author{Survey draft\\\small Literature search through 19 December 2026}
 \date{}
 
@@ -47,92 +47,44 @@ Interfaces, Evaluation, and Evidence}
 \maketitle
 
 \begin{abstract}
-When two agents share a document, passing a cache can save computation. When only one agent sees the document, the same interface may also convey missing evidence. We survey latent communication between language model agents across embeddings, hidden states, key--value caches and temporary weight updates. We propose a taxonomy based on what the receiver lacks: evidence, another agent's reasoning, or only computation. Each case calls for a different test: dependence on the correct message, improvement over alternative workflows, or resource savings. Controlled studies report both substantial sensitivity to message swaps in private-evidence question answering and negligible sensitivity in some shared-task configurations. These findings motivate a comparison protocol that records evidence visibility, matched baselines, message interventions and end-to-end costs for each experimental setting.
+When two agents share a document, passing a cache can save computation. When only one agent sees the document, the same interface may also convey missing evidence. We survey latent communication between language model agents across embeddings, hidden states, key--value caches and temporary weight updates. We propose a taxonomy based on what the receiver lacks: evidence, another agent's reasoning, or only computation. Each case calls for a different test: dependence on the correct message, improvement over alternative workflows, or resource savings. We also compare how messages are built, from the state that is sent to the way the receiver takes it in. We code the comparisons reported for 42 methods from their full texts. Of the 29 that pass evidence or reasoning, 23 compare with text, but only 7 test whether the message must belong to the current example. The results show that latent messages can deliver evidence the receiver has not seen, that gains on shared inputs often survive a wrong message, and that cache reuse saves prefill time more reliably than total time. We close with a protocol that matches each claim to the comparison it needs.
 \end{abstract}
 
-\section{Introduction}
+\input{sec_intro}
 
-Agents built on language models usually exchange text. Text works with any model and people can read it, but the sender must decode its internal state into tokens and the receiver must process those tokens again. This adds latency and can lose information that the sampled string does not express.
-
-Latent communication passes model state directly. \method{CIPHER} sends the expected output embedding instead of a sampled token \citep{pham2024cipher}. Later methods send intermediate activations \citep{ramesh2025activations}, state changes \citep{tang2025sde}, last-layer hidden states \citep{du2026interlat,peng2026statebridge} or KV caches \citep{shi2026kvcomm,fu2026c2c,dery2026latentkv}. Others translate caches between different models \citep{rossi2026lcf,chen2026dense,liu2026xkv}, enter through a visual interface \citep{liu2026visionwormhole}, or turn sender activations into temporary weight changes \citep{bao2026tflow}.
-
-The terminology is unsettled. ``KV communication'' may mean delivering new content, passing on reasoning, or reusing a cache to avoid reading a prefix again. We use the following definition.
+\section{Definition, Scope, and Paper Selection}
+\label{sec:scope}
 
 \begin{quote}
 \textbf{Latent inter-agent communication} is a protocol in which a state produced by a sender agent, conditioned on its observation or computation, is delivered to a receiver as a continuous representation and is intended to alter the receiver's task-relevant computation without first being serialized into natural-language text.
 \end{quote}
 
-The definition includes hybrids of text and latent state, and excludes reasoning within a single model. We also cover systems that only move or reuse caches, because they share the same interfaces, but we do not count them as evidence that new content was communicated. Appendix~\ref{app:scope} lists these boundaries.
-
-We ask one question for each thing a receiver may lack:
-
-\begin{enumerate}[label=\textbf{RQ\arabic*:},leftmargin=2.1cm]
-  \item \emph{Evidence.} When only the sender has seen the evidence, does the latent message deliver it?
-  \item \emph{Reasoning.} When both agents see the same input, does the sender's state add anything beyond text or a stronger single model?
-  \item \emph{Computation.} When the receiver could read the content itself, how much does reusing the state save, and at what cost in quality?
-\end{enumerate}
-
-Interface design and safety affect all three questions. We cover them in Appendix~\ref{app:axes} and Section~\ref{sec:safety}.
-
-\input{fig_examples}
-
-\subsection{Why Another Survey?}
-\label{sec:gap}
-
-\paragraph{What existing surveys cover.}
-Table~\ref{tab:surveys} compares the closest surveys. Two cover agent communication broadly, by workflow design \citep{arxiv250214321} or by who communicates, when and why \citep{chen2026fivews}. \citet{yu2026latentspace} review latent representations across language models and treat collaboration as one of seven abilities. Only \citet{liu2026beyond} focuses on latent communication between agents, organizing eighteen methods by what is sent, which spaces are aligned and how the state is fused. \citet{sironi2026agent} compare latent state with four other message types and give a rule for choosing among them.
-
-\paragraph{What is missing.}
-Two methods can send the same kind of cache through the same kind of adapter and still do different jobs. One may deliver a fact the receiver has never seen, another may pass on reasoning about a shared question, and a third may only save the receiver from reading a document again. A taxonomy based on the interface places them together, although each needs a different test. \citet{liu2026beyond} separates semantic messages from cache reuse and calls for baselines with matched access to information, but does not discuss message-swap controls. \citet{sironi2026agent} go further: they review swap tests and use what the receiver lacks to choose a message type and to group benchmarks. Their tree of methods, however, is still organized by message type and carrier.
-
-\paragraph{Why it matters now.}
-Recent controlled studies appear to disagree. Swapping in an unrelated message changes accuracy by at most 0.60 points in one audit \citep{arxiv260934754}, but costs 35--64 F1 points in another setting, where only the sender sees the evidence \citep{arxiv261202983}. These results cannot be interpreted together without knowing what each receiver already had.
-
-\paragraph{Our perspective.}
-We therefore start from what the receiver lacks. Each case calls for its own comparison (Figure~\ref{fig:examples}, Section~\ref{sec:evaluation}). We classify sending a cache beside the text of the same document, one of the two uses that \citet{sironi2026agent} recommend, as the third case, because the text already supplies the content.
-
-\begin{table}[tb]
-\centering\small
-\caption{Closest surveys and what each leaves open for the question studied here. The last column describes scope, not quality.}
-\label{tab:surveys}
-\begin{tabularx}{\linewidth}{P{.17\linewidth}YYY}
-\toprule
-Survey & Scope & Organized by & Open for our question \\
-\midrule
-\citet{arxiv250214321} & LLM multi-agent workflows & Architecture, goals, protocols, strategies and content & How latent messages are built and tested \\
-\citet{chen2026fivews} & Reinforcement learning, emergent language and LLM agents & Who, whom, when, what and why & Transfer of internal state between pretrained LLMs \\
-\citet{yu2026latentspace} & Latent space in language-based models & Foundation, evolution, mechanism, ability and outlook & Controls for agent-to-agent transfer \\
-\citet{liu2026beyond} & Latent communication, eighteen methods & What is sent, which spaces align, how state is fused & Message-swap evidence and the receiver's prior access \\
-\citet{sironi2026agent} & Five message types, from designed symbols to model state & Message type, with a rule for each handoff & Methods grouped by what the receiver lacks \\
-\midrule
-This survey & Latent communication between LLM agents & What the receiver lacks, with interface and evidence & --- \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\paragraph{Contributions.}
-First, we propose a taxonomy that starts from what the receiver lacks and follows each branch down to individual papers (Section~\ref{sec:taxonomy}). Second, we pair each branch with the comparison its claims require (Section~\ref{sec:evaluation}). Third, we use this pairing to interpret conflicting results at the level of individual settings. The appendix records interface choices and details for each method.
-
-\section{Scope and Literature-Collection Protocol}
+The definition includes hybrids of text and latent state, and excludes reasoning within a single model. We also cover systems that only move or reuse caches, because they share the same interfaces, but we do not count them as evidence that new content was communicated. Appendix~\ref{app:scope} lists these boundaries, and Section~\ref{sec:build} compares the interface choices.
 
 \subsection{Inclusion and exclusion}
 
-We extended a September collection of 42 references with targeted searches for communication mechanisms, evaluations, safety and cache transport. The December search identified 50 additional candidates through keyword queries and citation tracing. We selected 15 for this update, covering new interface designs, controlled evaluations and boundary cases. We then added two surveys \citep{yu2026latentspace,sironi2026agent}. The resulting 59 references include background and systems papers. The companion repository records search terms and candidate sources. This is a selective review of published work and preprints. We synthesize reported experiments without rerunning them or pooling scores across incompatible settings.
+We extended a September collection of 42 references with targeted searches for communication mechanisms, evaluations, safety and cache transport. The December search identified 50 additional candidates through keyword queries and citation tracing. We selected 15 for this update, covering new interface designs, controlled evaluations and boundary cases. We then added two surveys \citep{yu2026latentspace,sironi2026agent}. The resulting 59 references include background and systems papers. The companion repository records search terms, candidate sources and the coded evidence map. This is a selective review of published work and preprints. We synthesize reported experiments without rerunning them or pooling scores across incompatible settings.
 
 \subsection{Status conventions}
 
-Venue labels in the original method and systems tables reflect the September snapshot. We cite the December additions by their preprint identifiers for traceability. A preprint citation does not establish peer-review status.
+Venue labels in the method and systems tables reflect the September snapshot, except for one later acceptance that we updated. We cite the December additions by their preprint identifiers for traceability. A preprint citation does not establish peer-review status.
 
 \input{sec_taxonomy}
 
-\section{Tasks, Benchmarks, and Evaluation}
+\input{sec_build}
+
+\input{sec_evidence}
+
+\section{How Should New Methods Be Evaluated?}
 \label{sec:evaluation}
+
+The gaps in Table~\ref{tab:evidence-map} suggest a simple rule: first state what the receiver lacks, then run the comparison that matches it.
 
 \paragraph{Shared input.}
 When both agents see the question and evidence, use the same agent roles, prompts and decoding budget with and without the interface. Include the stronger individual model. A gain can reflect additional computation even when no private fact crosses the boundary.
 
 \paragraph{Private evidence.}
-Record exactly which passages, images or tool outputs each agent sees. Compare the receiver alone, a text message from the same sender, and a receiver given the source evidence directly where feasible. Test whether changing the private fact changes the answer while unrelated answers remain stable.
+Record exactly which passages, images or tool outputs each agent sees. Compare the receiver alone, a text message from the same sender, and a receiver given the source evidence directly where feasible. Test whether changing the private fact changes the answer while unrelated answers remain stable. Before running a swap test, confirm that the receiver does worse without the evidence than with it, and that swapped messages do not contain the answer.
 
 \paragraph{State reuse.}
 For prefix handoff, compare with native recomputation on identical logical content. Measure continuation quality, time to first token and throughput. A private-evidence experiment requires a separate condition in which the receiver cannot recover the evidence from its own prompt.
@@ -165,55 +117,6 @@ We recommend that every new method report the following seven blocks.
 \end{enumerate}
 
 For multi-agent scale, results should be plotted against both agent count $N$ and total delivered bytes.  For heterogeneous systems, translator training cost and storage should be amortized explicitly rather than omitted from inference comparisons.
-
-
-\section{When Does Latent Communication Help?}
-
-\subsection{Does the receiver use the correct message?}
-
-In five method--dataset comparisons audited by \citet{arxiv260934754}, swapping in an unrelated message changed accuracy by at most 0.60 percentage points, even though gains over the receiver alone reached 15.44 points. These observations concern the prior interfaces audited in that study. The comparison with the receiver alone changes both the interface and the message. Swapping messages holds the interface fixed and tests sensitivity to pairing.
-
-By contrast, in the Llama-3.2-3B to Gemma-3-4B configuration of \method{PreLat}, only the sender sees the supporting passages. Swaps cost 35--64 F1 points across HotpotQA, MuSiQue and 2WikiMultiHopQA \citep{arxiv261202983}. The drop establishes sensitivity to pairing in this configuration. Comparing both arms with no message separates help from harm. Macro-averaged F1 is 12.36 with no message, 59.05 with the correct message and 5.35 with a swapped one, so most of the gap comes from the correct evidence. In a single-seed development comparison, \method{PreLat} also scores 7.7--18.5 F1 points above the same receiver reading the full evidence as text. Only the latent side is trained in that comparison, so it does not show that latent state carries more than the text.
-
-\method{Draft-KV} shows why a swap test alone is insufficient. In 14 settings that split the gold evidence between the two models, the correct message beats a swapped one in 13, by 13.49 points on average. It beats the receiver alone in only 8, by 2.51 points on average, while swapped messages fall 10.98 points below the receiver alone \citep{arxiv260934754}. Most of the pairing gap in these settings therefore reflects harm from a wrong message.
-
-These studies differ in supervision, architecture and tasks, so their difference cannot be attributed to evidence visibility alone.
-
-\subsection{What survives a controlled comparison?}
-
-\begin{table}[tb]
-\centering\small
-\caption{Selected comparisons and limits on inference. Each row refers to the study's own protocol.}
-\label{tab:evidence}
-\begin{tabularx}{\linewidth}{P{.22\linewidth}YY}
-\toprule
-Study & Controlled contrast & Interpretation \\
-\midrule
-XKV \citep{liu2026xkv} & Dual-cache translation versus LCF-X across five datasets and nine ordered pairs. & Macro score over three runs is 51.60, against 49.20 for LCF-X and 48.81 for text. Higher reported scores than LCF-X on each dataset support a design comparison. Message dependence requires its own control. \\
-LatentLens \citep{arxiv261131582} & Hold the agent workflow fixed across seven benchmarks with Qwen3 models. & The interface yielded no consistent benefit and sometimes reduced accuracy. Generalization to other families remains open. \\
-LCU \citep{arxiv261228783} & Compare ablation, decoding probes and attention use across four channel types. & A decodable signal can still fall short of a stronger standalone model. \\
-LatentCommBench \citep{arxiv261203355} & Compare compatible subsets of seven methods with single-model and text baselines. & No tested latent method led on average in either regime. Coverage differs between regimes. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-The shared-input arm of \citet{arxiv261203355} evaluates LatentMAS, KITE, C2C, DenseComm and Draft-KV. The private-evidence arm evaluates LatentMAS, KITE, KVComm and CacheBack. Only LatentMAS and KITE occur in both arms. Comparing the two group averages therefore changes the method mix as well as the information regime. Neither XKV nor PreLat appears in the seven-method comparison. A direct test of their relative performance would require common splits, model directions and sender budgets.
-
-\subsection{Latent communication can reduce decode/re-encode cost}
-
-Across embeddings, activations, hidden prefixes, and caches, the most consistent advantage is removal of an intermediate text-generation step.  Reported improvements include reduced output tokens and wall-clock time in \method{LatentMAS} \citep{zou2026latentmas}, compression-driven acceleration in \method{Interlat} \citep{du2026interlat}, a smaller translator and cross-context TTFT gains in \method{LCF} \citep{rossi2026lcf}, and lower compute in dense heterogeneous transfer \citep{chen2026dense}.  These numbers are not directly comparable because hardware, batch size, message length, and decoding budgets differ.
-
-\subsection{``Latent beats text'' is conditional, not universal}
-
-Several papers report higher downstream accuracy than their text baselines, including \method{CIPHER}, activation communication, \method{C2C}, dense alignment, and \method{XKV}.  But text baselines may not be matched for token budget, tuning, number of decoding samples, or receiver compute.  The Wenzel study finds that a sparse latent channel preserves probe-level features yet never exceeds text on the tested task suite \citep{wenzel2026channels}.  The causal audits further show that benchmark gains can survive even when the cache is paired with the wrong example \citep{cheng2026pay,zhang2026causalaudit}.  The defensible conclusion is therefore that latent channels \emph{can} offer a better accuracy--cost trade-off in some regimes, not that continuous communication is intrinsically more semantic than text.
-
-\subsection{Latency and bandwidth can favor different choices}
-
-For its private-evidence QA configuration, \method{PreLat} reports an $8.2$--$9.0\times$ reduction factor in median single-request latency relative to 128-token text \citep{arxiv261202983}. In a different comparison, \citet{arxiv261203355} report that their best learned interface sends approximately $12{,}700$ times the text payload while trailing the same agents' text exchange by 11.81 score points. These comparisons measure different resources on different systems. For a serial handoff of $B$ bytes over a link with effective rate $R$ bytes per second, add $B/R$ to local processing time if transfer was excluded. With overlapping operations, measure the critical path directly.
-
-\subsection{Scaling evidence is thin}
-
-Most semantic experiments use one sender and one receiver, or short relays.  Five-agent execution is unusual and often belongs to the systems-reuse branch.  Large-$N$ claims therefore need to account for translator count, total payload bytes, collective topology, synchronization, and the possibility that channel benefits vanish when coordination overhead dominates.
 
 
 \section{Safety, Integrity, and Deployment}
@@ -254,6 +157,8 @@ Continuous interfaces permit gradients or parameter-efficient optimization acros
 
 Latent communication between LLM agents is now a coherent research area rather than a single technique.  Its most visible design choice is the carrier, from output embeddings and hidden states to KV caches and temporary weight updates. What a result means, however, depends first on what the receiver lacked: evidence, another agent's reasoning, or only computation.  KV-cache methods currently dominate because they combine semantic capacity with opportunities for computation reuse, yet that same dual role creates the field's main ambiguity.  A cache speedup is not necessarily communication, and an accuracy delta is not necessarily evidence that the receiver used the correct sender's content.
 
+Our evidence map shows how far current work is from settling this. Most papers compare with text, few replace the message, and only four of 13 reuse systems compare task quality with recomputation. Latent messages can deliver missing evidence, but on shared inputs the gain often does not come from the content.
+
 The next phase should move from headline deltas to auditable protocols: matched text baselines, explicit byte accounting, private-information tasks, mismatched-message controls, many-model alignment costs, and authenticated transport.  Under those standards, latent channels may become both a high-bandwidth interface for collective intelligence and a measurable systems abstraction rather than an opaque shortcut.
 
 \section*{Limitations}
@@ -265,7 +170,7 @@ This is a selective review, and its search ended on 19 December 2026. We added 1
 Many of the cited works are preprints, and their results may change between versions. We mostly report scores published by each method's authors and did not rerun any experiment. Independent audits and reimplementations can disagree with those scores, and we do not cover them systematically. Tasks, models, baselines and training budgets differ across studies, so the numbers in our tables should not be read as a ranking.
 
 \paragraph{Classification.}
-The boundary between semantic communication and system-level reuse depends on what the receiver can already see and on the purpose the authors state. One cache transfer can serve both purposes, and other readers may classify borderline systems differently.
+The boundary between semantic communication and system-level reuse depends on what the receiver can already see and on the purpose the authors state. One cache transfer can serve both purposes, and other readers may classify borderline systems differently. The evidence map was coded once from the full texts, with language models assisting, and was not coded independently by two people. A test that a paper describes in unusual terms may have been missed.
 
 \paragraph{Scope of the conclusions.}
 Latent interfaces require access to model internals, so the evidence comes mainly from open-weight models. Most controlled comparisons use one sender and one receiver on question answering or reasoning benchmarks. Our conclusions may not extend to larger teams, long-running agents or models available only through text interfaces. We also have not validated the proposed evaluation protocol experimentally.

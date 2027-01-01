@@ -1,0 +1,3379 @@
+{
+ "evidence": [
+  {
+   "key_bib": "shi2026kvcomm",
+   "id": "2510.03346",
+   "lack": "evidence",
+   "lack_quote": "the sender has access to the entire context but not the question",
+   "lack_line": 403,
+   "models": "mixed",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Baseline: the same receiver answers the query with no communication, on all datasets and pairs.",
+     "quote": "Baseline: Mr processes the query Q without any communication from Ms.",
+     "line": 937
+    },
+    "swap": {
+     "v": "no",
+     "why": "No message from another example. Searched: swap, shuffl, mismatch, irrelevant, unrelated, random. 'Random' is random layer selection of the correct cache.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "NLD baseline: the sender is prompted to summarize its context in natural language (2 rounds, 256 tokens).",
+     "quote": "which explicitly prompts Ms that it has to summarize the context C in its initial answer.",
+     "line": 944
+    },
+    "full": {
+     "v": "yes",
+     "why": "Skyline: the receiver reads context and query as text.",
+     "quote": "Skyline: Mr directly processes the concatenation of the context C and query Q.",
+     "line": 938
+    },
+    "strong": {
+     "v": "no",
+     "why": "Only receiver-side single-model scores are given; no sender-alone score and no matched-compute run. Searched: self-consis, stronger, majority, sample, single.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "FLOPs and per-query memory (GB, relative to AC) for one pair on two datasets; no latency and no explicit message bytes.",
+     "quote": "In addition to FLOPs, we also report the memory consumption among methods.",
+     "line": 568
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Llama-3.2-3B fine-tuned pair, KVComm with 70% of layers; HotpotQA F1 is the third number (0.65) vs 0.23 none, 0.43 text, 0.73 full text",
+     "quote": "KVComm (0.7) 0.57 0.81 0.65 0.29 0.36 0.47 0.37 0.35",
+     "line": 436
+    },
+    {
+     "claim": "Same pair, receiver alone",
+     "quote": "Baseline 0.05 0.32 0.23 0.05 0.02 0.11 0.27 0.34",
+     "line": 427
+    },
+    {
+     "claim": "Same pair, sender text (NLD)",
+     "quote": "NLD 0.43 0.72 0.43 0.10 0.18 0.09 0.30 0.33",
+     "line": 429
+    }
+   ],
+   "note": "Text baseline is question-blind: the sender does not see the question, so its summary cannot target it, which favours the cache. Text beats KVComm in some cells (Qwen fine-tuned pair Tipsheets: NLD 0.80 vs KVComm(0.3) 0.26; Falcon Countries: NLD 0.46 vs KVComm(0.7) 0.19). On TMATH no message scores about the same as all methods. Main Table 1 uses fine-tuned pairs; the appendix adds four same-model pairs."
+  },
+  {
+   "key_bib": "rossi2026lcf:LCF-X",
+   "id": "2605.22863",
+   "lack": "evidence",
+   "lack_quote": "We split these ten paragraphs into two disjoint sets of five, with each set containing one supporting paragraph and four distractors.",
+   "lack_line": 458,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Half-context baseline: the same frozen receiver with only its own partition.",
+     "quote": "Half context 24.62 14.48 14 104",
+     "line": 512
+    },
+    "swap": {
+     "v": "no",
+     "why": "No message from another example. Searched: swap, shuffl, mismatch, random, noise, another.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "T2T baseline: the sharer generates a message from its partition at 50-200 token budgets.",
+     "quote": "the sharer reads its partition and generates a text message, which is appended to the receiver’s input.",
+     "line": 475
+    },
+    "full": {
+     "v": "yes",
+     "why": "Full-context baseline: the receiver reads all ten paragraphs.",
+     "quote": "Full context 29.98 16.77 18 117",
+     "line": 513
+    },
+    "strong": {
+     "v": "no",
+     "why": "Both agents are the same 0.6B model and no matched-compute single-agent run is reported. Searched: self-consis, majority, sharer only, budget.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "TTFT and time to end of answer are measured; the size in bytes of the transmitted summary is not (only adapter size, in the other experiment).",
+     "quote": "We additionally report latency in terms of time-to-first-token (TTFT) and time-to-end-of-answer (TTEoA).",
+     "line": 496
+    }
+   },
+   "seeds": "Paired Wilcoxon (F1) and McNemar (EM) tests over n=5,899; one training seed",
+   "key": [
+    {
+     "claim": "LCF-X F1 35.13 / EM 25.28",
+     "quote": "LCF-X 35.13 25.28 48 94",
+     "line": 520
+    },
+    {
+     "claim": "Best text baseline (200 tokens)",
+     "quote": "Max 200 32.66 20.53 410 502",
+     "line": 518
+    },
+    {
+     "claim": "Full-context text is below both text messages and LCF-X",
+     "quote": "Both T2T and LCF-X exceed the full-context receiver baseline.",
+     "line": 526
+    }
+   ],
+   "note": "The full-text 'upper bound' (29.98 F1) is below every T2T budget and below LCF-X. LCF-X is trained on HotpotQA-bridge while the receiver-only, full-context and T2T baselines are untrained; the authors say they 'cannot fully separate transfer from tuned adaptation of the receiver' (line 555), and no swap control separates the two."
+  },
+  {
+   "key_bib": "arxiv260932046",
+   "id": "2609.32046",
+   "lack": "evidence",
+   "lack_quote": "three agents read different Wikipedia pages, then send messages to one receiver to answer the question.",
+   "lack_line": 318,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "'Question only' row: the same receiver with no worker messages, on both benchmarks.",
+     "quote": "Question only 57 19 19 62 – 53 21 53 309 –",
+     "line": 1030
+    },
+    "swap": {
+     "v": "partial",
+     "why": "The receiver query used for selection is replaced by one fixed unrelated query; positions still come from the correct example's sender state.",
+     "quote": "We replace it with a fixed unrelated query, keeping sender computation, the message budget, and the final task question unchanged.",
+     "line": 378
+    },
+    "text": {
+     "v": "yes",
+     "why": "Same-size and smaller text senders write query-conditioned reports in the same topology.",
+     "quote": "Text workers use the query to generate a report, while CacheBack uses it to select sender state.",
+     "line": 311
+    },
+    "full": {
+     "v": "partial",
+     "why": "'Full rows' sends every sender position as continuous rows that the receiver prefills (includes 40 latent steps, not text); only Ministral and Gemma on FanOutQA. Qwen and Nemotron exceed the context limit; no text full-context run.",
+     "quote": "we also evaluate a full rows control that sends every position without selection, using CacheBack’s representation.",
+     "line": 313
+    },
+    "strong": {
+     "v": "no",
+     "why": "Sender and receiver are the same model; no single agent with matched compute. Searched: self-consis, single agent, majority, budget.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "yes",
+     "why": "End-to-end TTEOA (p50, p95) for all settings, and payload per sender in MB (Figure 8, about 24-31 MB for continuous rows). Payload is not given for text.",
+     "quote": "Left: payload per sender. Right: bandwidth-only transfer time.",
+     "line": 887
+    }
+   },
+   "seeds": "3 receiver draws, hierarchical bootstrap 95% CIs over 50 questions",
+   "key": [
+    {
+     "claim": "Unrelated query at 16x: recall 91 to 65%, strict accuracy 46 to 23%",
+     "quote": "while strict accuracy falls from 46% to 23%",
+     "line": 385
+    },
+    {
+     "claim": "Qwen 3 8B FanOutQA strict accuracy: text 40.7 vs CacheBack 55.3",
+     "quote": "Qwen 3 8B (4×) 40.7 55.3 +14.7 612 192 3.2× 89.5 95.8 +6.3",
+     "line": 362
+    },
+    {
+     "claim": "Macro-average gain over text with CI",
+     "quote": "Macro-average 44 / 40 / 44 56 / 53 / 60 +13.5 [6.5, 20.3]",
+     "line": 1092
+    }
+   ],
+   "note": "Only 50 questions per benchmark. Per-family CIs include zero for Gemma and Nemotron on FanOutQA, and for both models on LongBench (Qwen 4x touches 0.0). For Ministral, sending everything (strict 44) is worse than 32x selection (59). On Nemotron at 128x, CacheBack (strict 17) is below question-only (25). Operating points are chosen post hoc. Messages are continuous rows that the receiver re-prefills, not a KV cache; source tokens are exactly recoverable from token IDs."
+  },
+  {
+   "key_bib": "ramesh2025activations",
+   "id": "2501.14082",
+   "lack": "evidence",
+   "lack_quote": "task requiring information provided in a prompt to A; and",
+   "lack_line": 91,
+   "models": "mixed",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Silent setup in the coordination games; model B alone in the reasoning benchmarks.",
+     "quote": "setup, where the agents are not allowed to communicate;",
+     "line": 269
+    },
+    "swap": {
+     "v": "no",
+     "why": "No message from another example. Searched: swap, shuffl, mismatch, random, unrelated, noise. 'Swapping A and B' exchanges model roles.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "NL message from A in the games; natural language debate in the reasoning benchmarks.",
+     "quote": "where A is asked to output a",
+     "line": 272
+    },
+    "full": {
+     "v": "yes",
+     "why": "Single-agent skyline reads the concatenation of both prompts (games; in the reasoning tasks both agents already share the prompt).",
+     "quote": "single LLM is given the",
+     "line": 270
+    },
+    "strong": {
+     "v": "yes",
+     "why": "The larger model alone is reported for all reasoning benchmarks and model pairs; the games use identical models and no matched-compute run exists.",
+     "quote": "3.1-8B 83.9±0.0 60.0±4.9 65.0±0.1 42.0±0.1 50.0±0.2 20.0±0.8 53.0±0.2",
+     "line": 463
+    },
+    "cost": {
+     "v": "no",
+     "why": "Only FLOPs (analytical and normalized); no latency and no message size. Searched: latency, runtime, seconds, bytes, memory.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "Bootstrap 95% CIs (1000 iterations) for the games; ± values in the reasoning tables",
+   "key": [
+    {
+     "claim": "Countries, LLaMA-3.1-8B: silent 2.0, text 77.0, skyline 86.0, AC(replace) 83.0",
+     "quote": "AC (replace) 83.0 (82.7, 83.1) 95.7 (95.6, 95.9)",
+     "line": 374
+    },
+    {
+     "claim": "Text message, same setting",
+     "quote": "NL 77.0 (76.6, 77.1) 85.7 (85.3, 85.8)",
+     "line": 370
+    },
+    {
+     "claim": "GSM8K: AC 64.0 vs NLD 75.0 and the 8B model alone 60.0",
+     "quote": "AC 84.6±0.0 64.0±4.8 85.0±0.8 47.0±0.1 78.0±0.9 30.0±0.1 74.0±0.1",
+     "line": 465
+    }
+   ],
+   "note": "Two settings: the coordination games lack evidence (coded here); the seven reasoning benchmarks share the prompt, so the receiver lacks reasoning. Text wins on GSM8K (75.0 vs 64.0). On Biographies Gemma-2-9B alone (94.6) beats AC (88.1), and Gemma-2-2B alone (83.0) beats AC with Qwen-2.5-1.5B (73.0). Only 100 and 70 synthetic prompts in the games, 100 items per reasoning dataset. Full MMLU average: NLD 60.7 vs AC 62.7, each about ±2."
+  },
+  {
+   "key_bib": "tang2025sde",
+   "id": "2506.19209",
+   "lack": "evidence",
+   "lack_quote": "evenly distribute them to 2 agents as private cor-",
+   "lack_line": 351,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Single: the same model answers from only its private passages (the better of the two agents). Its prompt is single-turn rather than multi-round; in the ReAct workflow Single has no retrieval, so it is a different workflow there.",
+     "quote": "pendently performs retrieval-augmented generation",
+     "line": 868
+    },
+    "swap": {
+     "v": "no",
+     "why": "No message from another example. Searched: swap, shuffl, mismatch, random, unrelated, noise. The 'w/o delta' ablation sends the original hidden states of the correct message.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "NL baseline: the generated message is inserted in the other agent's prompt, same workflow.",
+     "quote": "Natural Language (NL). For communication",
+     "line": 401
+    },
+    "full": {
+     "v": "no",
+     "why": "Explicitly omitted for the split-document task ('We intentionally did not evaluate a single agent with access to the union', line 873). Debate and workflow tasks share the input.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "All agents are the same model; no matched-compute single agent (e.g. self-consistency). Searched: self-consis, majority, budget, compute.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "no",
+     "why": "No latency and no message size measured; higher bandwidth is only mentioned as a limitation. Searched: latency, runtime, seconds, bandwidth, overhead, bytes.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "3 runs averaged for debate without SD; greedy single runs elsewhere; no tests",
+   "key": [
+    {
+     "claim": "Qwen2.5-7B split documents: SDE (Quasar-T EM/F1, CWQ EM/F1, StrategyQA)",
+     "quote": "SDE(ours) 0.3150 0.3772 0.3167 0.4444 0.4550",
+     "line": 438
+    },
+    {
+     "claim": "Text only, same setting",
+     "quote": "NL 0.3050 0.3748 0.3117 0.4304 0.4433",
+     "line": 435
+    },
+    {
+     "claim": "Single agent with its own documents",
+     "quote": "Single 0.2367 0.2791 0.2967 0.3631 0.1700",
+     "line": 434
+    }
+   ],
+   "note": "SDE always sends the full text message and adds state deltas, so nearly all evidence can travel as text; the gain over text in the evidence task is small (at most 5.2 points) and Qwen2.5-14B Quasar-T shows none (EM 0.3717 both; F1 0.4437 vs 0.4451). Larger gains are in debate, where agents share the question (reasoning). On Qwen2.5-7B Abstract Algebra and College Math, text debate is below a single agent."
+  },
+  {
+   "key_bib": "liu2026xkv",
+   "id": "2608.20617",
+   "lack": "evidence",
+   "lack_quote": "The receiver answers using its own evidence andthe sharer’s message.",
+   "lack_line": 536,
+   "models": "mixed",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Frozen receiver on its own split, but only on ROPES (one of five datasets); no receiver-only score for MuSiQue, QASC, StrategyQA or HotpotQA.",
+     "quote": "Table 2 reports receiver-only ROPES scores with private or full context.",
+     "line": 565
+    },
+    "swap": {
+     "v": "yes",
+     "why": "Appendix only: another example's sharer passage at inference, question fixed, for one same-model Gemma-1B pair on ROPES.",
+     "quote": "substituting another example’s sharer passage at inference while keeping the question fixed reduces EM/F1 from 48.10/55.60 to 47.39/54.86.",
+     "line": 923
+    },
+    "text": {
+     "v": "yes",
+     "why": "T2T: the sharer writes a message from its private context and the question, all nine pairs and five datasets.",
+     "quote": "the sharer generates a natural-language message from its private context and the question",
+     "line": 567
+    },
+    "full": {
+     "v": "yes",
+     "why": "Receiver with both passages as text, ROPES only.",
+     "quote": "Receiver Own split Full context",
+     "line": 648
+    },
+    "strong": {
+     "v": "partial",
+     "why": "Each of the three models, including the largest, is scored alone on ROPES with half or full context (Table 2), but there is no sharer-alone comparison on the other four datasets and no matched-compute run.",
+     "quote": "Llama-3.2-3B 38.09/44.53 53.26/61.27",
+     "line": 651
+    },
+    "cost": {
+     "v": "yes",
+     "why": "End-to-end and module latency for all pairs; message size in bytes for one Llama-3.2-3B pair.",
+     "quote": "XKV sends 672 KiB versus 112 MiB for the raw cache, 224 KiB for LCF-X and 215 bytes on average for text.",
+     "line": 935
+    }
+   },
+   "seeds": "3 matched training runs, mean ± sample SD; some tables and ablations are single-run",
+   "key": [
+    {
+     "claim": "Swap costs under 1 point: EM/F1 48.10/55.60 to 47.39/54.86",
+     "quote": "reduces EM/F1 from 48.10/55.60 to 47.39/54.86",
+     "line": 924
+    },
+    {
+     "claim": "Receiver alone vs full context, Qwen on ROPES",
+     "quote": "Qwen3-0.6B 45.50/53.17 45.68/53.62",
+     "line": 649
+    },
+    {
+     "claim": "Macro score: XKV 51.60, LCF-X 49.20, text 48.81",
+     "quote": "51.60 ± 0.54 for XKV, 49.20 ± 0.18 for LCF-X, and 48.81 ± 0.15 for T2T",
+     "line": 658
+    }
+   ],
+   "note": "The swap barely lowers the score (0.74 F1), so on this dataset and pair most of the trained score does not depend on the correct message; training and testing with shuffled passages still gives 47.69/55.00. The authors caution that ROPES reuses passages, so shuffling need not remove all evidence. On ROPES Qwen alone with half the evidence scores 53.17 F1, above T2T (45.2) and LCF-X (52.5) and 1.8 below XKV (55.0) in the Qwen-Qwen pair, and the second passage adds only 0.45 F1 as text. Receiver-only is untrained while XKV is trained per task. Text beats XKV on QASC (by 1.43 ± 0.54 points) and ties on StrategyQA; text is also by far the smallest message. External: PreLat (2612.02983, line 1841) reimplements XKV on HotpotQA-bridge (Llama-3.2-3B pair) and finds correct 51.74, no message 41.31, swapped 51.64 (99% of the gain kept); this is a reimplementation and was not used for the coding."
+  },
+  {
+   "key_bib": "arxiv261015095",
+   "id": "2610.15095",
+   "lack": "evidence",
+   "lack_quote": "document 𝑑 is given to the sender agent (S) and question 𝑞 to the receiver agent (R).",
+   "lack_line": 703,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "The receiver is never scored on the query without the document; its 'own' score reads the full document (see full). Closest is Llama with the document truncated to 8K in Table 19. Searched: question-only, no context, without context, closed-book, no message.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "No message from another example. Searched: swap, shuffl, another example, mismatch, irrelevant, unrelated, random.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "T2T: the sender summarizes the document and the receiver prefills the summary, at five matched token budgets.",
+     "quote": "T2T: S summarizes 𝑑, R prefills the summary along with 𝑞 and proceeds to answer.",
+     "line": 704
+    },
+    "full": {
+     "v": "yes",
+     "why": "Retention is measured against the receiver reading the same document and question itself.",
+     "quote": "score of the receiver solving the task (𝑑,𝑞) normally by itself",
+     "line": 800
+    },
+    "strong": {
+     "v": "yes",
+     "why": "In the 7 small-to-large pairs the receiver, scored alone with full input, is the larger model; the sender alone is also scored in the vision and CMMLU tests. For the 3 large-to-small pairs the sender alone is missing in the main tables.",
+     "quote": "where the large model has to solve the task using the smaller model’s KV-cache compared to using its own KV-cache.",
+     "line": 806
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Sender GPU time and receiver TTFT are measured; message size is given only in tokens, not bytes.",
+     "quote": "GPU time of S per request (S GPU), and time to first token of R per request (R TTFT), both in milliseconds.",
+     "line": 708
+    }
+   },
+   "seeds": "Bootstrap SE and 95% CI; 3 training seeds for the method comparison (Table 7)",
+   "key": [
+    {
+     "claim": "Qwen3-4B to Llama3-8B overall: text 42.9 vs SwaT+AM 57.8",
+     "quote": "Score 42.9 57.8 +14.9±2.5 42.9 61.9 +19.0±3.1 38.0 56.2 +18.2±4.6",
+     "line": 738
+    },
+    {
+     "claim": "Mean retention vs the receiver reading the text, Qwen 3 4B to Llama 3 8B",
+     "quote": "Qwen 3 4B → Llama 3 8B 100.6% 100.2% 110.9% 88.7% 91.6% 98.7% 98.5%",
+     "line": 389
+    },
+    {
+     "claim": "DocVQA/InfoVQA, Gemma 3 12B to Qwen 3 4B: text 38.7 beats SwaT 29.0 (next row)",
+     "quote": "T2T 48.1 29.3 38.7±.8",
+     "line": 1784
+    }
+   ],
+   "note": "Two framings: the retention test replaces the receiver's own prefill (computation), while the T2T test gives the document only to the sender (evidence, coded here). The mapper also takes the receiver-tokenized document as input, and 'the current implementation requires the sender’s text to be available' (line 942), so the document tokens reach the receiver side. T2T summaries are question-blind. Some retention is far above 100% (Granite to SmolLM3, MuSiQue 377.8%) on datasets whose training splits the mapper saw, which may partly reflect task training. On dense-text vision tasks the sender alone (62.2) far exceeds both channels and text beats SwaT for one pair."
+  },
+  {
+   "key_bib": "arxiv261140679",
+   "id": "2611.40679",
+   "lack": "evidence",
+   "lack_quote": "language model that performs downstream reasoning solely from mS and a task-specific system prompt u.",
+   "lack_line": 226,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "partial",
+     "why": "The text-only receiver without any message is never scored. The Q-only ablation shows the receiver only the projected question cache (no image, no plan), on three benchmarks.",
+     "quote": "✓ 32.99 41.40 45.49",
+     "line": 705
+    },
+    "swap": {
+     "v": "partial",
+     "why": "The image used to build the sender cache is replaced by a donor image; the question, and apparently the planning text, stay correct. MMStar only, one scale.",
+     "quote": "substituting the visual source with a donor image or a grey image immediately degrades the performance to 59.87%.",
+     "line": 779
+    },
+    "text": {
+     "v": "yes",
+     "why": "Text-to-Text: the receiver re-prefills the text generated by the sender.",
+     "quote": "Text-to-Text communicates the text generated by the sender, which the receiver re-prefills before decoding;",
+     "line": 660
+    },
+    "full": {
+     "v": "no",
+     "why": "The text-only receiver cannot read images, and no proxy such as captions or ground-truth image descriptions is given. VLM-only is the sender reading the source. Searched: upper bound, oracle, caption, full.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "VLM-only: the sender model solves the task alone, at both scales.",
+     "quote": "VLM-only performs multimodal reasoning directly with the vision-language model and involves no cross-agent context transfer;",
+     "line": 658
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Only the number of retained planning tokens is reported; no latency and no bytes, although efficiency is a stated motivation.",
+     "quote": "100 365.2 62.13",
+     "line": 754
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Donor image vs correct image on MMStar: 65.00 to 59.87",
+     "quote": "Donor Image KV 59.87 −5.13",
+     "line": 758
+    },
+    {
+     "claim": "Average over five benchmarks: 60.56 (4B) and 60.02 (8B)",
+     "quote": "improving over VLM-only by 3.03 and 1.32 points, over Text-to-Text by 5.14 and 7.60 points",
+     "line": 676
+    },
+    {
+     "claim": "4B sender to 8B receiver: text wins (58.46 vs 57.42)",
+     "quote": "Text-to-Text 56.90 49.41 61.92 56.88 67.20 58.46",
+     "line": 1284
+    }
+   ],
+   "note": "A donor image and a blank grey image give the same accuracy (59.87), only 5.13 points below the correct image, so most of the score does not depend on the image cache being right. In the 4B-to-8B setting Civil-Relay (57.42) is below text (58.46) and slightly below the 4B VLM alone (57.53). Text-to-Text is below VLM-only on average at both matched scales. MMStar accuracy of the full method differs between tables (67.40 and 65.00 in the two ablations, 65.20 in the main table)."
+  },
+  {
+   "key_bib": "arxiv261202983",
+   "id": "2612.02983",
+   "lack": "evidence",
+   "lack_quote": "reads only qi and the message and answers. Under this asymmetry the evidence can reach the receiver only through zi.",
+   "lack_line": 342,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "No-message row: the same receiver with the question only.",
+     "quote": "No message 14.92 9.93 12.21 12.36",
+     "line": 564
+    },
+    "swap": {
+     "v": "yes",
+     "why": "Messages computed from three other items of the same dataset, on held-out tests and for every seed.",
+     "quote": "PreLat, swapped 6.82 5.72 3.52 5.35",
+     "line": 571
+    },
+    "text": {
+     "v": "yes",
+     "why": "Base sender's greedy text plus three fine-tuned text senders.",
+     "quote": "Base sender 66.01 38.12 51.27 51.80",
+     "line": 566
+    },
+    "full": {
+     "v": "yes",
+     "why": "R_full: the receiver reads the evidence itself (development split, seed 0).",
+     "quote": "Rfull 66.4 0.886 ± 0.020 63.33 +7.70 ± 3.01 31.7 34.1",
+     "line": 2221
+    },
+    "strong": {
+     "v": "no",
+     "why": "Neither the sender answering alone nor a matched-compute single model is reported. Searched: sender alone, sender itself, answers directly, self-consis, best single, stronger.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Single-request latency and throughput are measured; message size appears only as a number of slots or tokens, and network transfer is not measured.",
+     "quote": "with 8.2 to 9.0 times lower latency",
+     "line": 754
+    }
+   },
+   "seeds": "3 training seeds (mean ± SD), 95% paired bootstrap intervals; added models and ablations have one seed",
+   "key": [
+    {
+     "claim": "Macro F1: PreLat 59.05 vs swapped 5.35, no message 12.36",
+     "quote": "PreLat 71.11±0.43 41.10±1.18 64.94±0.57 59.05±0.17",
+     "line": 572
+    },
+    {
+     "claim": "Strongest text sender, fine-tuned on gold-reaching samples: macro 57.83, not significantly different from PreLat seed 0",
+     "quote": "SFT, gold-reaching 69.90 41.18 62.40 57.83",
+     "line": 569
+    },
+    {
+     "claim": "Counterfactual edits are followed less often than with text",
+     "quote": "less often with PreLat than with text messages (18.96% versus 26.00% of test items, three-seed mean; Table 23)",
+     "line": 899
+    }
+   ],
+   "note": "Swapped messages fall below no message. The receiver reading the full evidence scores lower than with PreLat on all three datasets, and is 11-17% faster. The single-request speedup does not hold for batched throughput (within 6.2% of text). Sender LoRA is trained, so the sender is not a frozen base model. Also audits six other channels: C2C (ARC-C, MMLU-Redux), XBridge (latent branch) and a reimplemented XKV keep 96-104% of the gain under swap."
+  },
+  {
+   "key_bib": "arxiv261027813",
+   "id": "2610.27813",
+   "lack": "evidence",
+   "lack_quote": "the target agent receives only a fixed task instruction and the continuous input produced by the Bridge, without direct access to the original task input.",
+   "lack_line": 682,
+   "models": "mixed",
+   "tests": {
+    "none": {
+     "v": "partial",
+     "why": "A no-communication condition is defined, but its scores appear only in the Interlat pilot (small target models, fixed instruction: 0-0.5%); none is reported next to LatBridge results or for the large models.",
+     "quote": "The no-communication condition removes the Bridge output and retains only the fixed task instruction of the target agent.",
+     "line": 716
+    },
+    "swap": {
+     "v": "yes",
+     "why": "Up to 100% of the Bridge-output rows are replaced by rows from another sample of the same subject or task type (RMS-matched), large models. Basic mode only; not run for the accelerated mode.",
+     "quote": "we replace randomly selected rows of a sample’s Bridge output with rows from another sample.",
+     "line": 1523
+    },
+    "text": {
+     "v": "no",
+     "why": "No text-message baseline. Searched: text-based, text baseline, natural language, T2T, summary. Some large MATH cells re-embed the Bridge's generated tokens, but this is not a comparison.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "no",
+     "why": "The target model is never scored reading the task input itself. Searched: upper bound, full context, native prompt (used only for PCA), direct.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "No source, Bridge or target model is scored alone on the task, and no matched-compute run. Searched: single-agent, self-consis, source agent alone, stronger.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Local Bridge processing latency only (excludes source encoding, tokenization and target decoding); message length only as a 128-token budget.",
+     "quote": "Source-state collection, source generation, target prompt construction, target decoding, sequential model loading, and host-device transfer take place outside the measured interval.",
+     "line": 1428
+    }
+   },
+   "seeds": "Bootstrap 95% bands for the replacement and budget curves; main accuracies are one training seed (0); pilot uses 3 seeds",
+   "key": [
+    {
+     "claim": "Full replacement, Qwen targets: MATH 22.7 to 0.4, ALFWorld 30.4 to 7.5",
+     "quote": "For Qwen targets, macro-average accuracy decreases from 22.7% to 0.4% on MATH and from 30.4% to 7.5% on ALFWorld.",
+     "line": 1537
+    },
+    {
+     "claim": "Mean accuracy, basic vs accelerated, small then large models",
+     "quote": "Mean over eight configurations 14.8 27.3 18.0 36.6 28.7 28.0 50.5 44.8",
+     "line": 701
+    },
+    {
+     "claim": "No communication in the Interlat pilot, Qwen target on MATH: 0.50",
+     "quote": "Qwen 12.00±0.00 0.50±0.00 0.67±0.24",
+     "line": 274
+    }
+   ],
+   "note": "The accelerated mode, which has the best accuracy, does not use the source agent: it embeds the Bridge-side task prompt through a vocabulary map, and its accuracies in Table 2 are identical whichever source model is used (e.g. 57.0/45.5 for both Qwen and Llama sources). It therefore delivers the task text, not a message from a sender. In basic mode the Bridge also reads the task prompt itself, so dependence on its output does not show that the source agent's states matter. Missing text, full-input and single-model baselines. Case I.1 shows the Bridge answering correctly while the target fails."
+  }
+ ],
+ "reasoning": [
+  {
+   "key_bib": "zou2026latentmas",
+   "id": "2511.20639",
+   "lack": "reasoning",
+   "lack_quote": "You are provided with latent information for reference and a target question to solve. Target Question: {question}",
+   "lack_line": 2259,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Same model answers the question alone (Single) in every main table; the exact Single prompt is not printed, so it may differ from the solver prompt.",
+     "quote": "Single LLM agents (Single), where a single LLM directly performs standard auto-regressive generation with token- level decoding",
+     "line": 549
+    },
+    "swap": {
+     "v": "no",
+     "why": "No mismatched, random or zero message; searched: shuffl, random, mismatch, other example, noise, replace. Only the step count m and Wa are varied.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "Sequential and hierarchical TextMAS use the same roles and pass generated text; a hybrid ablation also swaps only the channel.",
+     "quote": "Sequential text-based MAS (Sequen- tial TextMAS), following the chain-of-agents design (Zhang et al., 2024b) with text-mediated reasoning and communi- cation",
+     "line": 551
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, already gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "All agents are one model and no matched-compute single-agent run exists; searched: self-consist, majority, vote, budget, samples, equal compute.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "End-to-end time and output tokens are measured; the size of the transferred KV cache is never reported (searched: bytes, MB, GB, memory, bandwidth, volume).",
+     "quote": "total output token usage (“Token”), and end-to-end inference speed (time(s) / run, “Speed”)",
+     "line": 573
+    }
+   },
+   "seeds": "mean of three independent runs; no SD, CI or test",
+   "key": [
+    {
+     "claim": "None vs text vs latent, MedQA (Qwen3-4B / 8B / 14B): 47.7/65.3/66.3, 53.0/75.0/75.3, 64.7/80.3/80.7; almost all the gain over Single is already obtained by text.",
+     "quote": "Acc. 47.7 65.3 66.3 ↑ 1.0 53.0 75.0 75.3 ↑ 0.3 64.7 80.3 80.7 ↑ 0.4",
+     "line": 594
+    },
+    {
+     "claim": "Averages: +14.6%/+13.3% over Single, only +2.8%/+4.6% over text MAS (sequential/hierarchical).",
+     "quote": "model baseline by an average of 14.6% and 13.3% under the sequential and hierarchical settings, respectively, and further yields gains of 2.8% and 4.6% over text-based MAS",
+     "line": 644
+    },
+    {
+     "claim": "Hybrid ablation (Qwen3-8B; GSM8K, MBPP+, MedQA): text reasoning + latent channel gives 90.1/68.0/71.2, below plain TextMAS in Table 1 (92.3/69.5/75.0).",
+     "quote": "Text Reasoning + Latent Communication 90.1 68.0 71.2",
+     "line": 2002
+    }
+   ],
+   "note": "Latent loses to text in 4 of 18 cells of Table 1 (GSM8K 4B; ARC-E and ARC-C 8B; ARC-C 14B). When agents reason in text, the latent channel is worse than TextMAS on all three ablated tasks; the paper does not point this out. The accuracy edge therefore needs latent reasoning, not just the latent channel. LatentMAS is slower than Single in most cells."
+  },
+  {
+   "key_bib": "li2026obf",
+   "id": "2604.13349",
+   "lack": "reasoning",
+   "lack_quote": "the downstream agent conditions on its text input (role prompt and question) and the transferred KV cache",
+   "lack_line": 712,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "partial",
+     "why": "No single-agent run. Fig. 7 draws a 'No relay' line, but read from the plot it coincides with the Gen row of Table 1 (82.2/79.7/57.2/64.6), which still relays the sink and reasoning KV (35 MB). UNCERTAIN: effectively a prompt-KV-removed run.",
+     "quote": "Full-relay and no-relay baselines are marked.",
+     "line": 1198
+    },
+    "swap": {
+     "v": "no",
+     "why": "Message content is only compressed, merged or quantized; searched: shuffl, random, mismatch, other example, unrelated, noise.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "No text-communication run at all; searched: TextMAS, text-based, natural language, debate (only in introduction and related work).",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, already gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "One model throughout, and no single-agent matched-compute run; searched: self-consist, single agent, majority, vote. (Full KV relay is the reference, not a strong-alone run.)",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "yes",
+     "why": "Table 9 measures both relayed KV per agent (MB) and end-to-end seconds, plus GPU memory; the relay is an in-process handoff, so no transfer time is included.",
+     "quote": "Full 290.1 1.00× 0.00 1149 24.67 1.00× 13.0",
+     "line": 1317
+    }
+   },
+   "seeds": "three seeds (means); SD bands in Fig. 7; sign test p=0.008 for H-OBF vs H; regression p-values",
+   "key": [
+    {
+     "claim": "Relay falls from 290.1 MB to 61.4 MB (4.7x), but end-to-end time rises slightly (24.67 s to 25.97 s).",
+     "quote": "H-OBF (fast) 61.4 4.72× 1.30 1239 25.97 1.05× 12.0",
+     "line": 1321
+    },
+    {
+     "claim": "Full relay (Qwen3-4B; GSM8K, AIME24, AIME25, GPQA, MedQA, ARC-E, ARC-C, MBPP+, HumanEval+).",
+     "quote": "Full 88.98 48.89 43.33 39.26 61.67 91.98 87.03 58.20 68.90",
+     "line": 522
+    },
+    {
+     "claim": "Dropping all prompt KV (Gen) beats Full on AIME24, AIME25 and MBPP+.",
+     "quote": "Gen 82.21 53.33 47.78 29.78 57.22 85.70 79.72 61.73 64.63",
+     "line": 527
+    }
+   ],
+   "note": "No none/text/strong baseline, so the paper cannot show that the relay helps the receiver at all. Full relay re-run here on Qwen3-4B is below the SINGLE-agent scores printed in the LatentMAS paper on ARC-C (87.0 vs 89.2), MBPP+ (58.2 vs 63.5) and HumanEval+ (68.9 vs 75.0); setups may differ, so this is only a cross-paper observation. At 8B and 14B H-OBF is near-neutral against plain eviction. Transfer time is not charged."
+  },
+  {
+   "key_bib": "arxiv261008820",
+   "id": "2610.08820",
+   "lack": "reasoning",
+   "lack_quote": "and input embeddings E4 con- taining the query q and the instruction prompt",
+   "lack_line": 275,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "Baselines are only TMAS, LMAS and KVC; no receiver-alone or single-agent run. Searched: single agent, single model, standalone, without communication, no communication.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "Only which layer is sent changes (random layer, same example); no other-example or noise message. Searched: shuffl, mismatch, noise, random, other sample.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "TMAS uses natural-language messages between the agents in the same task setup.",
+     "quote": "Text-based MAS (TMAS), where agents exchange informa- tion through natural language",
+     "line": 455
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, already gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "One model per run and no matched-compute single-agent run; searched: self-consist, majority, vote, single agent, budget.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "yes",
+     "why": "Both time per sample and communication volume (million KV elements, not bytes) are reported for each cell.",
+     "quote": "average communication volume per sample, and average inference time per sample",
+     "line": 466
+    }
+   },
+   "seeds": "none for accuracy (only the calibration subset is sampled three times)",
+   "key": [
+    {
+     "claim": "Text vs KITE on Qwen3-8B: text wins 6 of 7 tasks, e.g. GPQA TMAS 57.0 vs LMAS 46.4 vs KITE 49.4.",
+     "quote": "Acc. ↑ 19.1 21.2 19.1 22.7 20.7 51.0 36.8 15.1 48.9 44.9 57.0 46.4 23.7 49.4 47.9",
+     "line": 558
+    },
+    {
+     "claim": "AIME24: KITE vs LMAS 73.3 vs 50.0 (4B), 63.3 vs 46.6 (8B); TMAS has 70.0 and 76.6.",
+     "quote": "Acc. ↑ 3.3 3.3 6.6 13.3 3.3 70.0 50.0 3.3 73.3 60.0 76.6 46.6 26.6 63.3 63.3",
+     "line": 563
+    },
+    {
+     "claim": "KITE sends 28x (Llama) to 36x (Qwen3) less volume than full-layer KV.",
+     "quote": "KITE reduces communication volume by 28× on Llama-3.2-3B-Instruct and 36× on Qwen3-4B/8B",
+     "line": 496
+    }
+   ],
+   "note": "Text beats KITE on 6 of 7 tasks with Qwen3-8B and 4 of 7 with Qwen3-4B; KITE beats text on 6 of 7 with Llama-3.2-3B. Full-layer LatentMAS loses to text in all 14 Qwen3 cells, the opposite of the LatentMAS paper. Sending more layers lowers accuracy. AIME sets have 30 problems and no seeds, and KITE is slower than LMAS on AIME with Qwen3. Without a receiver-alone run, gains from sending one layer could partly come from sending less harmful content."
+  },
+  {
+   "key_bib": "yu2026diffmas",
+   "id": "2604.21794",
+   "lack": "reasoning",
+   "lack_quote": "It receives (i) latent-format information containing the previous plan with feedback, and (ii) the input question in text format.",
+   "lack_line": 967,
+   "models": "finetuned",
+   "tests": {
+    "none": {
+     "v": "partial",
+     "why": "Single is the untuned base model, while the DiffMAS receiver carries a trained LoRA; the tuned receiver is never run without the message.",
+     "quote": "Single-model inference (Single), where a single language model directly per- forms standard autoregressive generation",
+     "line": 363
+    },
+    "swap": {
+     "v": "partial",
+     "why": "Zeros, not another example's message: one agent's latent steps at a time are zeroed (Table 6, AIME24, Qwen3-8B).",
+     "quote": "replacing the latent steps of any one agent with zeros reduces performance to 70.0% in all three cases",
+     "line": 924
+    },
+    "text": {
+     "v": "yes",
+     "why": "TextMAS with the same roles, and TextMAS+SFT on the same training data.",
+     "quote": "Across all methods, we keep the agent roles, ordering, and role prompts fixed; the only difference is how intermediate information is transmitted between agents.",
+     "line": 942
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, already gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "One model per run; 'self-consistency' here only counts correct samples out of 4 per problem, not a voting baseline. Searched: majority, vote, budget, compute.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "no",
+     "why": "Neither time nor message size is measured; searched: latency, runtime, seconds, speed, bytes, MB, memory, token usage.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Fair text control (Qwen3-8B, both fine-tuned): tie on AIME24 (76.7 vs 76.7); DiffMAS ahead on GPQA (60.1 vs 53.5).",
+     "quote": "AIME2024 76.7% 76.7%",
+     "line": 517
+    },
+    {
+     "claim": "GPQA-Diamond, Qwen3-8B: Single 39.9, TextMAS 43.4, LatentMAS 45.5, DiffMAS 60.1.",
+     "quote": "GPQA-Diamond 39.9% 43.4% (+3.5%) 45.5% (+5.6%) 41.4%(+1.5%) 60.1% (+20.2%)",
+     "line": 342
+    },
+    {
+     "claim": "Zeroing one agent's message costs only 76.7 to 70.0 on AIME24, i.e. 2 of 30 problems.",
+     "quote": "From the full DiffMAS accuracy of 76.7%, replacing the latent steps of any one agent with zeros reduces performance to 70.0%",
+     "line": 924
+    }
+   ],
+   "note": "The headline gain (+26.7 on AIME24) is fully matched by text MAS once that also gets SFT. Many gains are small or zero (32B: AIME25 50.0 = Single 50.0; OpenBookQA 91.2 = Single 91.2). Accuracy is non-monotonic in latent steps (10 steps best, 40 steps 63.3). No seeds on 30-problem AIME sets. LatentMAS is below Single in several cells (e.g. Ministral AIME24 33.3 vs 50.0)."
+  },
+  {
+   "key_bib": "jin2026primitives",
+   "id": "2602.03695",
+   "lack": "reasoning",
+   "lack_quote": "The Ex- ecutor agent E then consumes the latent plan and performs task-specific reasoning conditioned on this representation",
+   "lack_line": 628,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "The same backbone answers alone (Single) in every main table.",
+     "quote": "These include single LLM agents and multi-agent systems with natural-language-based com- munication (TextMAS).",
+     "line": 701
+    },
+    "swap": {
+     "v": "partial",
+     "why": "Not a replacement: sentences from unrelated problems are ADDED to the true trace in a separate stress test on 100 selected GSM8K items.",
+     "quote": "We inject sentence-level reasoning traces from unrelated GSM8K (Cobbe et al., 2021) problems as communication noise",
+     "line": 450
+    },
+    "text": {
+     "v": "yes",
+     "why": "Table 10 runs each primitive with text and with KV cache (AIME25, Qwen3-8B); TextMAS is a further, differently structured baseline.",
+     "quote": "we compare text-based and KV-cache-based communication for each individual primitive on AIME25 using Qwen3-8B",
+     "line": 1372
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, already gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "Self-Consistency with the same Llama-3-70B is run (Table 4). The budget is not matched: it uses more output tokens than the method (11,673 vs 1,524 on MATH), so it is a generous control.",
+     "quote": "We also include Chain- of-Thought (Wei et al., 2022) and Self-Consistency (Wang et al., 2022) as single-model prompting baselines.",
+     "line": 828
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Time per query, tokens and dollar cost are reported; KV message size is not (searched: bytes, MB, GB, memory, bandwidth, volume).",
+     "quote": "accuracy (%), token usage, and average inference time per query (seconds)",
+     "line": 720
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Same structure, text vs KV (AIME25, Qwen3-8B): 50.0/56.7/53.3 vs 60.0/66.7/66.7 for Review/Voting/Planning.",
+     "quote": "KV Cache 60.0% 66.7% 66.7%",
+     "line": 1377
+    },
+    {
+     "claim": "Self-Consistency (MATH, GSM8K, HumanEval+, GPQA) 61.6/95.0/75.8/37.2; the method has 72.4/93.8/82.3/53.2, so it loses on GSM8K.",
+     "quote": "Self-Consistency 61.6% 95.0% 75.8% 37.2%",
+     "line": 863
+    },
+    {
+     "claim": "Average over 8 tasks, Qwen3-8B: Single 58.8, TextMAS 66.1, LatentMAS 67.8, full system 75.3.",
+     "quote": "Single 46.7% 50.0% 60.8% 81.1% 74.4% 64.8% 53.0% 39.9% 58.8%",
+     "line": 756
+    }
+   ],
+   "note": "Self-Consistency beats the system on GSM8K (95.0 vs 93.8). The full system also uses a GPT-5.2 organizer and a knowledge pool, so its gain over Single is not from latent messages alone; GPT-5.2 alone is never evaluated. With random structures the gain shrinks a lot (AIME25 66.7). On DeepSeek-Qwen-32B the full system equals Single on AIME24 (73.3). The channel-only test is one 30-problem dataset (gaps of 3-4 problems), no seeds. Table 16 lists GPT-5.2-organizer accuracies for the Llama organizer, which differ from Table 11."
+  },
+  {
+   "key_bib": "peng2026statebridge",
+   "id": "2608.13317",
+   "lack": "reasoning",
+   "lack_quote": "You are provided with embedding information for reference and a target question to solve.",
+   "lack_line": 927,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "The same model answers alone (Single) for all model-task pairs.",
+     "quote": "(i) Single, standard single-agent generation",
+     "line": 365
+    },
+    "swap": {
+     "v": "partial",
+     "why": "Random noise, not another example's message, replaces the prefix (Qwen3-4B, 5 tasks).",
+     "quote": "Replacing the aligned prefix with random noise drops the average to 48.8%.",
+     "line": 457
+    },
+    "text": {
+     "v": "yes",
+     "why": "TextMAS with the same four agents and near-identical prompts.",
+     "quote": "TextMAS, text-based sequential communication (Zhang et al., 2024)",
+     "line": 366
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, already gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "All agents are the same model and no matched-compute single-agent run exists; searched: self-consist, majority, vote, budget, samples.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "no",
+     "why": "Only asymptotic complexity is given, nothing measured; searched: latency, runtime, seconds, speed, bytes, MB, token usage, memory.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Averages Single/Text/LatentMAS/StateBridge: Qwen3-4B 71.6/78.9/80.0/82.4; OLMo3-7B 71.8/73.9/55.1/76.7.",
+     "quote": "Avg. 71.6 78.9 80.0 82.4 ↑2.4 71.8 73.9 55.1 76.7 ↑2.8",
+     "line": 392
+    },
+    {
+     "claim": "Averages Single/Text/LatentMAS/StateBridge: Qwen3-8B 62.6/70.2/71.8/74.2; Qwen3-32B 76.9/78.1/76.4/81.0.",
+     "quote": "Avg. 62.6 70.2 71.8 74.2 ↑2.4 76.9 78.1 76.4 81.0 ↑2.9",
+     "line": 403
+    },
+    {
+     "claim": "Random-noise prefix averages 48.8 on Qwen3-4B, far below the receiver alone (71.6).",
+     "quote": "Random Noise 32.2 30.7 84.5 48.2 48.2 48.8 ↓33.6",
+     "line": 440
+    }
+   ],
+   "note": "Noise is not a neutral control: it drives the receiver 23 points below Single, so it shows that noise hurts, not that the content of the message helps. On Qwen3-32B the receiver alone beats StateBridge on ARC-C (95.5 vs 94.5) and GSM8K (91.1 vs 90.2). Text beats StateBridge on GSM8K for 8B and 32B and on HumanEval+ for OLMo3. All Qwen3-4B/8B Single, Text and LatentMAS cells equal those printed in the LatentMAS paper; the paper does not say whether they were re-run. No seeds."
+  },
+  {
+   "key_bib": "du2026interlat",
+   "id": "2511.09149",
+   "lack": "reasoning",
+   "lack_quote": "a reasoning agent as a sender that produces a task-specific plan together with its last-layer hidden states",
+   "lack_line": 229,
+   "models": "finetuned",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "No-Comm removes the message from the actor's input; No-CoT is a second actor trained without any plan.",
+     "quote": "We remove any communication from the actor’s input.",
+     "line": 910
+    },
+    "swap": {
+     "v": "yes",
+     "why": "CrossTask feeds real latents computed for a different task; results for three backbones.",
+     "quote": "We replace the current task’s la- tent communication with one sampled from a different task.",
+     "line": 916
+    },
+    "text": {
+     "v": "yes",
+     "why": "Text feeds the sender's plan as language to the actor; CoT (full) is an actor fine-tuned on text plans.",
+     "quote": "Instead of latent communication, we feed the corresponding CoT plan (in language space) to the actor.",
+     "line": 897
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, already gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "The instruction-tuned sender is never evaluated alone and there is no matched-compute run; searched: self-consist, majority, vote, sender alone, instruct baseline.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Message-generation latency is measured; size is given only as number of latent steps and a nominal bits/state figure, not bytes.",
+     "quote": "Time denotes end-to-end latency (s) of the message generation process.",
+     "line": 465
+    }
+   },
+   "seeds": "average of three independent runs; +/- shown in the compression and ablation tables, not in the main table",
+   "key": [
+    {
+     "claim": "Swap (CrossTask), seen/unseen: Qwen-7B 61.43/61.94, Qwen-0.5B 53.57/47.01, LLaMA-8B 65.00/63.43; own message: 70.48/65.42, 61.19/57.46, 70.71/70.90.",
+     "quote": "CrossTask 61.43 8.42/12.89 61.94 9.51/13.50 53.57 9.40/14.32 47.01 10.06/15.33 65.00 8.05/12.23 63.43 9.86/13.57",
+     "line": 327
+    },
+    {
+     "claim": "None (No-Comm), seen/unseen: 62.14/62.19, 50.48/44.03, 63.57/58.46.",
+     "quote": "No-Comm 62.14 10.19/13.90 62.19 10.23/13.92 50.48 8.23/14.06 44.03 9.10/15.20 63.57 8.35/12.59 58.46 9.47/13.84",
+     "line": 322
+    },
+    {
+     "claim": "Text: best text baseline CoT (full) has 67.14/64.93, 57.86/50.75, 69.29/70.65, much closer to Interlat than the Text variant.",
+     "quote": "CoT (full) 67.14 8.15/12.04 64.93 9.02/12.87 57.86 8.30/13.23 50.75 8.94/14.39 69.29 7.62/11.42 70.65 7.88/11.44",
+     "line": 324
+    }
+   ],
+   "note": "On MATH text wins overall: CoT (full) 38.35 vs Interlat 36.88; latent wins only on Level-5. A wrong-task message is better than no message for Qwen-0.5B (53.57 vs 50.48 seen) and LLaMA (65.00 vs 63.57 seen, 63.43 vs 58.46 unseen), so part of the gain is not content-specific; for Qwen-7B it is no better than none. Gains on unseen tasks over CoT are small (65.42 vs 64.93; 70.90 vs 70.65). Models: sender is the Instruct version, receiver is a fine-tuned Base version of the same family and size; one cross-family row (Qwen to LLaMA) exists."
+  },
+  {
+   "key_bib": "zheng2025thoughtcomm",
+   "id": "2510.20733",
+   "lack": "reasoning",
+   "lack_quote": "Each agent answers the same question by selecting a subset of latent thoughts",
+   "lack_line": 96,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "partial",
+     "why": "'Single answer' by the same LLM removes the whole debate; there is no run of the same multi-round debate with only the latent prefix removed, although surface messages are also broadcast. UNCERTAIN: could be read as yes.",
+     "quote": "single-LLM performance, referred to as \"single answer,\" for comparison",
+     "line": 585
+    },
+    "swap": {
+     "v": "no",
+     "why": "No mismatched, random or zero prefix; searched: random, shuffl, mismatch, noise, ablat, zero, other question.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "partial",
+     "why": "The text-debate baseline is Multiagent Finetuning, whose LLMs are fine-tuned over several rounds; no text debate with the same frozen LLMs is run.",
+     "quote": "the most direct baseline is Multiagent Finetuning [Subramaniam et al., 2025]",
+     "line": 582
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, already gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "One model per run and no matched-compute single-agent run; searched: self-consist, majority, vote, budget.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "no",
+     "why": "Training overhead is only argued, nothing measured; searched: latency, runtime, seconds, bytes, MB, token usage.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "+/- reported and called standard deviation, number of seeds not given; the values equal the binomial standard error for 500 test questions, so they are not seed variance",
+   "key": [
+    {
+     "claim": "Qwen3-1.7B MATH: single answer 43.6, Multiagent Finetuning (text) 75.8, ThoughtComm 93.0.",
+     "quote": "THOUGHTCOMM 93.00 ± 1.14 95.93 85.00 ± 1.60 97.87",
+     "line": 628
+    },
+    {
+     "claim": "LLaMA-3-8B GSM8K: single answer 60.8; the text baseline (69.2) is above ThoughtComm (68.4).",
+     "quote": "THOUGHTCOMM 45.60 ± 2.23 74.67 68.40 ± 2.08 84.87",
+     "line": 636
+    },
+    {
+     "claim": "Average relative gain: 67.23% over single answer, 19.06% over the text baseline.",
+     "quote": "THOUGHTCOMM achieves 67.23% relative improvement over single answer and 19.06% over the current state-of-the-art",
+     "line": 607
+    }
+   ],
+   "note": "The bolded claim of consistent wins fails once: LLaMA-3-8B on GSM8K (68.40 vs 69.20, within error). One prefix vector already gives the full gain and accuracy is almost flat from 1 to 16; with no swap or zero-prefix test, how much depends on message content is unknown. It is unclear whether text messages are also exchanged: the method says surface messages are broadcast but also speaks of no explicit message passing. Receiver LLM is frozen; only an autoencoder and adapter are trained."
+  },
+  {
+   "key_bib": "pham2024cipher",
+   "id": "2310.06272",
+   "lack": "reasoning",
+   "lack_quote": "each LLM first provides an initial response to the given question. Subsequently, the LLMs use each other’s responses to refine their previous responses",
+   "lack_line": 405,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "The same LLM answers alone (Single Answer) for all models; its temperature is tuned separately.",
+     "quote": "Single Answer: a single LLM provides one response to the given question in natural language.",
+     "line": 402
+    },
+    "swap": {
+     "v": "partial",
+     "why": "The partner is replaced by a dummy that returns ground-truth answers of OTHER questions, not a CIPHER message computed from another example; a near-random high-temperature partner is also run (GSM8K).",
+     "quote": "the other gives non-relevant responses by using misaligned ground truth answers from other questions in the batch",
+     "line": 954
+    },
+    "text": {
+     "v": "yes",
+     "why": "Natural Language Debate is the same debate with text messages.",
+     "quote": "Note this approach serves as the most direct baseline for CIPHER (ours), differing primarily in terms of the communication protocol.",
+     "line": 407
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, already gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "Self-Consistency with 5 responses, matched to the 5 responses of a debate; for the 70B+65B debate the 70B Round 1 score also gives the stronger model alone.",
+     "quote": "For fair comparisons, our self-consistency baselines (labeled as Major@5) also use five responses.",
+     "line": 445
+    },
+    "cost": {
+     "v": "no",
+     "why": "Neither time nor message size is measured; searched: latency, runtime, seconds, cost, bytes, bandwidth, tokens.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "+/- reported for baselines, number of runs not stated; CIPHER is deterministic (+/-0.0), which hides test-set sampling error",
+   "key": [
+    {
+     "claim": "LLaMA2-70B CIPHER (GSM8K, HS Math, Psychology, Formal Logic, Arithmetic); text debate has 64.8/39.4/74.2/49.2/81.1.",
+     "quote": "CIPHER (ours) 66.0±0.0 41.5±0.0 75.0±0.0 52.4±0.0 85.0±0.0",
+     "line": 460
+    },
+    {
+     "claim": "Matched-compute Self-Consistency has 64.3/41.3/74.0/44.4/79.7, i.e. within 0.2-1.7 points of CIPHER on GSM8K, HS Math and Psychology.",
+     "quote": "Major@5 (Wang et al., 2023b) 64.3±1.4 41.3±1.5 74.0±0.7 44.4±2.3 79.7±0.3",
+     "line": 458
+    },
+    {
+     "claim": "Wrong-message test, GSM8K (Fig. 8): LLaMA2-70B alone 59.2, random partner 61.5, misaligned partner 63.3, CIPHER 68.0, expert 87.8; LLaMA2-7B alone 15.0, random 0.0, misaligned 11.3, CIPHER 17.5.",
+     "quote": "Figure 8: Upper bound and lower bound of two-agent CIPHER debate on GSM8K.",
+     "line": 1015
+    }
+   ],
+   "note": "For LLaMA2-70B a useless partner still beats answering alone (63.3 and 61.5 vs 59.2), so about half of the 8.8-point gain does not need a relevant message. On Table 1 settings Self-Consistency nearly equals CIPHER on HS Math (41.3 vs 41.5). In the mixed debate the weaker 65B model gains most (35.0 to 62.5 on Arithmetic), while the 70B model gains 1.0 (73.5 to 74.5). Most runs use two copies of one model; one experiment mixes LLaMA2-70B and LLaMA-65B. Fig. 8 scores were read from the figure."
+  },
+  {
+   "key_bib": "bao2026tflow",
+   "id": "2605.13839",
+   "lack": "reasoning",
+   "lack_quote": "Decode the final answer using receiver AN conditioned on (pN , q).",
+   "lack_line": 1131,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "The same frozen Qwen3-4B answers alone; its prompt is a task-level system prompt, maybe not identical to Agent C's role prompt.",
+     "quote": "Single-Agent, which directly prompts Qwen3-4B with a task-level system prompt and represents the backbone’s intrinsic capability",
+     "line": 371
+    },
+    "swap": {
+     "v": "yes",
+     "why": "The LoRA generated for another GSM8K sample, or for another task's sample, replaces the matched one (GSM8K only); random LoRA is also run.",
+     "quote": "replacing its matched perturbation with LoRA factors from random sources, other tasks, same-task samples, or the matched sample",
+     "line": 601
+    },
+    "text": {
+     "v": "yes",
+     "why": "TextMAS: the two senders write passages that are added to the receiver's context.",
+     "quote": "Agents A and B produce strategy and domain-knowledge passages that are concatenated into Agent C’s context",
+     "line": 373
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent, including the receiver, already gets the same question as text; there is no source content that only the sender reads.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "One model throughout and no matched-compute single-agent run; searched: self-consist, majority, vote, budget, samples.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Wall-clock time and processed tokens are measured; the size of the LoRA message is not (searched: bytes, MB, GB, parameters count, memory).",
+     "quote": "average total processed tokens (Token ↓), and end-to-end wall-clock inference time (Speed, in seconds)",
+     "line": 377
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Swap on GSM8K (Fig. 5): none 84.99, random LoRA 86.05, other-task LoRA 89.23-90.22, other same-task sample 90.83, matched 92.12.",
+     "quote": "Figure 5: Mismatched perturbation injection on GSM8K.",
+     "line": 596
+    },
+    {
+     "claim": "None / text / TFlow on GSM8K: 84.99 / 93.78 / 92.12.",
+     "quote": "Acc. ↑ 84.99 93.78 92.12 ↑ 7.13 ↓ 1.66",
+     "line": 394
+    },
+    {
+     "claim": "None / text / TFlow on HumanEval+: 56.71 / 75.00 / 65.24.",
+     "quote": "Acc. ↑ 56.71 75.00 65.24 ↑ 8.53 ↓ 9.76",
+     "line": 407
+    }
+   ],
+   "note": "Text wins on all five benchmarks (by 1.3 to 9.8 points). With another sample's message the receiver keeps 5.84 of the 7.13-point gain (82%), so only 1.29 points are example-specific, contrary to the paper's reading. A static LoRA on the same data already gives 89.2 on GSM8K. TFlow is slower than the receiver alone on four of five tasks. Senders do one forward pass on the same question and generate no reasoning, so 'reasoning' is the best fit for lack, but the message may be mostly a trained adapter effect. Fig. 5 scores were read from the figure."
+  },
+  {
+   "key_bib": "fu2026c2c",
+   "id": "2510.03215",
+   "lack": "reasoning",
+   "lack_quote": "both models encode the input context to produce their respective KV-Caches",
+   "lack_line": 392,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Receiver-only with the same receiver and question is a column of the main table.",
+     "quote": "We also include individual model performance (Sharer or Receiver alone) to establish a lower bound for collaborative gains.",
+     "line": 414
+    },
+    "swap": {
+     "v": "no",
+     "why": "No message from another example; searched swap, shuffl, derange, mismatch, another question/example, random, permut. The paper's 'swap' setting exchanges sharer and receiver roles, and 'Identical' uses the receiver as its own sharer; neither replaces the message.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "Text-to-Text: the sharer writes an analysis that is added to the question for the receiver.",
+     "quote": "The Sharer generates an analytical text of key information to solve the input question.",
+     "line": 410
+    },
+    "full": {
+     "v": "na",
+     "why": "Sharer and receiver already see the same input.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "Sharer alone is reported for every pair, including a stronger Qwen3-4B sharer, where the sharer alone wins.",
+     "quote": "0–4k 30.52 50.48 38.52 41.46",
+     "line": 929
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Inference time and token counts are measured; cache/message size in bytes is not (searched bytes, MB, bandwidth, payload).",
+     "quote": "Table 3: Average token count and inference time breakdown on MMLU-Redux",
+     "line": 423
+    }
+   },
+   "seeds": "none (one fixed seed 42, zero temperature)",
+   "key": [
+    {
+     "claim": "Main table, Qwen2.5-0.5B to Qwen3-0.6B, one benchmark row: receiver 35.53 / sharer 38.42 / routing 35.58 / text 41.03 / C2C 42.92",
+     "quote": "Acc 35.53 38.42 35.58 41.03 42.92",
+     "line": 480
+    },
+    {
+     "claim": "Strong sharer (Qwen3-4B to Qwen3-0.6B), LongBench average: receiver 27.63 / sharer alone 47.90 / text 36.18 / C2C 37.97. The sharer alone is 9.93 points better than C2C.",
+     "quote": "Average 27.63 47.90 36.18 37.97",
+     "line": 932
+    },
+    {
+     "claim": "Self-sharing control (Qwen3-0.6B is its own sharer) keeps most of the gain: 50.60/52.52/42.17/40.34 vs C2C 52.60/54.52/42.92/41.77 (OpenBook/ARC-C/MMLU/C-Eval)",
+     "quote": "Identical 529M 50.60 52.52 42.17 40.34",
+     "line": 543
+    }
+   ],
+   "note": "The \"Identical\" control keeps most of the gain over a fine-tuned receiver, so a different sharer adds only 0.75-2.0 points there. No swap test in the paper; outside audits find near-zero pairing gain. Best GSM8K number (78.01) is T-C2C, which also uses generated text."
+  },
+  {
+   "key_bib": "rossi2026lcf:LCF",
+   "id": "2605.22863",
+   "lack": "reasoning",
+   "lack_quote": "the sharer and receiver must process the same prompt so that each receiver token has a matching sharer token.",
+   "lack_line": 267,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Receiver-only row on the same prompts.",
+     "quote": "Receiver 34.91 39.91 39.20 16.17 23.64",
+     "line": 407
+    },
+    "swap": {
+     "v": "no",
+     "why": "No message from another example. Searched: swap, shuffl, mismatch, random, noise, another.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "partial",
+     "why": "A T2T row appears only in the appendix, is copied from the C2C paper, and lacks MMLU-Pro and a weighted average.",
+     "quote": "T2T is a cited baseline from C2C. We do not re-evaluate it.",
+     "line": 658
+    },
+    "full": {
+     "v": "na",
+     "why": "Both models read the same input.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "Sharer alone (stronger than the receiver on the weighted average) and an oracle router over both models are reported.",
+     "quote": "Sharer only 38.65 41.30 44.80 15.09 24.29 0 0",
+     "line": 663
+    },
+    "cost": {
+     "v": "no",
+     "why": "Only adapter parameter footprint (MB) and training time are reported; no inference latency and no message size. Searched: latency, ms, TTFT, bytes, MB.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "One-sided exact paired McNemar vs C2C, uncorrected; one training seed (42)",
+   "key": [
+    {
+     "claim": "LCF-256 weighted average 32.88",
+     "quote": "reaching a weighted average of 32.88 across the evaluated benchmarks",
+     "line": 387
+    },
+    {
+     "claim": "Oracle choice between the two base models",
+     "quote": "ORF 48.90 54.43 55.40 20.95 31.99",
+     "line": 416
+    },
+    {
+     "claim": "Sharer alone",
+     "quote": "Sharer only 38.65 41.30 44.80 15.09 24.29 0 0",
+     "line": 663
+    }
+   ],
+   "note": "Disagrees with the 'evidence' group: both models see the same prompt; coded 'reasoning' because the receiver can only gain the sharer's processing of a shared question. LCF-256 beats the oracle router (ORF) on the weighted average, so the gain cannot come only from picking the better model's answer; the authors allow 'shifted decision boundaries' (line 405). No swap control."
+  },
+  {
+   "key_bib": "chen2026dense",
+   "id": "2606.13594",
+   "lack": "reasoning",
+   "lack_quote": "Context-aware: both agents observe the source input",
+   "lack_line": 169,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Receiver-only with the question is reported for every pair in the context-aware table (not for the context-unaware table or a question-only HotpotQA receiver).",
+     "quote": "Receiver-only (single-agent with the receiver model), T2T (text-based communication), and C2C",
+     "line": 679
+    },
+    "swap": {
+     "v": "no",
+     "why": "No message from another example; searched swap, shuffl, derange, mismatch, another question/example, random, permut. \"Random selection\" refers to which KV groups are kept.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "T2T sends sender-generated text in both regimes. In the HotpotQA experiment \"text\" is instead the full documents.",
+     "quote": "T2T averages approximately 900–1,080 sender-decode tokens under a 2,048-token generation budget.",
+     "line": 1194
+    },
+    "full": {
+     "v": "yes",
+     "why": "HotpotQA \"Receiver-only\" is one receiver given the question and all raw documents. (Context-aware regime: same input, so na there.)",
+     "quote": "Receiver-only is a single receiver given the question and all raw documents together, including both supporting documents, without sender agents.",
+     "line": 1351
+    },
+    "strong": {
+     "v": "partial",
+     "why": "No sender-alone row is given or discussed, but the 14B and 8B models appear alone as receivers of other pairs in the same table; Mistral alone is never given and no matched-compute run exists.",
+     "quote": "Receiver-only 83.70 46.40 92.60 71.80 64.70 91.80 31.16",
+     "line": 713
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Inference FLOPs and payload are estimates, and latency is explicitly not measured.",
+     "quote": "These are estimated message sizes, not measured network traffic.",
+     "line": 1171
+    }
+   },
+   "seeds": "none (3 seeds only for a random-filter probe)",
+   "key": [
+    {
+     "claim": "8B to 4B, context-aware (GSM8K/MATH-500/ARC-C/MMLU-Redux/MedQA/OpenBookQA): receiver 82.40/44.20/89.20/65.00/47.70/88.00; text 89.39/63.20/90.96/79.39/66.46/87.00; latent 91.81/83.40/93.00/77.86/66.30/89.60",
+     "quote": "Ours 91.81 83.40 93.00 77.86 66.30 89.60 7.95",
+     "line": 721
+    },
+    {
+     "claim": "Latent loses to text on MMLU-Redux (all six Qwen pairs) and on five of six MedQA comparisons",
+     "quote": "while T2T leads on MMLU-Redux and five of six MedQA comparisons",
+     "line": 691
+    },
+    {
+     "claim": "HotpotQA EM/F1, 8B to 4B: full documents as text 23.84/30.45, latent 55.97/70.15, one receiver with all documents 35.88/47.32",
+     "quote": "8B→4B 23.84 / 30.45 55.97 / 70.15 35.88 / 47.32",
+     "line": 807
+    }
+   ],
+   "note": "Three regimes: shared input (reasoning), receiver without the question (input missing) and split HotpotQA evidence; group fits the first one only. On HotpotQA latent beats the raw-text upper bound, but the adapter was trained on HotpotQA with gold-guided traces while the text and receiver-only baselines are untrained, so this does not isolate communication. Payload estimate 27.2-30.2 MB vs 3.17-3.95 kB for text. In Mistral to Qwen, text is below the receiver alone on GSM8K (72.25 vs 82.40)."
+  },
+  {
+   "key_bib": "arxiv260934754",
+   "id": "2609.34754",
+   "lack": "reasoning",
+   "lack_quote": "In the Public protocol, sharer and receiver see the same question.",
+   "lack_line": 456,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Receiver-only (R-only) disables the channel and is checked to equal the native receiver.",
+     "quote": "Receiver-only disables the external branch and is verified to reproduce the native receiver’s logits",
+     "line": 1181
+    },
+    "swap": {
+     "v": "yes",
+     "why": "Deranged condition injects another question's complete packet, in all settings of the main table.",
+     "quote": "Deranged injects another question’s complete packet including its visibility mask",
+     "line": 1180
+    },
+    "text": {
+     "v": "yes",
+     "why": "Text-to-Text gives the receiver the same sharer draft as text.",
+     "quote": "Text-to-Text (T2T), which supplies the same draft as text to the receiver",
+     "line": 468
+    },
+    "full": {
+     "v": "no",
+     "why": "Public protocol: same input (na). Private split-evidence protocol: no run where the receiver gets both evidence halves; searched full evidence, all evidence, merged, union, both halves.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "Sharer-only is reported in every row, including the much larger Qwen3-8B sharer.",
+     "quote": "We compare against Sharer-only (S-only), which scores the answer extracted from the sharer’s generated draft",
+     "line": 466
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Latency and FLOPs per stage are measured; message size in bytes is not (searched bytes, MB, KB, payload).",
+     "quote": "Stage latencies are medians over 200 questions at batch size one after 20 warmup questions",
+     "line": 1703
+    }
+   },
+   "seeds": "none for Draft-KV itself; 95% paired bootstrap intervals only for retrained C2C fusers; released C2C and LatentMAS are point estimates",
+   "key": [
+    {
+     "claim": "Own method, MMLU-Redux, Qwen3-8B to Qwen2.5-0.5B: receiver 37.45 / sharer 75.04 / text 72.05 / C2C 36.97 (swap 36.45) / Draft-KV 78.04 (swap 36.40)",
+     "quote": "MMLU-Redux 37.45 75.04 72.05 36.97 /36.45 78.04 /36.40",
+     "line": 605
+    },
+    {
+     "claim": "Own method, mean over 35 shared-input settings: gain over receiver 24.24 points, pairing gain 25.65 points",
+     "quote": "Public 35 24.24 25.65 1.41 1.19 −3.48 11.65",
+     "line": 1209
+    },
+    {
+     "claim": "AUDIT C2C (released fuser, Qwen2.5-0.5B to Qwen3-0.6B), MMLU-Redux: gain over receiver 12.29 points, pairing gain -0.47 (matched 42.92, swap 43.39, receiver 30.63)",
+     "quote": "On MMLU-Redux, a system gain of 12.29 pp accompanies a pairing gain of −0.47 pp.",
+     "line": 218
+    },
+    {
+     "claim": "AUDIT C2C, OpenBookQA and ARC-Challenge: gains 13.40 and 15.44 points, pairing gains 0.00 and 0.42",
+     "quote": "system gains reach 13.40 pp and 15.44 pp, while pairing gains are 0.00 pp and 0.42 pp, respectively",
+     "line": 220
+    },
+    {
+     "claim": "AUDIT LatentMAS (Qwen3-4B, GSM8K and ARC-Challenge): small positive pairing gain; ARC-C 0.60 of 4.86 points depends on pairing",
+     "quote": "only 0.60 pp of its 4.86 pp system gain on ARC-Challenge depends on the pairing",
+     "line": 223
+    },
+    {
+     "claim": "AUDIT C2C retrained by the authors: Matched-Deranged intervals contain zero in 13 of 20 cases; largest estimate +2.80 (Llama fuser, OpenBookQA)",
+     "quote": "Intervals that exclude zero are bolded; thirteen of the twenty contain zero.",
+     "line": 2122
+    },
+    {
+     "claim": "AUDIT C2C averaged over donors keeps 93.16-116.42% of matched accuracy",
+     "quote": "C2C retains 93.16–116.42% of Matched accuracy across its 12 settings",
+     "line": 670
+    },
+    {
+     "claim": "AUDIT DLC (chen2026dense) was NOT tested under swap; only its published scaling numbers are used",
+     "quote": "We therefore make no claim about DLC’s behaviour under message intervention.",
+     "line": 2094
+    }
+   ],
+   "note": "In the private split-evidence protocol (receiver lacks evidence) Draft-KV is below the receiver alone in some cells, e.g. HotpotQA with the 0.6B sharer 21.91 vs 32.28. The swap control is part of training (a guard bounds harm from mismatched messages), so the near-receiver swap score is partly trained in. Sharer decodes a 368-token draft: latency 1.01x sharer alone, so no speed benefit over text. C2C is scored below the receiver alone in 29 of 35 settings."
+  },
+  {
+   "key_bib": "feinashley2025mot",
+   "id": "2509.21164",
+   "lack": "reasoning",
+   "lack_quote": "In the prefill phase, the input prompt is routed to the top-K experts selected by the global router",
+   "lack_line": 528,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "partial",
+     "why": "Each expert is run alone, and a trained variant removes the cross-attention; but no run of the same routed primary expert, unmodified, without messages.",
+     "quote": "we train a variant where the projection adapters are retained but the cross-attention module in the primary expert is removed, eliminating inter-expert latent exchange",
+     "line": 647
+    },
+    "swap": {
+     "v": "no",
+     "why": "No message from another example; searched swap, shuffl, derange, mismatch, another question/example, random, permut. Dropping an expert is the closest test.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "Baselines are routers, majority voting and sampling ensembles; no expert passes generated text to another (MoA is discussed, not run). Searched text, MoA, debate, message, response-level.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "na",
+     "why": "All routed experts receive the same prompt.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "Every expert is run alone and the best single one is the stated baseline.",
+     "quote": "the strongest single-model baseline (Dolphin-2.9-LLaMA-3-8B; 54.56) by +10.95%",
+     "line": 560
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Only wall-clock evaluation minutes; no message size (searched bytes, MB, bandwidth, payload).",
+     "quote": "“Time (m)” is average end-to-end evaluation minutes under the shared setup.",
+     "line": 566
+    }
+   },
+   "seeds": "none (training seed 42)",
+   "key": [
+    {
+     "claim": "In-distribution average: MoT 60.53, best single model 54.56, best router/ensemble Avengers 60.30 (a 0.23-point gap; the quoted +0.38% is relative)",
+     "quote": "MoT (ours) 63.14 72.15 52.95 60.35 54.08 60.53 51.8",
+     "line": 585
+    },
+    {
+     "claim": "Without cross-attention: 58.06 in-distribution and 46.29 out-of-distribution vs 60.53 and 47.92",
+     "quote": "MoT w/o CrossAttn 62.71 69.84 51.23 58.41 50.12 58.06 38.14 47.02 53.71 46.29 49.5",
+     "line": 636
+    }
+   ],
+   "note": "Percent gains in the text are relative, not points (e.g. +10.95% is 5.97 points). Without latent exchange the system is below plain routing (58.06 vs RouterDC 58.54) but 3.5 points above the best single model, so much of that gain comes from routing. This is token-level fusion inside one decoder more than agent messaging."
+  },
+  {
+   "key_bib": "zou2026recursivemas",
+   "id": "2604.25917",
+   "lack": "reasoning",
+   "lack_quote": "Given the latent information, you should solve the question and provide the final answer",
+   "lack_line": 1327,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "The final agent alone is reported: unmodified Learner and Tool-Caller in two patterns, and a LoRA/SFT-tuned final agent in the main sequential table (stronger than an untuned receiver).",
+     "quote": "such as the final agent in Sequential Style and each domain specialist in Mixture Style",
+     "line": 505
+    },
+    "swap": {
+     "v": "no",
+     "why": "No message from another example; searched swap, shuffl, derange, mismatch, another question/example, random, permut.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "Recursive-TextMAS keeps the agents and loop but passes text.",
+     "quote": "agents communicate through explicit text rather than latent representations",
+     "line": 1204
+    },
+    "full": {
+     "v": "na",
+     "why": "Every agent prompt contains the question; no agent holds private content.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "The larger Expert (Qwen3.5-9B) alone is reported in the distillation pattern, where it beats the system.",
+     "quote": "Acc. 90.0 72.7 46.2 73.4 86.0",
+     "line": 1262
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Runtime and token counts are measured; size of the latent message is not (searched bytes, MB, bandwidth, payload).",
+     "quote": "end-to-end runtime (s, “Time”), and overall token usage (“Token”) across domains",
+     "line": 514
+    }
+   },
+   "seeds": "5 runs; average standard deviation reported for RecursiveMAS only, no tests",
+   "key": [
+    {
+     "claim": "Main comparison (MATH500/AIME25/AIME26/GPQA-D/LiveCodeBench/MedQA): RecursiveMAS 88.0/86.7/86.7/66.2/42.9/79.3; text loop 85.8/73.3/73.3/61.6/38.7/77.0; tuned final agent alone 83.2/73.3/76.7/62.8/38.6/77.0",
+     "quote": "RecursiveMAS 88.0 86.7 86.7 66.2 42.9 79.3",
+     "line": 582
+    },
+    {
+     "claim": "Expert alone beats the system on all five benchmarks: 90.0/72.7/46.2/73.4/86.0 vs 83.3/70.0/40.1/71.9/83.0; Learner alone 76.7/61.4/38.4/67.5/77.9",
+     "quote": "Acc. 83.3 70.0 40.1 71.9 83.0",
+     "line": 1268
+    },
+    {
+     "claim": "With zero latent steps: MATH500 83.3, GPQA-D 61.4, LiveCodeBench 38.1, vs 86.8/64.2/42.5 at 80 steps",
+     "quote": "Math500 83.3 84.9 85.2 85.6 86.8 86.8 86.5 86.9 86.7",
+     "line": 1304
+    }
+   ],
+   "note": "The strong model alone wins in the distillation pattern; the paper presents this as a speed trade-off (1.5x faster). The sequential-pattern baselines are fine-tuned single agents, and it is not stated clearly whether the text loop received the same end-to-end training. Without a swap test the gain cannot be assigned to message content rather than to the trained links."
+  },
+  {
+   "key_bib": "arxiv261032871",
+   "id": "2610.32871",
+   "lack": "reasoning",
+   "lack_quote": "The Solver Agent will see the same question and continue your work.",
+   "lack_line": 1289,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Receiver-only leaves the message slot empty with the same prompt and model.",
+     "quote": "The Receiver-only condition leaves this location empty.",
+     "line": 1311
+    },
+    "swap": {
+     "v": "partial",
+     "why": "Only the J half is replaced by one from another question; the H half stays matched, and accuracy is given only on GPQA with a Llama receiver.",
+     "quote": "Shuffled-J controls retain the recipient’s H and intervention radius while taking J from a different question.",
+     "line": 616
+    },
+    "text": {
+     "v": "yes",
+     "why": "TextMAS gives the receiver the sender's generated plan.",
+     "quote": "while TextMAS supplies the Sender’s generated plan",
+     "line": 607
+    },
+    "full": {
+     "v": "na",
+     "why": "Planner and Solver both see the full question.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "Main pair is Qwen3-8B to Qwen3-4B but the 8B alone is never reported, nor a matched-compute single model; searched sender-only, sender alone, single, self-consistency, 8B.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Only generated text tokens are counted; no latency or message size (searched latency, seconds, bytes, KB, payload).",
+     "quote": "Sender latent steps and generated text tokens are accounted for separately.",
+     "line": 604
+    }
+   },
+   "seeds": "three runs averaged; SD and question-paired 95% bootstrap intervals in the ablation figures, not in the main table",
+   "key": [
+    {
+     "claim": "Main table, Qwen3-8B to 4B (GSM8K/MATH500/GPQA/MedQA/MBPP+/AIME/ALFWorld): J-Comm 94.54/94.80/54.55/80.52/76.72/73.33/62.93; text 93.25/93.20/45.96/78.55/71.16/68.33/61.39; receiver 86.58/88.20/39.90/69.76/72.22/67.78/49.25",
+     "quote": "GAF+H + J26 94.54 (↓55.0%) 94.80 (↓54.4%) 54.55 (↓44.2%) 80.52 (↓58.3%) 76.72 (↓58.3%) 73.33 (↓19.2%) 62.93 (↓74.8%)",
+     "line": 718
+    },
+    {
+     "claim": "Partial swap, GPQA with Llama-3.2-3B receiver, correct of 198: receiver 40, text 73, H 71, H+J 75, H+J from another question 69",
+     "quote": "GPQA 40 73 71 75 69",
+     "line": 1100
+    }
+   ],
+   "note": "Receiver alone beats the text pipeline on MBPP+ (72.22 vs 71.16). Same-model StateBridge beats J-Comm on GPQA at both scales. In the cross-family test the J channel adds 4 of 198 over H and 2 over text, with no interval. Missing 8B-alone is a real gap because the sender may spend up to 32,768 latent steps, a cost the token reductions leave out."
+  },
+  {
+   "key_bib": "liu2026visionwormhole",
+   "id": "2602.15382",
+   "lack": "reasoning",
+   "lack_quote": "Given an input query q, π specifies role execution, interaction order, and routing among agents",
+   "lack_line": 318,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "No-message control on ARC-Challenge and MedQA: same final role and prompt, image span without decoded content.",
+     "quote": "Removing the messages (image span without a decoded residual) costs 12 questions",
+     "line": 3065
+    },
+    "swap": {
+     "v": "yes",
+     "why": "On MedQA the messages are replaced by those of another question, in two teams; donors are restricted to questions with a different correct answer.",
+     "quote": "Messages of another question with a different answer 151 156",
+     "line": 3088
+    },
+    "text": {
+     "v": "yes",
+     "why": "TextMAS with the same roles and models is the primary comparison.",
+     "quote": "The primary comparison is against text-mediated MAS (TextMAS), with the same role sequence, model assignments, evaluation sets, and task-level generation caps.",
+     "line": 1107
+    },
+    "full": {
+     "v": "partial",
+     "why": "Main benchmarks: all roles get the question, so not applicable. Only the private review-routing probe gives the receiver the source as text (64/64 vs 51/64).",
+     "quote": "review’s message / no message / review as text",
+     "line": 2978
+    },
+    "strong": {
+     "v": "partial",
+     "why": "Standalone accuracy is shown for Qwen3-VL-2B and SmolVLM2-2.2B only, not the larger Gemma-3-4B; a control replaces the team with the final-role model writing its own messages; no matched-compute single agent.",
+     "quote": "Messages the final-role model writes for itself 149 153",
+     "line": 3089
+    },
+    "cost": {
+     "v": "yes",
+     "why": "Runtime is measured throughout, and message storage is given in MiB.",
+     "quote": "Message storage M × 2.0 MiB (1026 × 512 float32 each)",
+     "line": 3020
+    }
+   },
+   "seeds": "single seed 42 for main results and message controls; mean and SD over 3 seeds only for retrieval probes",
+   "key": [
+    {
+     "claim": "Swap on MedQA, correct of 300 (two teams): matched 157/166, no message 144/145, another question 151/156, self-written 149/153. Pairing is worth 6 and 10 questions (2.0 and 3.3 points); a wrong message still beats none",
+     "quote": "The team’s messages 157 166",
+     "line": 3086
+    },
+    {
+     "claim": "ARC-Challenge, correct of 256: team messages 214, no message 202, self-written 202",
+     "quote": "The team’s messages 214",
+     "line": 3071
+    },
+    {
+     "claim": "Main claim vs text over 54 configuration-task pairs: +6.0 points and 1.69x speedup",
+     "quote": "VW improves accuracy by 6.0 pp on average and achieves an overall speedup of 1.69× over TextMAS",
+     "line": 1195
+    }
+   ],
+   "note": "Across Qwen3-VL-2B groups the team beats the standalone model by only 1.8 points while TextMAS is 1.4 points below it (Figure 7), so much of the gain over text is the text team being weak. Macro-average accuracy does not improve in one of six configurations; for Gemma/Qwen on 128 GSM8K questions VW 74.2 vs text 78.9. Roughly half or less of the gain over no message depends on the right question in the swap test (6 of 13; 10 of 21); no interval or test is reported. Text shows \"Published as a conference paper at ICLR 2027\"."
+  },
+  {
+   "key_bib": "wu2026sparsecoding",
+   "id": "2608.10198",
+   "lack": "reasoning",
+   "lack_quote": "Each benchmark question is processed by three sender roles—planner, critic, and refiner",
+   "lack_line": 144,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "Downstream table has only dense and sparse versions of the message; searched receiver-only, no message, baseline, single.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "Style and semantic tokens are exchanged between tensors, but only reconstruction is measured; the receiver is never run on them. Searched swap, replac, hybrid, shuffl, random.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "No text-communication run; searched text, TextMAS, natural language.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "na",
+     "why": "Question benchmarks passed through the shared-question Vision Wormhole role pipeline; the setup does not describe private content.",
+     "quote": "",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "No single-model result for Qwen3.5-9B; searched single, alone, self-consistency.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Message bytes are computed (2052 KB to 16.0 KB); no latency or runtime.",
+     "quote": "At k=4, the payload drops from 2052 KB to 16.0 KB",
+     "line": 211
+    }
+   },
+   "seeds": "single run; Wilson 95% intervals for three dense settings only",
+   "key": [
+    {
+     "claim": "Payload cut 128x with seven-task mean accuracy 49.85 to 49.77",
+     "quote": "changes the seven-task non-AIME mean from 49.85% to 49.77%, a difference of −0.08 percentage points",
+     "line": 218
+    },
+    {
+     "claim": "Only 18 of 1026 positions carry the structure; sending those in float16 is already 18.0 KB, close to the 16.0 KB sparse code",
+     "quote": "18 × 512 × 2 = 18,432 bytes, or 18.0 KB, before protocol metadata",
+     "line": 202
+    }
+   ],
+   "note": "Compression study of Vision Wormhole, not a new channel. With no receiver-alone or swap run, unchanged accuracy could also mean the receiver ignores the message. Dense accuracy is low for a 9B model (GSM8K 59.14, AIME 0%). The GPQA interval uses n=594, which is the number of messages (3 per question), not of questions."
+  }
+ ],
+ "computation": [
+  {
+   "key_bib": "liu2026droidspeak",
+   "id": "2411.02820",
+   "lack": "computation",
+   "lack_quote": "the intermediate states for the context and the receiver model",
+   "lack_line": 275,
+   "models": "finetuned",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "Receiver without the shared context is never scored; \"receiver model\" bars are full prefill. Searched: no context, without context, closed-book, receiver model.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "No cache of a different context is injected. Searched: random, shuffle, mismatch, wrong, other context.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "partial",
+     "why": "Main datasets share source documents, not sender text; only the MetaGPT coder/tester case study has sender-written text, compared with full prefill on TTFT/E2E, with a single pass@1 value for DroidSpeak.",
+     "quote": "brings down the E2E delay to finish the problem as well.",
+     "line": 975
+    },
+    "full": {
+     "v": "yes",
+     "why": "Receiver prefills the same context text itself with vLLM.",
+     "quote": "Full prefill: the receiver model prefills the text of the context",
+     "line": 888
+    },
+    "strong": {
+     "v": "yes",
+     "why": "The receiver is the stronger model by design and is run alone with native prefill; the sender alone is also plotted (Fig. 6), plus a smaller 8B model (Fig. 18b).",
+     "quote": "higher generation quality than the sender model on the chosen",
+     "line": 833
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Prefill delay, TTFT, TBT and E2E are measured; KV/E-cache size is only described relatively, never in bytes transferred.",
+     "quote": "which includes the prefill computation time on GPU and the",
+     "line": 843
+    },
+    "quality": {
+     "v": "yes",
+     "why": "F1 / Rouge-L / edit similarity against full prefill for 8 pairs, 3 datasets each (Fig. 14).",
+     "quote": "Prefill delay and F1 score trade-off.",
+     "line": 827
+    }
+   },
+   "seeds": "none (Fig. 8 shows per-input percentiles only)",
+   "key": [
+    {
+     "claim": "Speed: 1.7-3.1x lower prefill delay than receiver full prefill; quality said to be uncompromised (curves only, no table)",
+     "quote": "models on three datasets, DroidSpeak achieves 1.7",
+     "line": 919
+    },
+    {
+     "claim": "Quality of naive full reuse: HotpotQA loses over 50% of accuracy points for most pairs",
+     "quote": "tends to lose more than",
+     "line": 397
+    },
+    {
+     "claim": "Profiling tolerance: configurations allow up to 5% quality drop; throughput experiments use a 1% drop",
+     "quote": "tion within 1% accuracy drop for these pairs of models.",
+     "line": 930
+    },
+    {
+     "claim": "Smaller model: 8B is about 4x faster in prefill but has about half the F1 of 70B",
+     "quote": "suffers a reduction in F1 score of about half compared to the",
+     "line": 1030
+    }
+   ],
+   "note": "Quality versus full prefill is given only as plots. The sender is deliberately the weaker model, so the setting tests whether a worse model's cache can replace the receiver's own prefill, not whether the sender helps. Agentic use is one case study."
+  },
+  {
+   "key_bib": "ye2025kvcomm",
+   "id": "2510.12872",
+   "lack": "computation",
+   "lack_quote": "once an agent receives a message from its predecessor, the full context-including prior turns-must be reprocessed from scratch",
+   "lack_line": 27,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "The final agent is never scored without the other agents' outputs; smallest setting is two agents. Searched: single agent, single-agent, alone, without communication.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "No other-example cache replaces a message (anchors from other requests only supply offsets). Searched: random, shuffle, mismatch, swap, wrong.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "\"Original\" is the same workflow in which agents' generated text is placed in the next prompt and prefilled densely.",
+     "quote": "compares our KVCOMM approach with the Original (no cache reuse) and CacheBlend",
+     "line": 763
+    },
+    "full": {
+     "v": "yes",
+     "why": "Original (no cache reuse) recomputes all received content.",
+     "quote": "refers to the original no-",
+     "line": 856
+    },
+    "strong": {
+     "v": "no",
+     "why": "No single-agent or matched-compute run. Searched: single agent, self-consistency, majority, budget, GPT-4.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "yes",
+     "why": "TTFT per agent is measured and anchor/KV memory is reported in GB (Table A.6, Fig. A.1).",
+     "quote": "Memory Cost (GB) 68.5 95.1",
+     "line": 2134
+    },
+    "quality": {
+     "v": "yes",
+     "why": "Accuracy / Pass@1 against Original for 2-5 agents on MMLU, GSM8K, HumanEval, MATH500, AIME.",
+     "quote": "Accuracy is reported for MMLU and GSM8K (Llama-3.1-8B-Instruct); Pass@1 is reported for HumanEval",
+     "line": 653
+    }
+   },
+   "seeds": "none (two random request orders in Table 4, no spread reported)",
+   "key": [
+    {
+     "claim": "Speed: up to 7.82x TTFT speedup for agent 5 (428.6 ms full prefill)",
+     "quote": "Speedup 1.11x 5.06x 6.14x 6.85x 7.82x",
+     "line": 740
+    },
+    {
+     "claim": "GSM8K, 2-5 agents: full recomputation 81.1/82.4/82.1/81.7",
+     "quote": "Original 81.1 82.4 82.1 81.7",
+     "line": 672
+    },
+    {
+     "claim": "GSM8K, 2-5 agents: KVCOMM 81.5/81.7/80.6/79.6",
+     "quote": "KVCOMM 81.5 81.7 80.6 79.6",
+     "line": 674
+    },
+    {
+     "claim": "AIME, 2-4 agents: full recomputation 19.2/17.5/17.5",
+     "quote": "Acc. (%) Original 19.2 17.5 17.5",
+     "line": 1971
+    },
+    {
+     "claim": "AIME, 2-4 agents: KVCOMM 11.7/10.8/8.3, i.e. 7-9 points lower",
+     "quote": "Acc. (%) KVCOMM 11.7 10.8 8.3",
+     "line": 1972
+    }
+   ],
+   "note": "The text says AIME accuracy is \"comparable\" but Table A.2 shows it falling to about half of full prefill; the authors blame a shorter decoding budget. HumanEval at 2 agents also drops 86.3 to 81.4. Conversely MMLU at 2 agents is 64.7 vs 47.1 for recomputation, attributed to prompt failures of the baseline. Anchor memory reaches 95.1 GB in the 4K-token test, with 1260+ ms offloading."
+  },
+  {
+   "key_bib": "jeon2026lragent",
+   "id": "2602.01053",
+   "lack": "computation",
+   "lack_quote": "each agent independently builds and stores its own KV cache for the same long, tool-augmented trajectories",
+   "lack_line": 10,
+   "models": "finetuned",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "No agent is run without the accumulated trajectory. Searched: single-agent, without trajectory, alone, no context.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "No trajectory cache from another question is used. Searched: random, shuffle, mismatch, swap.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "Non-Shared is the same workflow where each agent reads the shared trajectory, including other agents' generated text, and prefills it with its own LoRA.",
+     "quote": "Benchmark accuracy (%) of the default non-sharing scheme and cache sharing schemes on HotpotQA and ScienceQA",
+     "line": 588
+    },
+    "full": {
+     "v": "yes",
+     "why": "Non-Shared: every agent recomputes the whole trajectory itself.",
+     "quote": "We compare against the default Non-Shared baseline",
+     "line": 619
+    },
+    "strong": {
+     "v": "no",
+     "why": "All agents share one backbone and no single-agent or matched-compute run is reported. Searched: single-agent, single-model, self-consistency (only cited prior results).",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "yes",
+     "why": "TTFT, throughput and E2E latency are measured and memory is reported in GB per trace length (Table 22, including weights).",
+     "quote": "Memory usage (GB) for each total sequence length trace.",
+     "line": 1583
+    },
+    "quality": {
+     "v": "yes",
+     "why": "Accuracy on HotpotQA and ScienceQA with the difference from Non-Shared (Table 3).",
+     "quote": "denotes the difference from the corresponding Non-Shared baseline.",
+     "line": 589
+    }
+   },
+   "seeds": "single seed (42); SD over 20 iterations, 0.16-0.45 points (Table 20)",
+   "key": [
+    {
+     "claim": "Quality, LLaMA HotpotQA avg: Non-Shared 38.88",
+     "quote": "Non-Shared 42.80 41.95 31.90 38.88 0.00",
+     "line": 593
+    },
+    {
+     "claim": "Quality, LLaMA HotpotQA avg: BaseLRShared 37.92 (-0.97); worst reported average drop is 1.43",
+     "quote": "BaseLRShared 42.40 40.80 30.55 37.92 -0.97",
+     "line": 597
+    },
+    {
+     "claim": "Speed on the emulated trace: up to 4.44x lower TTFT (BaseLRShared)",
+     "quote": "up to 1.63× and 4.44× reductions, respectively",
+     "line": 715
+    },
+    {
+     "claim": "Speed on real HotpotQA (LLaMA): E2E 12.28 s Non-Shared vs 11.96 s BaseLRShared",
+     "quote": "Avg. 12.28 17.69 12.08 12.23 11.96",
+     "line": 1463
+    }
+   ],
+   "note": "On the real benchmark the gain over recomputation is small (E2E 12.28 to 11.96 s; TTFT 1.03 to 0.77 s), unlike the 4.44x from the emulated trace. Naive FullShared is slower end to end than recomputation on LLaMA (17.69 vs 12.28 s) because lower accuracy lengthens trajectories."
+  },
+  {
+   "key_bib": "bian2026tokendance",
+   "id": "2604.03143",
+   "lack": "computation",
+   "lack_quote": "Every prompt in the round contains the same shared output blocks and one private history",
+   "lack_line": 222,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "na",
+     "why": "No output quality is scored for the handoff; the receiver without the cache still holds the text, so \"alone\" is recomputation (see full).",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "na",
+     "why": "No output quality is scored for the handoff; a cache of other content would only be a wrong input to a speed benchmark.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "vLLM baseline places the other agents' output blocks in each prompt as text and can reuse only the exact prefix; traces are replayed.",
+     "quote": "(1) vLLM with prefix caching, which represents the standard request-local reuse path",
+     "line": 676
+    },
+    "full": {
+     "v": "yes",
+     "why": "vLLM with prefix caching must re-prefill shared blocks that follow differing private histories.",
+     "quote": "fails once per-agent private histories cause the prefix to diverge.",
+     "line": 235
+    },
+    "strong": {
+     "v": "na",
+     "why": "Serving/speed study with one model and no task-accuracy comparison, so a stronger or matched-compute model has nothing to be compared on.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "yes",
+     "why": "Round latency and KV storage (compression ratio, GiB in the motivation study) are measured.",
+     "quote": "achieves a compression ratio of 11.2×",
+     "line": 821
+    },
+    "quality": {
+     "v": "partial",
+     "why": "Only a proxy: number of rounds until the first output divergence from vLLM; no task score.",
+     "quote": "we record the number of simulation rounds that complete before the first divergence",
+     "line": 938
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Speed: up to 2.7x more concurrent agents than vLLM prefix caching under the SLO",
+     "quote": "supports up to 2.7× more concurrent agents than vLLM",
+     "line": 44
+    },
+    {
+     "claim": "Speed: peak 2.57x over per-request position-independent reuse (not over recomputation)",
+     "quote": "The peak speedup is 2.57×",
+     "line": 766
+    },
+    {
+     "claim": "Output fidelity: 5 of 8 scenarios diverge, with round counts differing by 3.3-11.9%",
+     "quote": "the round counts differ by 3.3%–11.9%",
+     "line": 947
+    }
+   ],
+   "note": "Fidelity loss is attributed wholly to the CacheBlend backend and no answer-quality metric is given. The 1.9x prefill figure is against CacheBlend, not recomputation."
+  },
+  {
+   "key_bib": "geng2026relaycaching",
+   "id": "2603.13289",
+   "lack": "computation",
+   "lack_quote": "serving systems must treat previously generated text as entirely new input and recompute KV caches from scratch during prefill.",
+   "lack_line": 72,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "No downstream agent is scored without upstream outputs. Searched: single agent, alone, without relay.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "No other-example cache is given to a generating receiver; \"Random KV\" (random-token summary) is only a cosine-similarity reference in Fig. 2. Searched: random, shuffle, mismatch, swap.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "yes",
+     "why": "Full Prefill is the same workflow with agents' generated text inserted in the next prompt and prefilled.",
+     "quote": "We compare against two reference baselines: Full-prefill (FULL) without reuse, and Direct Reuse (ZERO)",
+     "line": 664
+    },
+    "full": {
+     "v": "yes",
+     "why": "Full Prefill recomputes all input tokens.",
+     "quote": "The standard attention mechanism that performs complete prefilling for all input tokens",
+     "line": 1476
+    },
+    "strong": {
+     "v": "no",
+     "why": "No single-agent or matched-compute run. Searched: single agent, self-consistency, budget, larger model.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Only TTFT is measured; cache volume is given as a reuse rate, not bytes.",
+     "quote": "Per-agent TTFT breakdown and speedup.",
+     "line": 764
+    },
+    "quality": {
+     "v": "yes",
+     "why": "Accuracy / pass@1 against Full Prefill for 2-4 agents (Table 1).",
+     "quote": "RelayCaching consistently maintains performance comparable to the Full-prefill.",
+     "line": 722
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Quality, GSM8K 2-4 agents: Full Prefill 85.97/84.69/84.69",
+     "quote": "Full Prefill 85.97 84.69 84.69",
+     "line": 729
+    },
+    {
+     "claim": "Quality, GSM8K 2-4 agents: RelayCaching 84.84/85.50/85.17",
+     "quote": "RelayCaching 84.84 85.50 85.17",
+     "line": 734
+    },
+    {
+     "claim": "Speed: 2.10-4.71x TTFT speedup for agents 2-5",
+     "quote": "Speedup 2.10× 3.16× 4.39× 4.71×",
+     "line": 773
+    },
+    {
+     "claim": "Naive reuse barely hurts on HumanEval: 81.99/85.09/86.96 vs 82.61/85.71/87.58",
+     "quote": "Zero Reuse 81.99 85.09 86.96",
+     "line": 745
+    }
+   ],
+   "note": "Quality (Llama-3.1-8B, Qwen2.5-Coder-7B) and speed (Qwen3-0.6B, synthetic padded AIME) come from different models and workloads. Its CacheBlend result on HumanEval (82.6-85.7) contradicts KVCOMM's report of 21-33 for the same method, dataset and model family. The 9.2x figure is for the longest 12K-token setting."
+  },
+  {
+   "key_bib": "shkolnikov2026agentmemory",
+   "id": "2603.04428",
+   "lack": "computation",
+   "lack_quote": "Without persistence, every eviction forces a full re-prefill through the model",
+   "lack_line": 10,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "na",
+     "why": "The cache is the agent's own history, not a message from another agent; \"alone\" is cold re-prefill (see full).",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "na",
+     "why": "The cache is the agent's own history and no task accuracy is scored, so another agent's cache would only be a wrong input.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "partial",
+     "why": "Cold mode re-reads the text conversation, which includes other agents' turns, but the cache itself is never a replacement for a sender's message; the message-passing table is conceptual.",
+     "quote": "Cold: caches cleared each phase. Persistent: caches accumulate.",
+     "line": 449
+    },
+    "full": {
+     "v": "yes",
+     "why": "Cold condition: full prefill of the same prompt by the same model.",
+     "quote": "Cold: no cached data, full prefill.",
+     "line": 283
+    },
+    "strong": {
+     "v": "na",
+     "why": "Serving/speed study with one model and no task-accuracy comparison, so a stronger or matched-compute model has nothing to be compared on.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "TTFT is measured (6 passes); cache sizes in GB are calculated from tensor shapes rather than measured.",
+     "quote": "FP16/agent Q4/agent FP16 fits Q4 fits",
+     "line": 174
+    },
+    "quality": {
+     "v": "partial",
+     "why": "Only Q4 vs FP16 cache perplexity on 7,935 tokens; the routing quality check is structural and compares different phases.",
+     "quote": "these scores measure structural quality (keyword overlap, minimum length), not factual accuracy.",
+     "line": 489
+    }
+   },
+   "seeds": "medians of 6 passes with CV and min-max ranges for TTFT; no CI for perplexity",
+   "key": [
+    {
+     "claim": "Speed: up to 136x lower TTFT than cold prefill (Gemma, 32K, hot cache)",
+     "quote": "hot cache reduces TTFT from 172 seconds to 1.3 seconds (136×)",
+     "line": 689
+    },
+    {
+     "claim": "Speed in the 5-phase multi-agent scenario is far smaller: total wall time 72.9 to 56.1 s (Gemma)",
+     "quote": "Total wall (s) 72.9 56.1 1.3 33.6 27.8 1.2",
+     "line": 458
+    },
+    {
+     "claim": "Quality proxy: Q4 vs FP16 perplexity change -0.7% / +3.0% / +2.8%",
+     "quote": "Llama 3.1 8B 4.28 4.40 +0.12 +2.8",
+     "line": 499
+    }
+   ],
+   "note": "Group fit: this persists each agent's own cache with strict per-agent isolation; nothing is transferred between agents. The paper states the contribution is speed, not accuracy."
+  },
+  {
+   "key_bib": "honavar2026qkvshare",
+   "id": "2605.03884",
+   "lack": "computation",
+   "lack_quote": "the receiving agent usually reconstructs it from scratch.",
+   "lack_line": 29,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "No final-agent-only GSM8K score. Searched: single agent, no sharing, alone, baseline.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "no",
+     "why": "No cache from another problem is injected. Searched: random, shuffle, mismatch, swap, wrong.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "No run lets agents pass generated text with accuracy scored; re-prefill is timed on synthetic contexts only. Searched: text, re-prefill, message, serialize.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "yes",
+     "why": "Re-prefill at the receiver is timed (E3, n = 2, synthetic contexts, different runtime); it has no accuracy row.",
+     "quote": "recompute the shared context at the receiver.",
+     "line": 229
+    },
+    "strong": {
+     "v": "no",
+     "why": "No single-agent or matched-compute run. Searched: single agent, self-consistency, larger model.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "TTFT is measured; size appears only as average bit budget and agent counts, not bytes.",
+     "quote": "Table 4. TTFT median (ms) after handoff",
+     "line": 290
+    },
+    "quality": {
+     "v": "partial",
+     "why": "GSM8K accuracy is reported, but the reference is FP16 cache sharing in llama.cpp, not receiver re-prefill.",
+     "quote": "FP16 share 81.33 76.67 75.33 72.67",
+     "line": 247
+    }
+   },
+   "seeds": "none for accuracy; TTFT medians over n = 2",
+   "key": [
+    {
+     "claim": "Speed: re-prefill 150.2/565.3/1029.7 ms at nominal 1K/4K/8K",
+     "quote": "FP16 re-prefill 150.2 565.3 1029.7",
+     "line": 292
+    },
+    {
+     "claim": "Speed: QKVShare uniform Q4 handoff 130.7/152.5/397.1 ms",
+     "quote": "130.7 152.5 397.1",
+     "line": 297
+    },
+    {
+     "claim": "Quality, 2-5 hops: QKVShare topo Q8 76.00/79.33/82.00/82.67 (FP16 share 81.33/76.67/75.33/72.67)",
+     "quote": "QKVShare topo Q8 76.00 79.33 82.00 82.67",
+     "line": 255
+    }
+   ],
+   "note": "Latency is measured with uniform Q4, not the proposed adaptive method, and against a baseline in another runtime. At 2 hops the proposed method is below FP16 share; topology-aware allocation is tied with uniform Q4 (net -1). Plain FP16 cache copy (21.7-26.5 ms) is much faster than the proposed path. Nominal 8K is about 3,877 tokens."
+  },
+  {
+   "key_bib": "sarker2026aaflow",
+   "id": "2607.10987",
+   "lack": "computation",
+   "lack_quote": "downstream agents must replay it through costly prefill computation",
+   "lack_line": 77,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "na",
+     "why": "No output quality is scored for the handoff; the receiver without the cache still holds the text, so \"alone\" is recomputation (see full).",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "na",
+     "why": "No output quality is scored for the handoff; a cache of other content would only be a wrong input to a speed benchmark.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "partial",
+     "why": "Text baselines (AAFLOW-text, dense prefill) are in the same workflow, but the shared content is one synthetic root context, not text written by a sender agent.",
+     "quote": "agents exchange text messages without KV reuse. Each agent performs independent prefill.",
+     "line": 690
+    },
+    "full": {
+     "v": "yes",
+     "why": "Dense prefill and a transfer-vs-recompute sweep; prefill is measured, aggregate and transfer costs are modelled.",
+     "quote": "compares KV transfer cost to recomputing the prompt prefill",
+     "line": 979
+    },
+    "strong": {
+     "v": "na",
+     "why": "Serving/speed study with one model and no task-accuracy comparison, so a stronger or matched-compute model has nothing to be compared on.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "KV bytes and prefill/decode times are measured, but transfer time and total latency are modelled from them.",
+     "quote": "is a modeled aggregate workload cost, not the observed Slurm wall-clock runtime",
+     "line": 800
+    },
+    "quality": {
+     "v": "no",
+     "why": "Authors state answer quality is not evaluated. Searched: accuracy, quality, F1, exact match, agreement.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Speed: mean TTFT 2.017 s dense prefill (Mistral, HF), 49.2x AAFLOW+ (0.041 s)",
+     "quote": "Mistral dense prefill 2.017 49.2× slower",
+     "line": 846
+    },
+    {
+     "claim": "Transfer loses to recomputation for some contexts at 10 Gbps (beneficial in 5/8 for Mistral)",
+     "quote": "Mistral 10 Gbps 5/8 2.46× 2.54× 2.86×",
+     "line": 2010
+    },
+    {
+     "claim": "Transfer loses in most contexts for Llama3 at 10 Gbps (beneficial in 1/6)",
+     "quote": "Llama3 10 Gbps 1/6 2.58× 2.57× 2.37×",
+     "line": 2015
+    },
+    {
+     "claim": "Quality: not evaluated",
+     "quote": "so answer quality is not evaluated against external datasets.",
+     "line": 1197
+    }
+   ],
+   "note": "Headline gains come from an analytical cost model. In the appendix, live vLLM and SGLang servers have higher throughput than AAFLOW+ (704.08 vs 280.30 tok/s on vLLM, Mistral)."
+  },
+  {
+   "key_bib": "zhang2026cachescout",
+   "id": "2608.14624",
+   "lack": "computation",
+   "lack_quote": "each agent repeats its own context.",
+   "lack_line": 37,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "na",
+     "why": "No output quality is scored for the handoff; the receiver without the cache still holds the text, so \"alone\" is recomputation (see full).",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "na",
+     "why": "No output quality is scored for the handoff; a cache of other content would only be a wrong input to a speed benchmark.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "Agents exchange text in every condition; caching policy is the only variable, so no latent-vs-text contrast exists. Searched: text, message, transcript, handoff.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "partial",
+     "why": "No always-recompute baseline: vLLM, Continuum and S3-FIFO all cache, and recomputation occurs only on misses (share of recomputed tokens is reported).",
+     "quote": "halves recomputation, from 52% to 25% of prompt tokens.",
+     "line": 979
+    },
+    "strong": {
+     "v": "na",
+     "why": "Serving/speed study with one model and no task-accuracy comparison, so a stronger or matched-compute model has nothing to be compared on.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "TTFT, E2E latency and throughput are measured; only cache budgets in GB are given, not the size of transferred state.",
+     "quote": "latency metric is TTFT, the time from a request’s arrival to its first output token",
+     "line": 847
+    },
+    "quality": {
+     "v": "no",
+     "why": "Only latency, hit rate, throughput and goodput on replayed traces. Searched: accuracy, pass rate, resolve, quality.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "mean of three seeds; no intervals reported",
+   "key": [
+    {
+     "claim": "Speed: mean TTFT 15.3 to 3.33 s on SWE-bench versus vLLM caching",
+     "quote": "TTFT from 15.3 s to 3.33 s",
+     "line": 1082
+    },
+    {
+     "claim": "Speed can be worse: goodput 0.82-0.85x of vLLM on tau-bench retail with the full cache",
+     "quote": "but 0.82–0.85× on τ-bench retail",
+     "line": 1102
+    }
+   ],
+   "note": "Group fit: this is eviction/prefetch policy for each agent's own prefix cache, not cache transfer between agents. All comparisons are against other caching policies."
+  },
+  {
+   "key_bib": "lee2026edgehandover",
+   "id": "2603.28018",
+   "lack": "computation",
+   "lack_quote": "has not decoded the user’s past tokens, and therefore cannot immediately preserve the token streaming context.",
+   "lack_line": 72,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "na",
+     "why": "No output quality is scored for the handoff; the receiver without the cache still holds the text, so \"alone\" is recomputation (see full).",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "na",
+     "why": "No output quality is scored for the handoff; a cache of other content would only be a wrong input to a speed benchmark.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "partial",
+     "why": "Token handover (tHO) sends the source model's past tokens, but only as a delay model in simulation; no text is generated or read.",
+     "quote": "tHO relies entirely on batch preﬁll",
+     "line": 587
+    },
+    "full": {
+     "v": "yes",
+     "why": "tHO rebuilds the whole cache by prefill at the target; simulated with a linear prefill-delay model.",
+     "quote": "tHO: L = Cmax",
+     "line": 580
+    },
+    "strong": {
+     "v": "na",
+     "why": "Serving/speed study with one model and no task-accuracy comparison, so a stronger or matched-compute model has nothing to be compared on.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Delays are simulated, and the cache size (176 MB for 3,072 tokens) is computed from a formula; neither is measured.",
+     "quote": "the total KV cache size is 176 MB.",
+     "line": 572
+    },
+    "quality": {
+     "v": "no",
+     "why": "Only handover and streaming delay are reported. Searched: accuracy, quality, perplexity.",
+     "quote": "",
+     "line": null
+    }
+   },
+   "seeds": "none",
+   "key": [
+    {
+     "claim": "Speed: worst-user delay up to 3.7x lower than token re-prefill and 3.1x lower than cache transfer (simulated)",
+     "quote": "delay by up to 3.1× and 3.7× compared to cHO and tHO, respectively.",
+     "line": 102
+    },
+    {
+     "claim": "At K = 12 pure cache transfer (3.35 s) is slower than recomputation (1.25 s); hybrid is 0.95 s",
+     "quote": "with 1.25 s for tHO and 3.35 s for cHO.",
+     "line": 618
+    }
+   ],
+   "note": "Group fit: handover of one user's session between identical servers, not agents. Pure simulation with no LLM run. Cache transfer alone loses to recomputation when many users share the backhaul."
+  },
+  {
+   "key_bib": "kim2026impactho",
+   "id": "2608.10545",
+   "lack": "computation",
+   "lack_quote": "Unlike transferring the raw text or tokens, which requires re-preﬁlling at the target node",
+   "lack_line": 77,
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "partial",
+     "why": "Fig. 2(a) has measured markers at received cache fraction 0 (about 4-5% RULER accuracy, read from the plot); it is not presented or discussed as a baseline.",
+     "quote": "Markers indicate measured RULER accuracy, and solid curves show the algebraic sigmoid ﬁts",
+     "line": 484
+    },
+    "swap": {
+     "v": "no",
+     "why": "Random ordering permutes the user's own cache entries; no other user's cache is delivered. Searched: random, shuffle, mismatch, wrong, other user.",
+     "quote": "",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "Re-prefill reads the user's raw context tokens, not a text message written by a sender (see full). Searched: text, token, summary.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "yes",
+     "why": "Target-side re-prefill from raw tokens, on latency only (Table II).",
+     "quote": "Re-preﬁll reconstructs the context directly from the raw tokens",
+     "line": 1070
+    },
+    "strong": {
+     "v": "na",
+     "why": "One user session moves between copies of one model; there is no collaboration for a stronger or matched-compute model to replace.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Per-user latency is reported from simulated arrivals; cache sizes come from a formula (about 1.2 GB for 8K tokens).",
+     "quote": "Qwen3-8B [26] occupies approximately 1.2 GB",
+     "line": 276
+    },
+    "quality": {
+     "v": "partial",
+     "why": "RULER accuracy is compared with the full transferred cache, not with re-prefill; re-prefill is compared on latency only.",
+     "quote": "accuracy, within 0.5 pp of the 94.1 % full-cache ceiling.",
+     "line": 924
+    }
+   },
+   "seeds": "95% CI over RULER samples for measured markers; 100 Monte Carlo runs for simulation",
+   "key": [
+    {
+     "claim": "Quality: 93.7% average accuracy vs 94.1% full-cache ceiling",
+     "quote": "it attains 93.7 % accuracy, within 0.5 pp of the 94.1 % full-cache ceiling.",
+     "line": 923
+    },
+    {
+     "claim": "Speed: re-prefill 847 ms, hybrid 434 ms, proposed 391 ms on average",
+     "quote": "Avg 847 434 391",
+     "line": 1040
+    },
+    {
+     "claim": "At 4K context the hybrid baseline is faster (211 vs 229 ms)",
+     "quote": "4K 300 211 229",
+     "line": 1037
+    }
+   ],
+   "note": "Group fit: mobility handover, not agents. The proposed latency is time to 99% of full accuracy, while baselines are timed to full restoration, so the latency targets differ."
+  },
+  {
+   "key_bib": "dery2026latentkv",
+   "id": "2601.06123",
+   "lack": "computation",
+   "lack_quote": "we use our cache-translation on an 𝑠-length chunk of generated k-v cache",
+   "lack_line": 318,
+   "models": "mixed",
+   "tests": {
+    "none": {
+     "v": "no",
+     "why": "No suffix loss is reported for the target model with no prefix; base curves use the model's own prefix cache. Searched: no prefix, without prefix, unconditional, base model.",
+     "quote": "",
+     "line": null
+    },
+    "swap": {
+     "v": "partial",
+     "why": "Only in soft-prompt porting: an untrained random soft prompt is the lower bound; no cache from another text or task is swapped in.",
+     "quote": "bound of using a random (untrained) soft-prompt per-task on the target model.",
+     "line": 670
+    },
+    "text": {
+     "v": "no",
+     "why": "No sender-written text baseline. Searched: text, natural language, translate, generated text.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "yes",
+     "why": "Base curves: the target model decodes from its own untouched prefix cache.",
+     "quote": "can actually outperform decoding using the model’s untouched k-v cache.",
+     "line": 505
+    },
+    "strong": {
+     "v": "yes",
+     "why": "The stronger checkpoint and the 400M model are plotted alone beside the weaker receiver (Fig. 3a, 3d).",
+     "quote": "All curves are comparable to each other since the eval sets are the same.",
+     "line": 469
+    },
+    "cost": {
+     "v": "no",
+     "why": "Neither runtime nor message bytes are measured. Searched: latency, seconds, bytes, MB, GB, bandwidth.",
+     "quote": "",
+     "line": null
+    },
+    "quality": {
+     "v": "partial",
+     "why": "Only a proxy: suffix negative log-likelihood against the base model; no downstream task.",
+     "quote": "Evaluation loss is negative log likelihood on held-out text.",
+     "line": 486
+    }
+   },
+   "seeds": "none for main results; SD over 200 meta-eval tasks for soft-prompt transfer",
+   "key": [
+    {
+     "claim": "Quality proxy, Seed 1: base loss 3.089; identity map 4.941; translator 3.076-3.056",
+     "quote": "Seed 1 3.089 4.941 3.090 3.092 3.076 3.068 3.061 3.056",
+     "line": 693
+    },
+    {
+     "claim": "3-seed pool: base 3.460 NLL",
+     "quote": "models is 3.460 NLL (negative log-likelihood) on the evaluation set.",
+     "line": 761
+    },
+    {
+     "claim": "3-seed pool: translated average 3.53 NLL with one path per step, worse than base",
+     "quote": "sible paths (3.53 NLL).",
+     "line": 765
+    },
+    {
+     "claim": "Speed: not measured",
+     "quote": "reduce the cost associated with naive recomputation",
+     "line": 824
+    }
+   ],
+   "note": "Mixed lack: in the Spanish-to-Russian experiment the receiver does not see the source-language prefix, closer to evidence. Passing a model's own cache through the shared space also lowers loss, so gains over the base may reflect adapter training rather than sender information. In Fig. 3d the 400M model alone stays far better than the 100M receiver with its cache. Compute saving is claimed but not measured."
+  },
+  {
+   "key_bib": "arxiv260925053",
+   "id": "2609.25053",
+   "lack": "computation",
+   "lack_quote": "The source reads L = 4096 historical tokens. The receiver’s first input is the real next token",
+   "lack_line": 193,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "Empty 9B: the same receiver without any historical state.",
+     "quote": "Empty 9B 2.842 0.929 0.157 0.000 0.626",
+     "line": 527
+    },
+    "swap": {
+     "v": "yes",
+     "why": "Complete donor states from a different equal-length document, with no self-donors.",
+     "quote": "Wrong-donor controls rotate complete states between equal-length documents with no self-donors.",
+     "line": 297
+    },
+    "text": {
+     "v": "no",
+     "why": "No text message from the 4B source is tested. Searched: text, summary, message, generated.",
+     "quote": "",
+     "line": null
+    },
+    "full": {
+     "v": "yes",
+     "why": "Native 9B processes the whole prefix itself.",
+     "quote": "Native 9B processes the historical prefix normally",
+     "line": 1047
+    },
+    "strong": {
+     "v": "yes",
+     "why": "The 9B receiver is the strongest model and is run alone natively; continued 4B alone is also reported.",
+     "quote": "Source 4B 2.042 0.129 0.038 0.862 0.834",
+     "line": 526
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Payload bytes and component times are measured, but the timing omits state translation and the authors disclaim any latency saving.",
+     "quote": "the complete tensor payload is 186,122,240 bytes for either model.",
+     "line": 899
+    },
+    "quality": {
+     "v": "partial",
+     "why": "Only teacher-forced NLL, JS divergence and top-1 agreement with native 9B; no task score or free generation.",
+     "quote": "teacher-forced fidelity, not free-generation or",
+     "line": 539
+    }
+   },
+   "seeds": "95% paired document bootstrap CI (10,000 resamples, 64 documents); one training seed",
+   "key": [
+    {
+     "claim": "Quality proxy: native 9B NLL 1.913",
+     "quote": "Native 9B 1.913 0.000 0.000 1.000 1.000",
+     "line": 525
+    },
+    {
+     "claim": "Quality proxy: corrected handoff NLL 1.989 (+0.076 over native), better than continued 4B (2.042)",
+     "quote": "Joint corrected 1.989 0.076 0.022 0.918 0.864",
+     "line": 530
+    },
+    {
+     "claim": "Swap: wrong-donor NLL 3.178, worse than empty 9B (2.842)",
+     "quote": "Joint shuffled 3.178 1.265 0.192 -0.362 0.578",
+     "line": 531
+    },
+    {
+     "claim": "Speed: native 9B prefill 886.6 ms; no end-to-end handoff latency is given",
+     "quote": "Native 9B prefill 886.646",
+     "line": 1382
+    }
+   ],
+   "note": "Only paper in this group with both a no-message and a true wrong-message control. In Experiment 1 KV-only transfer is barely better than an empty receiver (3.115 vs 3.246) and the fully translated state loses to continued 4B (2.368 vs 2.307). The near-native gate failed."
+  }
+ ],
+ "audits": [
+  {
+   "key_bib": "cheng2026pay",
+   "id": "2608.04893",
+   "methods_tested": [
+    "LatentMAS",
+    "C2C",
+    "KVComm"
+   ],
+   "tests_run": [
+    "swap",
+    "none (LatentMAS natural cells only)",
+    "full (private facts as text in receiver prompt; not sender-written text)",
+    "zero",
+    "random (moment-matched; LatentMAS only)",
+    "no-private-content message"
+   ],
+   "findings": [
+    {
+     "method": "LatentMAS",
+     "setting": "Private registry: only the sender sees the facts, receiver sees only the query; Qwen3-8B, n=500 x 3 seeds",
+     "result": "Matched 500/500/500, direct text 500/500/500, message without the private facts 126/122/117, swap 53/60/53, zero 8/11/8",
+     "quote": "Qwen3-8B 500/500/500 500/500/500 126/122/117 53/60/53 8/11/8",
+     "line": 528
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Same private registry, Mistral-Nemo-12B",
+     "result": "Matched 425/431/420, direct text 500/499/500, swap 115/124/123, zero 0/0/0",
+     "quote": "Nemo-12B 425/431/420 500/499/500 108/125/129 115/124/123 0/0/0",
+     "line": 530
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Private facts as prose paragraphs, Qwen3-8B",
+     "result": "Matched 500/500/500; swap 31/31/26",
+     "quote": "Qwen3-8B, prose 500/500/500 500/500/500 22/31/20 31/31/26 30/23/33",
+     "line": 532
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question, all agents see it; Qwen3-8B, GSM8K, 500 items x 5 seeds",
+     "result": "Matched 94.48, swap 94.48, difference 0.00, 90% CI [-0.98, +0.98], equivalent within 2.8 points",
+     "quote": "Qwen3-8B GSM8K 94.48 94.48 0.00 [−0.98, +0.98] .0037 eq.",
+     "line": 542
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Qwen3-4B, GSM8K, 5 seeds (the one detected advantage)",
+     "result": "Matched 91.56, swap 90.04, difference +1.52 [+1.08, +1.96]",
+     "quote": "Qwen3-4B GSM8K 91.56 90.04 +1.52 [+1.08, +1.96] .0034 eq. + adv.",
+     "line": 540
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Mistral-Nemo-12B, ARC-Challenge, 5 seeds (matched is worse)",
+     "result": "Matched 84.04, swap 85.96, difference -1.92 [-2.56, -1.28]",
+     "quote": "Nemo-12B ARC-C 84.04 85.96 −1.92 [−2.56, −1.28] .0429 eq. + def.",
+     "line": 548
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Qwen3-8B, MedQA, 5 seeds",
+     "result": "Receiver alone 64.20, matched 75.20, swap 74.80, zero 60.52: +11.00 over receiver but only +0.40 from pairing",
+     "quote": "Qwen3-8B MedQA 64.0 / 63.8 / 64.6 / 62.6 / 66.0 64.20 75.20 74.80 60.52",
+     "line": 1786
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Qwen3-4B, ARC-Challenge, 5 seeds",
+     "result": "Receiver alone 95.64, matched 88.32, swap 88.08, zero 95.76: the relay costs 7.32 points",
+     "quote": "Qwen3-4B ARC-C 95.4 / 95.4 / 95.8 / 95.8 / 95.8 95.64 88.32 88.08 95.76",
+     "line": 1783
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Same registry items, receiver also holds the facts as text; Qwen3-8B",
+     "result": "Matched and swap both 500/500, so pairing effect exactly zero (ceiling)",
+     "quote": "The arm reads 500/500 in every seed — identical to its aligned-cache counterpart",
+     "line": 1453
+    },
+    {
+     "method": "C2C",
+     "setting": "Private registry; released Qwen2.5-7B-Instruct to Qwen3-8B projector, n=500 x 3 seeds",
+     "result": "Matched 114/114/117, direct text 499/498/500, no-private 99/108/113, swap 104/111/126, fusion skipped 29/26/35; matched-swap +2.0/+0.6/-1.8 points",
+     "quote": "C2C 114/114/117 499/498/500 99/108/113 104/111/126 29/26/35",
+     "line": 533
+    },
+    {
+     "method": "C2C",
+     "setting": "Private facts as prose; same pair",
+     "result": "Matched-swap -0.2/-0.2/+2.6 points, Holm p=.91; fused arms have heavy parse loss (about half unparsed)",
+     "quote": "sign-mixed across seeds (−0.2, −0.2, +2.6 points; Holm-adjusted p = .91)",
+     "line": 1576
+    },
+    {
+     "method": "KVComm",
+     "setting": "Private registry; Qwen3-8B port sending 11 of 36 layers, n=500 x 3 seeds",
+     "result": "Matched 165/153/156, direct text 499/499/499, no-private 127/124/106, swap 111/117/111, zero 126/119/119; matched-swap +10.8/+7.2/+9.0 points",
+     "quote": "KVComm 165/153/156 499/499/499 127/124/106 111/117/111 126/119/119",
+     "line": 534
+    }
+   ],
+   "note": "Same channel gives opposite readings: pairing matters when the receiver lacks facts, not when it shares the question. Authors state no latent-versus-text verdict; the text arm is a validity check. Natural GSM8K/ARC items are training-split. C2C pair tested has no tabulated result in the C2C paper; KVComm is a port with a task-matched layer selector."
+  },
+  {
+   "key_bib": "zhang2026causalaudit",
+   "id": "2607.26773",
+   "methods_tested": [
+    "LatentMAS"
+   ],
+   "tests_run": [
+    "swap (4 other-example messages averaged)",
+    "none",
+    "self-generated message at matched compute"
+   ],
+   "findings": [
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Qwen3-4B, GSM8K, n=100 x 3 seeds",
+     "result": "Matched minus none -1.00 = swap minus none -6.17 + matched minus swap +5.17 points; both component intervals exclude zero",
+     "quote": "−1.00 = −6.17 + 5.17 percentage points (pp) for Qwen3-4B (n = 100)",
+     "line": 114
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Qwen3-8B, GSM8K, n=60 x 2 seeds",
+     "result": "Matched minus none +1.67 = swap minus none +3.96 + matched minus swap -2.29 points",
+     "quote": "+1.67 = +3.96 − 2.29 pp for Qwen3-8B (n = 60)",
+     "line": 115
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Qwen3-4B, MATH-500, n=60, 1 seed",
+     "result": "Matched minus none +15.00 = swap minus none +8.33 + matched minus swap +6.67 (CI [0.42, 12.50])",
+     "quote": "+15.00 pp, comprising a +8.33 pp other-example message effect and a +6.67 pp CAG",
+     "line": 616
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Qwen3-8B, MATH-500, n=40, 1 seed",
+     "result": "Matched minus none +10.00, of which swap keeps +8.13; matched minus swap +1.88, CI crosses zero",
+     "quote": "effect is dominated by the +8.13 pp other-example message effect, while CAG is +1.88 pp with an interval crossing zero",
+     "line": 619
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Qwen3-4B, ARC-Challenge, n=80 x 2 seeds",
+     "result": "Matched minus none -0.63; swap minus none -2.97; matched minus swap +2.34 (intervals include zero)",
+     "quote": "the −0.63 pp overall effect combines a −2.97 pp other-example message effect with a +2.34 pp CAG",
+     "line": 628
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Qwen3-8B, ARC-Challenge, n=40 x 2 seeds",
+     "result": "Overall 0.00, swap minus none -1.56, matched minus swap +1.56 (intervals include zero)",
+     "quote": "Qwen3-8B point estimates are 0.00, −1.56, and +1.56 pp",
+     "line": 630
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Qwen3-4B, GSM8K: message from sender vs receiver-written message at matched compute",
+     "result": "Sender message minus self-written message -2.00 points, CI crosses zero",
+     "quote": "CAG is +5.17 pp, while SSG is −2.00 pp with an interval crossing zero",
+     "line": 638
+    }
+   ],
+   "note": "Small samples (40-100 questions). The framework covers CIPHER, hidden states and KV in theory, but only LatentMAS results are reported. Partly disagrees with cheng2026pay on Qwen3-4B GSM8K (pairing +5.17 here vs +1.52 there). No text arm."
+  },
+  {
+   "key_bib": "arxiv261203355",
+   "id": "2612.03355",
+   "methods_tested": [
+    "LatentMAS",
+    "KITE",
+    "C2C",
+    "DenseComm (chen2026dense)",
+    "Draft-KV",
+    "KVComm",
+    "CacheBack"
+   ],
+   "tests_run": [
+    "none (single receiver model)",
+    "strong (Qwen3-4B alone)",
+    "text (TextMAS)",
+    "full (single model with all evidence)",
+    "swap",
+    "zero",
+    "random (norm-matched Gaussian)",
+    "seed resample",
+    "latency and payload"
+   ],
+   "findings": [
+    {
+     "method": "all shared-input methods",
+     "setting": "Shared question; six benchmarks, Qwen3-1.7B receiver, 3 seeds",
+     "result": "Average: 1.7B alone 70.20, 4B alone 82.11, two-agent text 81.27",
+     "quote": "Single (4B) 91.28±0.22 81.73±0.25 79.88±1.72 67.37±0.12 92.49±0.07 79.90±0.12 82.11 – 1.07 –",
+     "line": 272
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; four agents, Qwen3-1.7B, 3 seeds",
+     "result": "Average 33.33 vs 70.20 alone and 67.85 text; payload 129,655 KiB vs 12.11 KiB text",
+     "quote": "LatentMAS 45.87±0.27 23.93±0.25 24.59±2.01 26.10±1.59 47.98±0.42 31.50±0.51 33.33 −36.87 2.14 129,655.02",
+     "line": 275
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; four agents, Qwen3-4B (size used in its own paper)",
+     "result": "Average 63.28 vs 82.11 alone and 79.43 text",
+     "quote": "LatentMAS 53.53 53.20 62.80 58.99 86.60 64.53 63.28 −18.83 2.07 165,610.90",
+     "line": 1194
+    },
+    {
+     "method": "KITE",
+     "setting": "Shared question; four agents, Qwen3-1.7B",
+     "result": "Average 59.96 vs 70.20 alone",
+     "quote": "KITE 58.66±0.83 62.80±1.34 54.27±1.80 37.57±2.06 82.20±0.58 64.26±0.19 59.96 −10.24 1.03 4,631.63",
+     "line": 276
+    },
+    {
+     "method": "C2C",
+     "setting": "Shared question; Qwen3-4B to Qwen3-1.7B, retrained fuser",
+     "result": "Average 66.81 vs 70.20 receiver alone, 82.11 sender alone, 81.27 text",
+     "quote": "76.75±0.72 67.07±2.38 56.50±3.04 54.50±0.78 82.22±0.28 63.82±0.20 66.81 −3.38 0.49 13,594.68",
+     "line": 280
+    },
+    {
+     "method": "DenseComm (chen2026dense)",
+     "setting": "Shared question; Qwen3-4B to Qwen3-1.7B, retrained",
+     "result": "Average 69.45 vs 70.20 receiver alone, 81.27 text; payload 17,441 KiB vs 1.37 KiB",
+     "quote": "77.48±0.59 68.40±2.01 60.77±2.07 58.02±0.69 83.65±0.33 68.40±0.39 69.45 −0.74 0.59 17,441.49",
+     "line": 282
+    },
+    {
+     "method": "Draft-KV",
+     "setting": "Shared question; Qwen3-4B to Qwen3-1.7B, retrained, generated answers scored",
+     "result": "Average 64.00 vs 70.20 receiver alone, 81.27 text",
+     "quote": "72.23±0.90 60.13±1.04 48.58±0.57 49.74±1.08 84.30±0.71 69.04±0.34 64.00 −6.19 1.33 7,896.38",
+     "line": 284
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; ARC-C subset n=256, Qwen3-1.7B, swap of the 120 latent positions only (prompt caches kept)",
+     "result": "Matched 48.05; swap 48.44 (+0.39); seed resample +1.56",
+     "quote": "Swap 48.44 +0.39 44 45",
+     "line": 1223
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Same ARC-C subset, zeroed latent positions",
+     "result": "Zero 77.34 (+29.30): removing the latent content helps",
+     "quote": "Zero 77.34 +29.30 16 91",
+     "line": 1221
+    },
+    {
+     "method": "KITE",
+     "setting": "Same ARC-C subset",
+     "result": "Matched 82.42; swap 83.59 (+1.17)",
+     "quote": "Swap 83.59 +1.17 11 14",
+     "line": 1239
+    },
+    {
+     "method": "C2C",
+     "setting": "Shared question; ARC-C subset n=256, 4B to 1.7B",
+     "result": "Matched 85.55; swap 82.81 (-2.73); seed resample -2.34. MATH-500 (n=128): swap -5.47; MMLU-Redux (n=128): swap +5.47",
+     "quote": "Swap 82.81 -2.73 14 7",
+     "line": 1259
+    },
+    {
+     "method": "DenseComm (chen2026dense)",
+     "setting": "Shared question; ARC-C subset n=256, 4B to 1.7B",
+     "result": "Matched 85.16; swap 82.42 (-2.73); MATH-500 swap +3.91; MMLU-Redux swap +2.34; Gaussian collapses to 0.00",
+     "quote": "Swap 82.42 -2.73 18 11",
+     "line": 1275
+    },
+    {
+     "method": "Draft-KV",
+     "setting": "Shared question; ARC-C subset n=256, 4B to 1.7B",
+     "result": "Matched 86.33; swap 73.83 (-12.50); MATH-500 swap -7.03",
+     "quote": "Swap 73.83 -12.50 43 11",
+     "line": 1294
+    },
+    {
+     "method": "Draft-KV",
+     "setting": "Shared question; MMLU-Redux subset n=128, 4B to 1.7B",
+     "result": "Matched 71.88; swap 50.00 (-21.88); zero 70.31 (-1.56)",
+     "quote": "Swap 50.00 -21.88 40 12",
+     "line": 1304
+    },
+    {
+     "method": "all private-evidence methods",
+     "setting": "Two senders hold half the documents each, receiver sees only the query; Qwen3-4B; HotpotQA/MuSiQue/QASPER; 3 seeds",
+     "result": "Average F1: one model with all evidence 42.10, text summaries 40.40",
+     "quote": "TextMAS 43.38±0.21 58.84±0.07 21.58±0.31 28.40±0.06 12.04±0.14 33.97±0.27 40.40 −1.69 9.29 6.47",
+     "line": 323
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Same private-evidence setting",
+     "result": "Average F1 20.65",
+     "quote": "LatentMAS 16.03±0.01 25.86±0.19 5.23±0.02 8.21±0.03 10.25±0.28 27.88±0.14 20.65 −21.44 2.63 402,956.44",
+     "line": 325
+    },
+    {
+     "method": "KITE",
+     "setting": "Same private-evidence setting",
+     "result": "Average F1 8.03",
+     "quote": "KITE 4.77±0.00 6.97±0.00 1.45±0.00 3.56±0.00 13.33±0.00 13.58±0.00 8.03 −34.06 0.62 11,249.54",
+     "line": 326
+    },
+    {
+     "method": "KVComm",
+     "setting": "Same private-evidence setting, 19 of 36 layers",
+     "result": "Average F1 25.80; payload 202,302 KiB vs 6.47 KiB text",
+     "quote": "KVComm 29.08±0.04 39.01±0.04 8.84±0.08 12.83±0.05 12.01±0.09 25.58±0.01 25.80 −16.29 0.87 202,301.80",
+     "line": 327
+    },
+    {
+     "method": "CacheBack",
+     "setting": "Same private-evidence setting",
+     "result": "Average F1 31.71 (best latent, 8.69 below text)",
+     "quote": "CacheBack 32.33±0.20 46.07±0.16 12.87±0.00 19.27±0.21 9.12±0.09 29.80±0.42 31.71 −10.38 1.28 6,878.84",
+     "line": 328
+    }
+   ],
+   "note": "INTERNAL CONTRADICTION: the text says C2C is omitted from Swap (\"we omit it from Swap\", lines 365-366), yet Table 11 reports C2C swap results and lines 1213-1214 describe how the swap was done. Cite C2C swap numbers from here with care. Text also says Draft-KV is invariant to zero/Gaussian, but Table 12 shows +9.38/+10.94 on MATH-500. Learned methods were retrained on other model pairs with a shared ARC task pool; swap tests use one seed and 128-256 questions per dataset without intervals. No question-only receiver baseline in the private setting."
+  },
+  {
+   "key_bib": "arxiv261131582",
+   "id": "2611.31582",
+   "methods_tested": [
+    "LatentMAS"
+   ],
+   "tests_run": [
+    "none (single agent; final-agent prompt only; harness without latents)",
+    "text (TextMAS)",
+    "zero",
+    "random (norm-matched Gaussian)",
+    "dimension shuffle",
+    "NOT run: swap"
+   ],
+   "findings": [
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question, same Planner-Critic-Refiner-Judger harness; Qwen3-4B, seven-benchmark mean, 20 latent steps",
+     "result": "LatentMAS 72.92 vs single 77.06, upstream prompts without latents 79.16, text 80.56",
+     "quote": "LatentMAS (K = 20) 90.07 42.42 66.67 95.37 90.53 59.52 65.85 72.92",
+     "line": 435
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question, same Planner-Critic-Refiner-Judger harness; Qwen3-8B, seven-benchmark mean",
+     "result": "LatentMAS 64.20 vs single 79.14, upstream prompts without latents 81.64, text 82.99",
+     "quote": "LatentMAS (K = 20) 92.27 42.93 66.00 97.90 93.94 26.46 29.88 64.20",
+     "line": 442
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question, same Planner-Critic-Refiner-Judger harness; Qwen3-14B, seven-benchmark mean",
+     "result": "LatentMAS 56.92 vs single 82.22, upstream prompts without latents 84.35, text 85.67",
+     "quote": "LatentMAS (K = 20) 81.88 27.78 43.33 92.55 86.86 36.77 29.27 56.92",
+     "line": 1180
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question, same Planner-Critic-Refiner-Judger harness; latents replaced by zeros, 4B / 8B",
+     "result": "Zero 78.93 / 82.59: better than real latents (72.92 / 64.20)",
+     "quote": "Zero 78.93 82.59",
+     "line": 482
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question, same Planner-Critic-Refiner-Judger harness; realignment matrix removed, 4B / 8B",
+     "result": "73.69 / 81.47: the 8B loss is mostly the realignment step",
+     "quote": "LatentMAS w/o Wa 73.69 81.47",
+     "line": 481
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question, same Planner-Critic-Refiner-Judger harness; latents replaced by norm-matched noise after realignment, 4B / 8B",
+     "result": "43.18 / 81.43: noise hurts 4B but not 8B",
+     "quote": "After Realignment 43.18 81.43",
+     "line": 485
+    }
+   ],
+   "note": "Scaffold-Only keeps upstream prompts as context, so its gain over single is a prompt effect. Losses concentrate in code tasks (invalid outputs: MBPP+ 35 to 207 on 8B); on GSM8K 4B LatentMAS beats single (90.07 vs 87.79). Significant on four of seven tasks for 4B and 8B (McNemar, Holm). One seed (42). No message from another example was tested, so it says nothing direct about pairing."
+  },
+  {
+   "key_bib": "arxiv261228783",
+   "id": "2612.28783",
+   "methods_tested": [
+    "LatentMAS",
+    "State-delta encoding (SDE)",
+    "CIPHER",
+    "C2C"
+   ],
+   "tests_run": [
+    "none (channel removed)",
+    "single agent with chain of thought",
+    "strong (larger sender alone, C2C)",
+    "text (TextMAS)",
+    "matched compute (self-consistency; compared with text and latent)",
+    "swap (LatentMAS only, no separate number)"
+   ],
+   "findings": [
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Qwen3-14B and DeepSeek-R1-Distill-Llama-8B, GPQA and GSM8K, 3 seeds: message removed or taken from another question",
+     "result": "Accuracy unchanged in both cases; the table gives only the removal effect, 0.00",
+     "quote": "Accuracy is unchanged in both cases, on GPQA and GSM8K and for both Qwen3-14B and DeepSeek",
+     "line": 439
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; removal effect, Qwen3-14B",
+     "result": "0.00, vs +0.30 for removing real text",
+     "quote": "LatentMAS KV (14B) 0.00",
+     "line": 736
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; matched configuration, 3 seeds; GPQA, 4B / 14B / DeepSeek-8B (single, text, latent)",
+     "result": "4B .418/.519/.478; 14B .515/.587/.562; DeepSeek .379/.399/.365",
+     "quote": "GPQA 0.418±.009 0.519±.006 0.478±.020 0.515±.007 0.587±.006 0.562±.013 0.379±.008 0.399±.018 0.365±.005",
+     "line": 594
+    },
+    {
+     "method": "LatentMAS",
+     "setting": "Shared question; Qwen3-14B, AIME-24: single agent with 4 samples",
+     "result": "Self-consistency .789 vs text .722 (latent .689, single .733 in the main table)",
+     "quote": "AIME-24 0.689±.042 0.722±.042 0.789±.016 0.722",
+     "line": 646
+    },
+    {
+     "method": "State-delta encoding (SDE)",
+     "setting": "Shared question; Qwen2.5-7B, twelve GSM8K/MMLU fields, 5 seeds",
+     "result": "Mean effect of the channel +0.6 points, p=0.35; no field significant after correction",
+     "quote": "the mean per-field ∆ is +0.6 points, statistically indistinguishable from zero (one-sample t: p = 0.35",
+     "line": 1575
+    },
+    {
+     "method": "CIPHER",
+     "setting": "Shared question; Llama-2-7B, multi-round embedding debate",
+     "result": "+0.02, within noise of a single answer",
+     "quote": "Cipher embedding debate +0.02",
+     "line": 740
+    },
+    {
+     "method": "C2C",
+     "setting": "Shared question; released fuser, 0.6B receiver + 4B sharer, MMLU-Redux",
+     "result": "C2C 47.6, receiver 37.3, sharer alone 72.0, channel removed 37.3",
+     "quote": "MMLU 0.6B+4B 47.6 37.3 72.0 37.3",
+     "line": 823
+    },
+    {
+     "method": "C2C",
+     "setting": "Shared question; released fuser, 0.6B receiver + 4B sharer, GSM8K",
+     "result": "C2C 50.0, receiver 58.0, sharer alone 88.0, channel removed 58.0",
+     "quote": "GSM8K 0.6B+4B 50.0 58.0 88.0 58.0",
+     "line": 828
+    },
+    {
+     "method": "C2C",
+     "setting": "Shared question; released fuser, 0.6B receiver + 0.5B sharer, MMLU-Redux",
+     "result": "C2C 43.0, receiver 34.8, sharer 38.8, channel removed 34.9",
+     "quote": "MMLU 0.6B+0.5B 43.0 34.8 38.8 34.9",
+     "line": 821
+    },
+    {
+     "method": "C2C",
+     "setting": "Shared question; released fuser, 8B receiver + 7B sharer, GSM8K",
+     "result": "C2C 79.3, receiver 92.0, sharer 90.6, channel removed 94.0",
+     "quote": "GSM8K 8B+7B 79.3 92.0 90.6 94.0",
+     "line": 829
+    }
+   ],
+   "note": "The swap result is stated only as \"unchanged\", with no number, and C2C was not swapped, only removed. \"Latent matches the single agent\" is loose: on GPQA latent is 6.0 (4B) and 4.7 (14B) points above the single agent in Table 1. The claim that C2C never beats the stronger model is contradicted by its own rows MMLU 0.6B+0.5B (43.0 vs 38.8) and 8B+7B (75.3 vs 74.5)."
+  },
+  {
+   "key_bib": "wenzel2026channels",
+   "id": "2607.14103",
+   "methods_tested": [
+    "own channels only: dense hidden state, SAE-sparse code (no published method tested)"
+   ],
+   "tests_run": [
+    "none (chance-level no-communication)",
+    "text (descriptive passage; concept name)"
+   ],
+   "findings": [
+    {
+     "method": "own dense hidden state with Procrustes alignment",
+     "setting": "Single concept, Llama-3.1-8B sender to Mistral-7B receiver; 165 concept-identification tasks, 4-way nearest-neighbour choice",
+     "result": "Dense 58.2%, passage as text 65.5%, chance 25%",
+     "quote": "Dense latent: 58.2%. Text-passage: 65.5% (chance: 25%).",
+     "line": 691
+    },
+    {
+     "method": "own dense hidden state / SAE-sparse code",
+     "setting": "Single concept, Llama-3.1-8B sender to Mistral-7B receiver; 112 attribute and sense tasks",
+     "result": "Dense 67.0, SAE 67.9, passage text 76.8, name only 39.3, no message 25.9",
+     "quote": "Text-passage 76.8% 76.9% 76.7%",
+     "line": 734
+    },
+    {
+     "method": "own dense hidden state",
+     "setting": "Single concept, Llama-3.1-8B sender to Mistral-7B receiver; 74 cross-lingual concept tasks",
+     "result": "Dense 64.9%, passage text 63.5% (the only case where latent is not worse)",
+     "quote": "Dense latent: 64.9%. Text-passage: 63.5% (chance: 25%).",
+     "line": 725
+    },
+    {
+     "method": "own dense hidden state",
+     "setting": "Single concept, Llama-3.1-8B sender to Mistral-7B receiver; 33 cross-lingual sense tasks",
+     "result": "Dense 51.5%, passage text 75.8%",
+     "quote": "Dense latent: 51.5%, barely above the 25% chance baseline. Text-passage: 75.8% (−24.2 pp).",
+     "line": 743
+    }
+   ],
+   "note": "NOT an audit of other papers' methods: it tests its own channels. Nothing is injected into a running receiver; answers are cosine nearest neighbours between vectors, and the sender and the text receiver read the same passage. Should not be cited as evidence on published agent channels. The abstract's 99.4% vs 80.4% is probe accuracy, where text is only the concept name."
+  }
+ ]
+}

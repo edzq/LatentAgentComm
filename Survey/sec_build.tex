@@ -1,0 +1,80 @@
+% Section 4, shared by main.tex and arr_main.tex.
+\section{How Is the Message Built?}
+\label{sec:build}
+
+What the receiver lacks sets the goal of a message. The interface decides whether the message can reach it. A designer makes four decisions: which state to send, which part of it to keep, how to align the two models, and how the receiver takes the message in (Figure~\ref{fig:pipeline}). This section asks what is known about each. We rely on ablations, which change one decision inside a single system, because comparisons between papers change everything at once. Table~\ref{tab:ablations} collects the main ones. Appendix~\ref{app:axes} describes further options.
+
+\input{fig_pipeline}
+
+\subsection{Which State to Send?}
+\label{sec:build-state}
+
+\paragraph{Carriers trade detail for portability.}
+An output embedding stays close to text and is small. A hidden state holds more, but its value depends on the layer and the token it comes from. A KV cache covers every layer and position, so it carries the most detail. It is also the largest carrier and the most tied to one architecture. \citet{shi2026kvcomm} study the choice directly. Prepending hidden states helps only when they come from early layers and enter early layers, which saves little computation. They therefore send KV pairs.
+
+\paragraph{When the state is formed can matter more than its type.}
+\method{Draft-KV} sends the cache at the positions where the sender drafts its answer. Sending the cache of the prompt instead lowers ARC-C accuracy from 83.53 to 49.83. It also removes almost all dependence on the correct message, from 45.90 points to 0.17 \citep{arxiv260934754}. Both agents see the same prompt here, so its cache offers little that is new. The draft contains the sender's work. The state to send follows from what the receiver lacks.
+
+\subsection{Which Part to Keep?}
+\label{sec:build-select}
+
+\paragraph{Less can be enough.}
+\method{KITE} sends the cache of one layer. With Qwen3-4B on HumanEval+, it scores 86.5 against 76.8 for \method{LatentMAS}, which sends all layers and about 36 times as many elements \citep{arxiv261008820}. \method{LCF} keeps adapters for 9 of 28 layers and loses only 0.68 points \citep{rossi2026lcf}. How to choose is less settled. \method{KVComm} ranks layers by attention and finds that higher-ranked layers work better. In \method{KITE}'s tests, a similar attention score tracks accuracy only weakly, and the effect on the receiver's own reasoning tracks it better. The two papers use different tasks: in the first the receiver lacks the context, and in the second it sees the question.
+
+\paragraph{The receiver can help choose.}
+A sender that compresses alone must guess what will be needed. \method{CacheBack} sends the receiver's request first. In a small diagnostic at 8$\times$ compression, it keeps 93\% of the annotated evidence, against 68\% for the best selector that ignores the request \citep{arxiv260932046}. \method{XKV} uses the receiver's cache instead of a request. Pooling only the sender's cache costs 0.46 points on average, and giving every receiver position the same memory costs 0.83 \citep{liu2026xkv}. The \method{XKV} effects are small and come from a single run, but both studies point the same way. Involving the receiver has a price: a request or a cache must travel back, or the translator must run beside the receiver.
+
+\begin{table*}[t]
+\centering\tablefont
+\caption{What changes when one design decision changes. Each row is an ablation within one paper, so rows cannot be compared with each other. Scores are accuracy unless noted. The last column states what the receiver lacked.}
+\label{tab:ablations}
+\begin{tabularx}{\textwidth}{P{.085\textwidth}P{.17\textwidth}YP{.20\textwidth}P{.15\textwidth}}
+\toprule
+Decision & Study & Change & Result & Receiver lacked \\
+\midrule
+State & \method{Draft-KV} \citep{arxiv260934754} & Cache of the drafted answer $\rightarrow$ cache of the prompt, ARC-C & 83.53 $\rightarrow$ 49.83 & Reasoning \\
+\midrule
+Selection & \method{LCF} \citep{rossi2026lcf} & Adapters on 28 layers $\rightarrow$ 9 layers & 31.94 $\rightarrow$ 31.26 & Reasoning \\
+ & \method{XKV} \citep{liu2026xkv} & Pool both caches $\rightarrow$ only the sender's & $-0.46$ (score or F1) & Evidence \\
+\midrule
+Alignment & \method{StateBridge} \citep{peng2026statebridge} & Orthogonal map $\rightarrow$ ridge regression & 82.4 $\rightarrow$ 75.3 & Reasoning \\
+ & Dense Latent Comm. \citep{chen2026dense} & Both training phases $\rightarrow$ answer phase only, receiver sees the input & 89.45 $\rightarrow$ 86.27 & Reasoning \\
+ & & The same change, receiver does not see the input & 89.14 $\rightarrow$ 43.88 & Evidence \\
+\midrule
+Fusion & \method{C2C} \citep{fu2026c2c} & Add to the receiver's cache $\rightarrow$ overwrite it (both without gates) & 44.88 $\rightarrow$ 20.70 & Reasoning \\
+ & Activation Comm. \citep{ramesh2025activations} & Overwrite the last token's state $\rightarrow$ add to it & 83.0 $\rightarrow$ 71.0 & Evidence \\
+ & \method{Vision Wormhole} \citep{liu2026visionwormhole} & Image tokens $\rightarrow$ learned soft prefix, GSM8K & 75.8 $\rightarrow$ 60.2 & Reasoning \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{How to Align Two Models?}
+\label{sec:build-align}
+
+\paragraph{Pairwise maps, shared spaces and fixed maps.}
+Two copies of one model need no translation. Different models may differ in depth, attention heads, tokenizer and the geometry of their states. Most methods train one map for each ordered pair. Such maps can be small: a pruned \method{LCF} adapter takes 13~MB, against 956~MB for \method{C2C}, and scores higher in the authors' tests. But $N$ models need up to $N(N-1)$ of them. A shared space needs one or two modules per model. \method{Vision Wormhole} and \method{LatentK-V} build one, and \method{PreLat} trains only a new reader or a new sending interface when a model joins. Its links between models that were never trained together recover 0.72--0.88 of the gain that text brings \citep{arxiv261202983}. A third option fits a map in closed form. \method{StateBridge} does this, so far only between copies of one model.
+
+\paragraph{The training signal should match the need.}
+Dense Latent Communication first trains its map to reconstruct the receiver's cache, and then to produce correct answers. Without the first phase, accuracy falls by about 3 points when the receiver sees the input, but from 89.14 to 43.88 when it does not \citep{chen2026dense}. An interface trained only for answers can appear to work as long as the receiver can read the question itself. \method{SwaT} also needs both of its phases, and loses about 37 points without either one \citep{arxiv261015095}.
+
+\subsection{How Does the Receiver Take It In?}
+\label{sec:build-fuse}
+
+\paragraph{Protect what the receiver already has.}
+\method{C2C} scores 20.70 when the translated cache overwrites the receiver's own, 44.88 when it is added to it, and 47.95 with a learned gate for each layer \citep{fu2026c2c}. \method{XKV} also adds gated corrections to the receiver's cache. Activation Communication reports the opposite: overwriting works better than adding \citep{ramesh2025activations}. There, only the state of the last token is replaced, and the rest of the receiver's prompt stays. The safer reading is that a message should not erase input the receiver still needs.
+
+\paragraph{Use an entry point the model knows.}
+Other methods leave the receiver's states alone and place the message before or beside its input. \method{Vision Wormhole} enters through image tokens and scores 75.8 on GSM8K, against 60.2 for a learned soft prefix trained in the same way \citep{liu2026visionwormhole}. \method{StateBridge} loses 2--3 points without rescaling its prefix or keeping it close to known word embeddings. Receivers seem to use messages better when they resemble inputs seen in training. \method{TFlow} avoids the input altogether and sends a temporary weight update, which ties the message to one receiver architecture \citep{bao2026tflow}.
+
+\subsection{Matching the Design to the Need}
+\label{sec:build-match}
+
+These results suggest a starting point for each case. They come from a few systems, so we offer them as hypotheses to test.
+
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Missing evidence.} Let the receiver say what it needs, keep its own input intact, and train the map in settings where the receiver cannot see the source.
+  \item \textbf{Missing reasoning.} Send states formed while the sender works on the problem, not the cache of a prompt that both agents can read.
+  \item \textbf{Missing computation.} Stay as close as possible to the cache the receiver would compute itself, and recompute the parts that differ most.
+\end{itemize}
+
+In Table~\ref{tab:ablations}, only Dense Latent Communication repeats an ablation with a different need. Its result shows why this matters: the same change is mild in one setting and severe in the other.
