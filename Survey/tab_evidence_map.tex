@@ -1,96 +1,97 @@
 % Table: which comparisons each paper ran. Generated from data/evidence_map.json.
+\providecommand{\evcolsep}{1.7pt}
 \providecolor{evgrey}{HTML}{6B7280}
 \DeclareRobustCommand{\evyes}[1]{\tikz[baseline=-.6ex]\fill[#1] (0,0) circle (.62ex);}
 \DeclareRobustCommand{\evpart}[1]{\tikz[baseline=-.6ex]{\fill[#1] (0,.62ex) arc (90:270:.62ex) -- cycle; \draw[#1,line width=.4pt] (0,0) circle (.62ex);}}
 \DeclareRobustCommand{\evno}[1]{\tikz[baseline=-.6ex]\draw[#1,line width=.4pt] (0,0) circle (.62ex);}
 \begin{table*}[!t]
 \centering\fontsize{7.5}{9}\selectfont
-\setlength{\tabcolsep}{2.6pt}
-\caption{Evidence map: which comparisons each paper ran with its own method. \evyes{evgrey}~yes, \evpart{evgrey}~in part, \evno{evgrey}~not found, --~not applicable. A filled mark means that the comparison was run in at least one setting, not on every dataset. For \method{XKV}, None, Swap, Full and Strong were all run on one dataset, ROPES. \method{HIVE} ran its controls on at most 16 training episodes. Colour marks the comparisons that matter most for each branch. \textbf{None}: the same receiver without a message. \textbf{Swap}: a message computed for another example. \textbf{Text}: the sender writes text instead. \textbf{Full}: the receiver reads the source itself. \textbf{Strong}: the strongest model alone, or one model with matched compute. \textbf{Cost}: both time and bytes. \textbf{Recomp.}: the receiver recomputes the state. \textbf{Quality}: task quality against recomputation. Appendix~\ref{app:coding} gives the rules.}
+\setlength{\tabcolsep}{\evcolsep}
+\caption{Evidence map: which comparisons each paper ran with its own method. \evyes{evgrey}~yes, \evpart{evgrey}~in part, \evno{evgrey}~not found, --~not applicable. A filled mark means that the comparison was run in at least one setting, not on every dataset. For \method{XKV}, None, Swap, Full and Strong were all run on one dataset, ROPES. \method{HIVE} ran its controls on at most 16 training episodes. Colour marks the comparisons that matter most for each branch. \textbf{Team}: number of agents in the main experiment, and whether they form a pair (P), a two-way pair (W), a chain (C), fan-in (F), all-to-all exchange (A) or a broadcast (B). \textbf{None}: the same receiver without a message. \textbf{Swap}: a message computed for another example. \textbf{Text}: the sender writes text instead. \textbf{Full}: the receiver reads the source itself. \textbf{Strong}: the strongest model alone, or one model with matched compute. \textbf{Cost}: both time and bytes. \textbf{Recomp.}: the receiver recomputes the state. \textbf{Quality}: task quality against recomputation. Appendix~\ref{app:coding} gives the rules.}
 \label{tab:evidence-map}
-\begin{tabular}[t]{@{}l*{6}{c}@{}}
+\begin{tabular}[t]{@{}l*{7}{c}@{}}
 \toprule
-\textit{Method} & None & Swap & Text & Full & Strong & Cost \\
+\textit{Method} & Team & None & Swap & Text & Full & Strong & Cost \\
 \midrule
-\multicolumn{7}{@{}l}{\textcolor{needevidence}{\textbf{Evidence (decisive: none, swap)}}} \\
-\method{KVComm} (Shi) & \evyes{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evno{evgrey} & \evpart{evgrey} \\
-\method{LCF-X} & \evyes{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evno{evgrey} & \evpart{evgrey} \\
-\method{CacheBack} & \evyes{needevidence} & \evpart{needevidence} & \evyes{evgrey} & \evpart{evgrey} & \evno{evgrey} & \evyes{evgrey} \\
-Activation Comm. & \evyes{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evno{evgrey} \\
-\method{SDE} & \evyes{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evno{evgrey} & \evno{evgrey} & \evno{evgrey} \\
-\method{XKV} & \evyes{needevidence} & \evyes{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} \\
-\method{SwaT} & \evno{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evpart{evgrey} \\
-\method{Civil-Relay} & \evpart{needevidence} & \evpart{needevidence} & \evyes{evgrey} & \evno{evgrey} & \evyes{evgrey} & \evpart{evgrey} \\
-\method{PreLat} & \evyes{needevidence} & \evyes{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evpart{evgrey} \\
-\method{LatBridge} & \evpart{needevidence} & \evyes{needevidence} & \evno{evgrey} & \evno{evgrey} & \evno{evgrey} & \evpart{evgrey} \\
-\method{NLC} & \evyes{needevidence} & \evyes{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evno{evgrey} & \evyes{evgrey} \\
-\method{CanonicalMerge} & \evpart{needevidence} & \evno{needevidence} & \evno{evgrey} & \evyes{evgrey} & \evno{evgrey} & \evyes{evgrey} \\
-\method{MACF} & \evpart{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evpart{evgrey} & \evyes{evgrey} & \evpart{evgrey} \\
-\method{HIVE} & \evyes{needevidence} & \evyes{needevidence} & \evno{evgrey} & \evyes{evgrey} & \evno{evgrey} & \evno{evgrey} \\
-\method{XBridge} & \evyes{needevidence} & \evpart{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evpart{evgrey} \\
-\method{LatComm} & \evyes{needevidence} & \evyes{needevidence} & \evno{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} \\
-\method{LatentDx} & \evyes{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} \\
-Hidden Messages & \evyes{needevidence} & \evyes{needevidence} & \evno{evgrey} & \evno{evgrey} & \evno{evgrey} & \evpart{evgrey} \\
-\midrule \multicolumn{7}{@{}l}{\textcolor{needcompute}{\textbf{Computation, same model or variants}}} \\
-\textit{Method} & Recomp. & Quality & Cost & & &  \\
-\method{DroidSpeak} & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
-\method{KVCOMM} (Ye) & \evyes{needcompute} & \evyes{needcompute} & \evyes{evgrey} & & &  \\
-\method{LRAgent} & \evyes{needcompute} & \evyes{needcompute} & \evyes{evgrey} & & &  \\
-\method{TokenDance} & \evyes{needcompute} & \evpart{needcompute} & \evyes{evgrey} & & &  \\
-\method{RelayCaching} & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
-Agent Memory & \evyes{needcompute} & \evpart{needcompute} & \evpart{evgrey} & & &  \\
-\method{QKVShare} & \evyes{needcompute} & \evpart{needcompute} & \evpart{evgrey} & & &  \\
-\method{AAFLOW+} & \evyes{needcompute} & \evno{needcompute} & \evpart{evgrey} & & &  \\
-\method{CacheScout} & \evpart{needcompute} & \evno{needcompute} & \evpart{evgrey} & & &  \\
-Edge handover & \evyes{needcompute} & \evno{needcompute} & \evpart{evgrey} & & &  \\
-\method{ImpactHO} & \evyes{needcompute} & \evpart{needcompute} & \evpart{evgrey} & & &  \\
-\method{PrefillShare} & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
-\method{CoKV} & \evpart{needcompute} & \evno{needcompute} & \evpart{evgrey} & & &  \\
-\method{Helium} & \evpart{needcompute} & \evno{needcompute} & \evpart{evgrey} & & &  \\
-\method{Q-KVComm} & \evno{needcompute} & \evno{needcompute} & \evyes{evgrey} & & &  \\
+\multicolumn{8}{@{}l}{\textcolor{needevidence}{\textbf{Evidence (decisive: none, swap)}}} \\
+\method{KVComm} (Shi) & 2P & \evyes{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evno{evgrey} & \evpart{evgrey} \\
+\method{LCF-X} & 2P & \evyes{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evno{evgrey} & \evpart{evgrey} \\
+\method{CacheBack} & 4F & \evyes{needevidence} & \evpart{needevidence} & \evyes{evgrey} & \evpart{evgrey} & \evno{evgrey} & \evyes{evgrey} \\
+Activation Comm. & 2P & \evyes{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evno{evgrey} \\
+\method{SDE} & 2W & \evyes{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evno{evgrey} & \evno{evgrey} & \evno{evgrey} \\
+\method{XKV} & 2P & \evyes{needevidence} & \evyes{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} \\
+\method{SwaT} & 2P & \evno{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evpart{evgrey} \\
+\method{Civil-Relay} & 2P & \evpart{needevidence} & \evpart{needevidence} & \evyes{evgrey} & \evno{evgrey} & \evyes{evgrey} & \evpart{evgrey} \\
+\method{PreLat} & 2P & \evyes{needevidence} & \evyes{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evpart{evgrey} \\
+\method{LatBridge} & 2P & \evpart{needevidence} & \evyes{needevidence} & \evno{evgrey} & \evno{evgrey} & \evno{evgrey} & \evpart{evgrey} \\
+\method{NLC} & 2P & \evyes{needevidence} & \evyes{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evno{evgrey} & \evyes{evgrey} \\
+\method{CanonicalMerge} & 3F & \evpart{needevidence} & \evno{needevidence} & \evno{evgrey} & \evyes{evgrey} & \evno{evgrey} & \evyes{evgrey} \\
+\method{MACF} & 7F & \evpart{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evpart{evgrey} & \evyes{evgrey} & \evpart{evgrey} \\
+\method{HIVE} & 2W & \evyes{needevidence} & \evyes{needevidence} & \evno{evgrey} & \evyes{evgrey} & \evno{evgrey} & \evno{evgrey} \\
+\method{XBridge} & 2P & \evyes{needevidence} & \evpart{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evpart{evgrey} \\
+\method{LatComm} & 2P & \evyes{needevidence} & \evyes{needevidence} & \evno{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} \\
+\method{LatentDx} & 3F & \evyes{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} \\
+Hidden Messages & 2W & \evyes{needevidence} & \evyes{needevidence} & \evno{evgrey} & \evno{evgrey} & \evno{evgrey} & \evpart{evgrey} \\
+\midrule \multicolumn{8}{@{}l}{\textcolor{needcompute}{\textbf{Computation, same model or variants}}} \\
+\textit{Method} & Team & Recomp. & Quality & Cost & & &  \\
+\method{DroidSpeak} & 2P & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
+\method{KVCOMM} (Ye) & 5C & \evyes{needcompute} & \evyes{needcompute} & \evyes{evgrey} & & &  \\
+\method{LRAgent} & 3C & \evyes{needcompute} & \evyes{needcompute} & \evyes{evgrey} & & &  \\
+\method{TokenDance} & 10A & \evyes{needcompute} & \evpart{needcompute} & \evyes{evgrey} & & &  \\
+\method{RelayCaching} & 4C & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
+Agent Memory & -- & \evyes{needcompute} & \evpart{needcompute} & \evpart{evgrey} & & &  \\
+\method{QKVShare} & 5C & \evyes{needcompute} & \evpart{needcompute} & \evpart{evgrey} & & &  \\
+\method{AAFLOW+} & 16B & \evyes{needcompute} & \evno{needcompute} & \evpart{evgrey} & & &  \\
+\method{CacheScout} & -- & \evpart{needcompute} & \evno{needcompute} & \evpart{evgrey} & & &  \\
+Edge handover & -- & \evyes{needcompute} & \evno{needcompute} & \evpart{evgrey} & & &  \\
+\method{ImpactHO} & -- & \evyes{needcompute} & \evpart{needcompute} & \evpart{evgrey} & & &  \\
+\method{PrefillShare} & 4C & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
+\method{CoKV} & -- & \evpart{needcompute} & \evno{needcompute} & \evpart{evgrey} & & &  \\
+\method{Helium} & -- & \evpart{needcompute} & \evno{needcompute} & \evpart{evgrey} & & &  \\
+\method{Q-KVComm} & 2P & \evno{needcompute} & \evno{needcompute} & \evyes{evgrey} & & &  \\
 \bottomrule
 \end{tabular}\hfill
-\begin{tabular}[t]{@{}l*{6}{c}@{}}
+\begin{tabular}[t]{@{}l*{7}{c}@{}}
 \toprule
-\textit{Method} & None & Swap & Text & Full & Strong & Cost \\
+\textit{Method} & Team & None & Swap & Text & Full & Strong & Cost \\
 \midrule
-\multicolumn{7}{@{}l}{\textcolor{needreasoning}{\textbf{Reasoning (decisive: text, strong)}}} \\
-\method{LatentMAS} & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evpart{evgrey} \\
-\method{OBF} & \evpart{evgrey} & \evno{evgrey} & \evno{needreasoning} & -- & \evno{needreasoning} & \evyes{evgrey} \\
-\method{KITE} & \evno{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evyes{evgrey} \\
-\method{DiffMAS} & \evpart{evgrey} & \evpart{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evno{evgrey} \\
-\method{Agent Primitives} & \evyes{evgrey} & \evpart{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evpart{evgrey} \\
-\method{StateBridge} & \evyes{evgrey} & \evpart{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evno{evgrey} \\
-\method{Interlat} & \evyes{evgrey} & \evyes{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evpart{evgrey} \\
-\method{ThoughtComm} & \evpart{evgrey} & \evno{evgrey} & \evpart{needreasoning} & -- & \evno{needreasoning} & \evno{evgrey} \\
-\method{CIPHER} & \evyes{evgrey} & \evpart{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evno{evgrey} \\
-\method{TFlow} & \evyes{evgrey} & \evyes{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evpart{evgrey} \\
-\method{C2C} & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evpart{evgrey} \\
-\method{LCF} & \evyes{evgrey} & \evno{evgrey} & \evpart{needreasoning} & -- & \evyes{needreasoning} & \evno{evgrey} \\
-Dense Latent Comm. & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & \evyes{evgrey} & \evyes{needreasoning} & \evpart{evgrey} \\
-\method{Draft-KV} & \evyes{evgrey} & \evyes{evgrey} & \evyes{needreasoning} & \evno{evgrey} & \evyes{needreasoning} & \evpart{evgrey} \\
-\method{MoT} & \evpart{evgrey} & \evno{evgrey} & \evno{needreasoning} & -- & \evyes{needreasoning} & \evpart{evgrey} \\
-\method{RecursiveMAS} & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evpart{evgrey} \\
-\method{J-Comm} & \evyes{evgrey} & \evpart{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evpart{evgrey} \\
-\method{MentorPulse} & \evyes{evgrey} & \evyes{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evyes{evgrey} \\
-\method{Vision Wormhole} & \evyes{evgrey} & \evyes{evgrey} & \evyes{needreasoning} & \evpart{evgrey} & \evyes{needreasoning} & \evyes{evgrey} \\
-Sparse coding & \evno{evgrey} & \evno{evgrey} & \evno{needreasoning} & -- & \evno{needreasoning} & \evpart{evgrey} \\
-\method{SelectKV}/\method{HyLaMAS} & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evyes{evgrey} \\
-\method{LatCom} & \evno{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evpart{evgrey} \\
-Thought Blocks & \evyes{evgrey} & \evpart{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evyes{evgrey} \\
-Stream of Belief & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evpart{needreasoning} & \evpart{evgrey} \\
-\method{CacheFuse} & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evpart{evgrey} \\
-\method{BridgeKV} & \evyes{evgrey} & \evno{evgrey} & \evno{needreasoning} & -- & \evyes{needreasoning} & \evyes{evgrey} \\
-\method{REST} & \evyes{evgrey} & \evno{evgrey} & \evpart{needreasoning} & -- & \evyes{needreasoning} & \evpart{evgrey} \\
-\midrule \multicolumn{7}{@{}l}{\textcolor{needcompute}{\textbf{Computation, different models}}} \\
-\textit{Method} & Recomp. & Quality & Cost & & &  \\
-\method{LatentK-V} & \evyes{needcompute} & \evpart{needcompute} & \evno{evgrey} & & &  \\
-\method{LatentPort} & \evyes{needcompute} & \evpart{needcompute} & \evpart{evgrey} & & &  \\
-\method{HeteroFold} & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
-\method{CacheBridge} & \evyes{needcompute} & \evyes{needcompute} & \evyes{evgrey} & & &  \\
-Context-reuse layer & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
-\method{CacheLink} & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
-\method{KV-Lingo} & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
+\multicolumn{8}{@{}l}{\textcolor{needreasoning}{\textbf{Reasoning (decisive: text, strong)}}} \\
+\method{LatentMAS} & 4C & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evpart{evgrey} \\
+\method{OBF} & 4C & \evpart{evgrey} & \evno{evgrey} & \evno{needreasoning} & -- & \evno{needreasoning} & \evyes{evgrey} \\
+\method{KITE} & 4C & \evno{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evyes{evgrey} \\
+\method{DiffMAS} & 4C & \evpart{evgrey} & \evpart{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evno{evgrey} \\
+\method{Agent Primitives} & 4F & \evyes{evgrey} & \evpart{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evpart{evgrey} \\
+\method{StateBridge} & 4C & \evyes{evgrey} & \evpart{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evno{evgrey} \\
+\method{Interlat} & 2P & \evyes{evgrey} & \evyes{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evpart{evgrey} \\
+\method{ThoughtComm} & 3A & \evpart{evgrey} & \evno{evgrey} & \evpart{needreasoning} & -- & \evno{needreasoning} & \evno{evgrey} \\
+\method{CIPHER} & 2W & \evyes{evgrey} & \evpart{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evno{evgrey} \\
+\method{TFlow} & 3F & \evyes{evgrey} & \evyes{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evpart{evgrey} \\
+\method{C2C} & 2P & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evpart{evgrey} \\
+\method{LCF} & 2P & \evyes{evgrey} & \evno{evgrey} & \evpart{needreasoning} & -- & \evyes{needreasoning} & \evno{evgrey} \\
+Dense Latent Comm. & 2P & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & \evyes{evgrey} & \evyes{needreasoning} & \evpart{evgrey} \\
+\method{Draft-KV} & 2P & \evyes{evgrey} & \evyes{evgrey} & \evyes{needreasoning} & \evno{evgrey} & \evyes{needreasoning} & \evpart{evgrey} \\
+\method{MoT} & 3F & \evpart{evgrey} & \evno{evgrey} & \evno{needreasoning} & -- & \evyes{needreasoning} & \evpart{evgrey} \\
+\method{RecursiveMAS} & 3C & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evpart{evgrey} \\
+\method{J-Comm} & 2P & \evyes{evgrey} & \evpart{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evpart{evgrey} \\
+\method{MentorPulse} & 2P & \evyes{evgrey} & \evyes{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evyes{evgrey} \\
+\method{Vision Wormhole} & 4C & \evyes{evgrey} & \evyes{evgrey} & \evyes{needreasoning} & \evpart{evgrey} & \evyes{needreasoning} & \evyes{evgrey} \\
+Sparse coding & 4C & \evno{evgrey} & \evno{evgrey} & \evno{needreasoning} & -- & \evno{needreasoning} & \evpart{evgrey} \\
+\method{SelectKV}/\method{HyLaMAS} & 4C & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evyes{evgrey} \\
+\method{LatCom} & 4F & \evno{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evno{needreasoning} & \evpart{evgrey} \\
+Thought Blocks & 4C & \evyes{evgrey} & \evpart{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evyes{evgrey} \\
+Stream of Belief & 4A & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evpart{needreasoning} & \evpart{evgrey} \\
+\method{CacheFuse} & 2P & \evyes{evgrey} & \evno{evgrey} & \evyes{needreasoning} & -- & \evyes{needreasoning} & \evpart{evgrey} \\
+\method{BridgeKV} & 2P & \evyes{evgrey} & \evno{evgrey} & \evno{needreasoning} & -- & \evyes{needreasoning} & \evyes{evgrey} \\
+\method{REST} & 3C & \evyes{evgrey} & \evno{evgrey} & \evpart{needreasoning} & -- & \evyes{needreasoning} & \evpart{evgrey} \\
+\midrule \multicolumn{8}{@{}l}{\textcolor{needcompute}{\textbf{Computation, different models}}} \\
+\textit{Method} & Team & Recomp. & Quality & Cost & & &  \\
+\method{LatentK-V} & 2P & \evyes{needcompute} & \evpart{needcompute} & \evno{evgrey} & & &  \\
+\method{LatentPort} & 2P & \evyes{needcompute} & \evpart{needcompute} & \evpart{evgrey} & & &  \\
+\method{HeteroFold} & 2P & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
+\method{CacheBridge} & 2P & \evyes{needcompute} & \evyes{needcompute} & \evyes{evgrey} & & &  \\
+Context-reuse layer & 2P & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
+\method{CacheLink} & 2P & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
+\method{KV-Lingo} & 2P & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
 \bottomrule
 \end{tabular}
 \end{table*}

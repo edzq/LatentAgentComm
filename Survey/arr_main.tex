@@ -32,7 +32,7 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 
-\title{A Survey of Latent Communication Between LLM Agents}
+\title{A Survey of Latent Communication in Multi-Agent LLM Systems:\\Evidence, Reasoning, and Computation}
 \author{Survey draft\\\small Literature search through 19 December 2026}
 \date{}
 
@@ -44,7 +44,7 @@
 \maketitle
 
 \begin{abstract}
-When two agents share a document, passing a cache can save computation. When only one agent sees it, the same interface may also convey missing evidence. We survey latent communication between language model agents, which pass embeddings, hidden states, key--value caches or temporary weight updates instead of text. We propose a taxonomy based on what the receiver lacks: evidence, another agent's reasoning, or only computation. Each case calls for a different test. We code the comparisons that 67 methods ran from their full texts. Of the 45 that pass evidence or reasoning, 33 compare with text, but only 12 test whether the message must belong to the current example. The results show that latent messages can deliver evidence the receiver has not seen, that similar gains on shared inputs can come from the message or from the interface alone, and that cache reuse saves prefill time more reliably than total time. We close with a table that matches each claim to the comparison it needs.
+When two agents share a document, passing a cache can save computation. When only one agent sees it, the same interface may also convey missing evidence. We survey latent communication in multi-agent systems, where language model agents pass embeddings, hidden states, key--value caches or temporary weight updates instead of text. We propose a taxonomy based on what the receiver lacks: evidence, another agent's reasoning, or only computation. Each case calls for a different test. We code the comparisons that 67 methods ran from their full texts. Of the 45 that pass evidence or reasoning, 33 compare with text, but only 12 test whether the message must belong to the current example, and two of these mainly use teams of more than two agents. The results show that latent messages can deliver evidence the receiver has not seen, that similar gains on shared inputs can come from the message or from the interface alone, and that cache reuse saves prefill time more reliably than total time.
 \end{abstract}
 
 \input{sec_intro}

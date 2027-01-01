@@ -63,7 +63,42 @@
      "line": 429
     }
    ],
-   "note": "Text baseline is question-blind: the sender does not see the question, so its summary cannot target it, which favours the cache. Text beats KVComm in some cells (Qwen fine-tuned pair Tipsheets: NLD 0.80 vs KVComm(0.3) 0.26; Falcon Countries: NLD 0.46 vs KVComm(0.7) 0.19). On TMATH no message scores about the same as all methods. Main Table 1 uses fine-tuned pairs; the appendix adds four same-model pairs."
+   "note": "Text baseline is question-blind: the sender does not see the question, so its summary cannot target it, which favours the cache. Text beats KVComm in some cells (Qwen fine-tuned pair Tipsheets: NLD 0.80 vs KVComm(0.3) 0.26; Falcon Countries: NLD 0.46 vs KVComm(0.7) 0.19). On TMATH no message scores about the same as all methods. Main Table 1 uses fine-tuned pairs; the appendix adds four same-model pairs.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 3,
+    "main_structure": "pair",
+    "structures": [
+     "pair",
+     "fan-in"
+    ],
+    "varies_n": true,
+    "varies_n_result": "Going from one sender (2 agents) to two senders (3 agents) is reported to help KVComm in 17 of 27 cases; e.g. KVComm (0.7) with sender pair SuperNova-Lite + EvolCodeLlama: HotpotQA 0.51 to 0.53, MuSiQuest 0.25 to 0.29, 2WikiMQA 0.33 to 0.34, but KVComm (0.5) with the Falcon3 senders drops from 0.63 to 0.49 on HotpotQA.",
+    "team_finding": "Concatenating the selected KV pairs of two senders is reported to outperform one sender in 17 of 27 cases, but the gain is not uniform (Falcon3 senders, KVComm 0.5, HotpotQA: 0.63 with one sender, 0.49 with two).",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "KVComm consistently outperforms all baseline communication methods across datasets and model pairs.",
+      "line": 398
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "Multiple Sender/Receiver Extensions While we focus on a single sender-receiver pair in this work, KVComm can be naturally extended to multiple senders and/or receivers.",
+      "line": 681
+     },
+     {
+      "claim": "agents_max; fan-in",
+      "quote": "We experiment with the scenario of two senders and one receiver to demonstrate the feasibility of extending KVComm to multiple sources.",
+      "line": 1559
+     },
+     {
+      "claim": "varies_n; team_finding",
+      "quote": "As shown in Table 10, we find that two senders can outperform one sender, for 17 out of 27 cases.",
+      "line": 1560
+     }
+    ],
+    "remark": "Recount of the 27 KVComm cells in Table 10 (3 ratios x 3 datasets x 3 model triples): 15 strictly higher with two senders and 2 ties at two decimals, so 17 appears to include the ties. Multi-sender test is an appendix experiment (Table 10) and covers 3 model triples; several receivers are only discussed."
+   }
   },
   {
    "key_bib": "rossi2026lcf:LCF-X",
@@ -128,7 +163,31 @@
      "line": 526
     }
    ],
-   "note": "The full-text 'upper bound' (29.98 F1) is below every T2T budget and below LCF-X. LCF-X is trained on HotpotQA-bridge while the receiver-only, full-context and T2T baselines are untrained; the authors say they 'cannot fully separate transfer from tuned adaptation of the receiver' (line 555), and no swap control separates the two."
+   "note": "The full-text 'upper bound' (29.98 F1) is below every T2T budget and below LCF-X. LCF-X is trained on HotpotQA-bridge while the receiver-only, full-context and T2T baselines are untrained; the authors say they 'cannot fully separate transfer from tuned adaptation of the receiver' (line 555), and no swap control separates the two.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; agents_max",
+      "quote": "cross-context experiments use two Qwen3-0.6B instances.",
+      "line": 377
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "and four distractors. One set is assigned to the sharer and",
+      "line": 313
+     }
+    ],
+    "remark": "Coded for the cross-context (LCF-X) experiments only. File has interleaved columns, so quotes are single-line fragments."
+   }
   },
   {
    "key_bib": "arxiv260932046",
@@ -193,7 +252,42 @@
      "line": 1092
     }
    ],
-   "note": "Only 50 questions per benchmark. Per-family CIs include zero for Gemma and Nemotron on FanOutQA, and for both models on LongBench (Qwen 4x touches 0.0). For Ministral, sending everything (strict 44) is worse than 32x selection (59). On Nemotron at 128x, CacheBack (strict 17) is below question-only (25). Operating points are chosen post hoc. Messages are continuous rows that the receiver re-prefills, not a KV cache; source tokens are exactly recoverable from token IDs."
+   "note": "Only 50 questions per benchmark. Per-family CIs include zero for Gemma and Nemotron on FanOutQA, and for both models on LongBench (Qwen 4x touches 0.0). For Ministral, sending everything (strict 44) is worse than 32x selection (59). On Nemotron at 128x, CacheBack (strict 17) is below question-only (25). Operating points are chosen post hoc. Messages are continuous rows that the receiver re-prefills, not a KV cache; source tokens are exactly recoverable from token IDs.",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 5,
+    "main_structure": "fan-in",
+    "structures": [
+     "fan-in",
+     "chain"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "On the four-reader LongBench v2 chain the relative budget lets the message grow to NH/r after N agents while a fixed budget B caps it; for Qwen 3 8B the relative 4x budget reaches 54.0% and the fixed 64K budget 46.7%, against 39.3% for same-size text.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; fan-in",
+      "quote": "Our FanOutQA setting (Zhu et al., 2024) tests a parallel fan-in: three agents read different Wikipedia pages, then send messages to one receiver to answer the question.",
+      "line": 318
+     },
+     {
+      "claim": "agents_max; chain",
+      "quote": "Four agents read these parts in order. Each agent receives the previous message, reads its own part, and selects positions from the combined state to form the next message. A final receiver answers from the fourth message.",
+      "line": 442
+     },
+     {
+      "claim": "team_finding",
+      "quote": "If each agent adds H positions, the message budget therefore grows by H/r per agent and reaches NH/r after N agents. Under the fixed budget B, the outgoing message contains at most B positions",
+      "line": 453
+     },
+     {
+      "claim": "team_finding",
+      "quote": "Qwen 3 8B Relative 4× 39.3 54.0 +14.7 884 237 3.7× Fixed 64K 39.3 46.7 +7.3 884 355 2.5×",
+      "line": 466
+     }
+    ],
+    "remark": "Two co-equal benchmarks: FanOutQA (3 senders + 1 receiver = 4, coded as main) and LongBench v2 (4 readers + 1 final receiver = 5). Chain length and sender count are fixed in each, so varies_n is false."
+   }
   },
   {
    "key_bib": "ramesh2025activations",
@@ -258,7 +352,36 @@
      "line": 465
     }
    ],
-   "note": "Two settings: the coordination games lack evidence (coded here); the seven reasoning benchmarks share the prompt, so the receiver lacks reasoning. Text wins on GSM8K (75.0 vs 64.0). On Biographies Gemma-2-9B alone (94.6) beats AC (88.1), and Gemma-2-2B alone (83.0) beats AC with Qwen-2.5-1.5B (73.0). Only 100 and 70 synthetic prompts in the games, 100 items per reasoning dataset. Full MMLU average: NLD 60.7 vs AC 62.7, each about ±2."
+   "note": "Two settings: the coordination games lack evidence (coded here); the seven reasoning benchmarks share the prompt, so the receiver lacks reasoning. Text wins on GSM8K (75.0 vs 64.0). On Biographies Gemma-2-9B alone (94.6) beats AC (88.1), and Gemma-2-2B alone (83.0) beats AC with Qwen-2.5-1.5B (73.0). Only 100 and 70 synthetic prompts in the games, 100 items per reasoning dataset. Full MMLU average: NLD 60.7 vs AC 62.7, each about ±2.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; agents_max",
+      "quote": "3.2-3B and LLaMA-3.1-8B as the two agents. Additionally,",
+      "line": 382
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "“rounds” like in debate and CIPHER, which require an addi-",
+      "line": 285
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "technique is not an iterative approach (there is no notion of",
+      "line": 283
+     }
+    ],
+    "remark": "One grafting step from A to B. The reverse direction is mentioned (\"vice versa\") but only one direction is run at a time. Extra rounds in Table 9 apply to the text-debate baseline only."
+   }
   },
   {
    "key_bib": "tang2025sde",
@@ -323,7 +446,53 @@
      "line": 434
     }
    ],
-   "note": "SDE always sends the full text message and adds state deltas, so nearly all evidence can travel as text; the gain over text in the evidence task is small (at most 5.2 points) and Qwen2.5-14B Quasar-T shows none (EM 0.3717 both; F1 0.4437 vs 0.4451). Larger gains are in debate, where agents share the question (reasoning). On Qwen2.5-7B Abstract Algebra and College Math, text debate is below a single agent."
+   "note": "SDE always sends the full text message and adds state deltas, so nearly all evidence can travel as text; the gain over text in the evidence task is small (at most 5.2 points) and Qwen2.5-14B Quasar-T shows none (EM 0.3717 both; F1 0.4437 vs 0.4451). Larger gains are in debate, where agents share the question (reasoning). On Qwen2.5-7B Abstract Algebra and College Math, text debate is below a single agent.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 7,
+    "main_structure": "two-way",
+    "structures": [
+     "two-way",
+     "all-to-all",
+     "chain"
+    ],
+    "varies_n": true,
+    "varies_n_result": "Three-round debate on Formal Logic with Qwen2.5-7B: accuracy 0.5198 with 2 agents, 0.5150 with 3, 0.5179 with 4 and 0.5138 with 5, against 0.4762, 0.4489, 0.4530 and 0.4947 for natural language.",
+    "team_finding": "Adding debaters does not raise accuracy with SDE: 0.5198 with 2 agents and 0.5138 with 5 (Formal Logic, 3 rounds, Qwen2.5-7B), still above natural language at every team size.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; two-way",
+      "quote": "simulate a 3-round debate involving 2 agents.",
+      "line": 357
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "two agents engage in up to five rounds of discus-",
+      "line": 866
+     },
+     {
+      "claim": "agents_max; chain",
+      "quote": "is solved by up to 7 agents taking turns in sequence.",
+      "line": 382
+     },
+     {
+      "claim": "varies_n; all-to-all",
+      "quote": "using Qwen2.5-7B-Instruct, comparing different num-",
+      "line": 565
+     },
+     {
+      "claim": "all-to-all",
+      "quote": "all other agents’ responses from the previous round",
+      "line": 907
+     },
+     {
+      "claim": "varies_n; team_finding",
+      "quote": "3 5 0.4947 0.4317 0.5138",
+      "line": 575
+     }
+    ],
+    "remark": "The state deltas accompany the text message rather than replace it. Max of 7 is the ReAct-style workflow (\"up to 7 agents\", one per step); the largest debate has 5. File has interleaved columns, so quotes are single-line fragments."
+   }
   },
   {
    "key_bib": "liu2026xkv",
@@ -388,7 +557,31 @@
      "line": 658
     }
    ],
-   "note": "The swap barely lowers the score (0.74 F1), so on this dataset and pair most of the trained score does not depend on the correct message; training and testing with shuffled passages still gives 47.69/55.00. The authors caution that ROPES reuses passages, so shuffling need not remove all evidence. On ROPES Qwen alone with half the evidence scores 53.17 F1, above T2T (45.2) and LCF-X (52.5) and 1.8 below XKV (55.0) in the Qwen-Qwen pair, and the second passage adds only 0.45 F1 as text. Receiver-only is untrained while XKV is trained per task. Text beats XKV on QASC (by 1.43 ± 0.54 points) and ties on StrategyQA; text is also by far the smallest message. External: PreLat (2612.02983, line 1841) reimplements XKV on HotpotQA-bridge (Llama-3.2-3B pair) and finds correct 51.74, no message 41.31, swapped 51.64 (99% of the gain kept); this is a reimplementation and was not used for the coding."
+   "note": "The swap barely lowers the score (0.74 F1), so on this dataset and pair most of the trained score does not depend on the correct message; training and testing with shuffled passages still gives 47.69/55.00. The authors caution that ROPES reuses passages, so shuffling need not remove all evidence. On ROPES Qwen alone with half the evidence scores 53.17 F1, above T2T (45.2) and LCF-X (52.5) and 1.8 below XKV (55.0) in the Qwen-Qwen pair, and the second passage adds only 0.45 F1 as text. Receiver-only is untrained while XKV is trained per task. Text beats XKV on QASC (by 1.43 ± 0.54 points) and ties on StrategyQA; text is also by far the smallest message. External: PreLat (2612.02983, line 1841) reimplements XKV on HotpotQA-bridge (Llama-3.2-3B pair) and finds correct 51.74, no message 41.31, swapped 51.64 (99% of the gain kept); this is a reimplementation and was not used for the coding.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; agents_max",
+      "quote": "In the cross-context setting, both agents see the question and any answer choices. The receiver answers using its own evidence",
+      "line": 535
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "evaluate the complete 3×3 ordered grid in which any model may act as sharer or receiver, yielding six heterogeneous off- diagonal pairings and three homogeneous diagonal pairings.",
+      "line": 548
+     }
+    ],
+    "remark": "Many-agent communication is listed as future work."
+   }
   },
   {
    "key_bib": "arxiv261015095",
@@ -453,7 +646,36 @@
      "line": 1784
     }
    ],
-   "note": "Two framings: the retention test replaces the receiver's own prefill (computation), while the T2T test gives the document only to the sender (evidence, coded here). The mapper also takes the receiver-tokenized document as input, and 'the current implementation requires the sender’s text to be available' (line 942), so the document tokens reach the receiver side. T2T summaries are question-blind. Some retention is far above 100% (Granite to SmolLM3, MuSiQue 377.8%) on datasets whose training splits the mapper saw, which may partly reflect task training. On dense-text vision tasks the sender alone (62.2) far exceeds both channels and text beats SwaT for one pair."
+   "note": "Two framings: the retention test replaces the receiver's own prefill (computation), while the T2T test gives the document only to the sender (evidence, coded here). The mapper also takes the receiver-tokenized document as input, and 'the current implementation requires the sender’s text to be available' (line 942), so the document tokens reach the receiver side. T2T summaries are question-blind. Some retention is far above 100% (Granite to SmolLM3, MuSiQue 377.8%) on datasets whose training splits the mapper saw, which may partly reflect task training. On dense-text vision tasks the sender alone (62.2) far exceeds both channels and text beats SwaT for one pair.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "Each sender-receiver pair needs its own trained mapper, so n model families need n(n-1) mappers; the authors note that a shared latent space would need only 2n.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; agents_max",
+      "quote": "document 𝑑 is given to the sender agent (S) and question 𝑞 to the receiver agent (R).",
+      "line": 703
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "we evaluate 10 pairs chosen so that every pair crosses model families.",
+      "line": 689
+     },
+     {
+      "claim": "team_finding",
+      "quote": "First, each sender– receiver pair requires a trained mapper. For a multi-agent system with 𝑛 families, we would need 𝑛(𝑛 − 1) trained mappers",
+      "line": 930
+     }
+    ],
+    "remark": "team_finding is a counting argument in the limitations, not an experiment. Repeated transfers and merging several messages are stated as untested."
+   }
   },
   {
    "key_bib": "arxiv261140679",
@@ -518,7 +740,26 @@
      "line": 1284
     }
    ],
-   "note": "A donor image and a blank grey image give the same accuracy (59.87), only 5.13 points below the correct image, so most of the score does not depend on the image cache being right. In the 4B-to-8B setting Civil-Relay (57.42) is below text (58.46) and slightly below the 4B VLM alone (57.53). Text-to-Text is below VLM-only on average at both matched scales. MMStar accuracy of the full method differs between tables (67.40 and 65.00 in the two ablations, 65.20 in the main table)."
+   "note": "A donor image and a blank grey image give the same accuracy (59.87), only 5.13 points below the correct image, so most of the score does not depend on the image cache being right. In the 4B-to-8B setting Civil-Relay (57.42) is below text (58.46) and slightly below the 4B VLM alone (57.53). Text-to-Text is below VLM-only on average at both matched scales. MMStar accuracy of the full method differs between tables (67.40 and 65.00 in the two ablations, 65.20 in the main table).",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; agents_max",
+      "quote": "We consider a two-agent VLM-to-LLM system in which the two agents share a task but operate on different modal- ities.",
+      "line": 220
+     }
+    ],
+    "remark": ""
+   }
   },
   {
    "key_bib": "arxiv261202983",
@@ -583,7 +824,46 @@
      "line": 899
     }
    ],
-   "note": "Swapped messages fall below no message. The receiver reading the full evidence scores lower than with PreLat on all three datasets, and is 11-17% faster. The single-request speedup does not hold for batched throughput (within 6.2% of text). Sender LoRA is trained, so the sender is not a frozen base model. Also audits six other channels: C2C (ARC-C, MMLU-Redux), XBridge (latent branch) and a reimplemented XKV keep 96-104% of the gain under swap."
+   "note": "Swapped messages fall below no message. The receiver reading the full evidence scores lower than with PreLat on all three datasets, and is 11-17% faster. The single-request speedup does not hold for batched throughput (within 6.2% of text). Sender LoRA is trained, so the sender is not a frozen base model. Also audits six other channels: C2C (ARC-C, MMLU-Redux), XBridge (latent branch) and a reimplemented XKV keep 96-104% of the gain under swap.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "Adding a model trains one interface (O(1) cost): with four senders and four receivers, the nine sender-receiver pairs never trained together recover 0.72 to 0.88 of the text gain on held-out test splits.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; agents_max",
+      "quote": "Setup. The Llama→Gemma pair uses Llama-3.2-3B-",
+      "line": 359
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "Instruct (Grattafiori et al., 2024) as sender and gemma-3-4b-",
+      "line": 361
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "models, so the training cost per added model stays O(1), and the deployed channel is unchanged: one sender, the encoder,",
+      "line": 2252
+     },
+     {
+      "claim": "team_finding",
+      "quote": "one interface each: with four senders and four receivers, the",
+      "line": 159
+     },
+     {
+      "claim": "team_finding",
+      "quote": "nine pairs never trained together recover 0.72 to 0.88 of the",
+      "line": 160
+     }
+    ],
+    "remark": "Four senders and four receivers form a grid of pairs, not a team; every run has one sender and one receiver. Panels of two models are used in training only. File has interleaved columns, so quotes are single-line fragments."
+   }
   },
   {
    "key_bib": "arxiv261027813",
@@ -648,7 +928,31 @@
      "line": 274
     }
    ],
-   "note": "The accelerated mode, which has the best accuracy, does not use the source agent: it embeds the Bridge-side task prompt through a vocabulary map, and its accuracies in Table 2 are identical whichever source model is used (e.g. 57.0/45.5 for both Qwen and Llama sources). It therefore delivers the task text, not a message from a sender. In basic mode the Bridge also reads the task prompt itself, so dependence on its output does not show that the source agent's states matter. Missing text, full-input and single-model baselines. Case I.1 shows the Bridge answering correctly while the target fails."
+   "note": "The accelerated mode, which has the best accuracy, does not use the source agent: it embeds the Bridge-side task prompt through a vocabulary map, and its accuracies in Table 2 are identical whichever source model is used (e.g. 57.0/45.5 for both Qwen and Llama sources). It therefore delivers the task text, not a message from a sender. In basic mode the Bridge also reads the task prompt itself, so dependence on its output does not show that the source agent's states matter. Missing text, full-input and single-model baselines. Case I.1 shows the Bridge answering correctly while the target fails.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; agents_max",
+      "quote": "At each scale, the source-agent model, Bridge model, and target- agent model are selected from the two model fami- lies, resulting in eight configurations.",
+      "line": 671
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "For both tasks, the target agent receives only a fixed task instruction and the continuous input produced by the Bridge, without direct access to the original task input.",
+      "line": 682
+     }
+    ],
+    "remark": "A third LLM, the frozen Bridge, sits between source and target. The paper treats it as a communication component, not an agent; counting it would give 3. Larger topologies are only claimed by applying the method per directed edge."
+   }
   },
   {
    "key_bib": "arxiv261216395",
@@ -720,7 +1024,48 @@
    },
    "carrier": "hidden state",
    "method": "Native Latent Communication (NLC)",
-   "one_line": "Copies the recurrent hidden states of one looped Transformer instance into reserved positions of another instance with the same frozen weights, without training or alignment."
+   "one_line": "Copies the recurrent hidden states of one looped Transformer instance into reserved positions of another instance with the same frozen weights, without training or alignment.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 4,
+    "main_structure": "pair",
+    "structures": [
+     "pair",
+     "fan-in",
+     "chain"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "With two senders on 256 RACE questions, Ouro-2.6B reaches 91.02% at randomized sender depths against 91.41% with full text, while adding a deep-layer message to the shallower one lowers Qwen accuracy by 37.50 and 42.97 points in the two mixed-depth configurations.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "The sender transmits passage representations; only the receiver sees the question and answer choices.",
+      "line": 363
+     },
+     {
+      "claim": "fan-in",
+      "quote": "two senders communicate separate passage segments to a common receiver through a fixed interface on 256 RACE questions.",
+      "line": 1323
+     },
+     {
+      "claim": "agents_max; chain",
+      "quote": "Collaborative methods follow a four-role Planner–Critic–Refiner–Judger pipeline. Inference uses BF16, with up to 2048 new tokens per generating role.",
+      "line": 2462
+     },
+     {
+      "claim": "team_finding",
+      "quote": "With randomized sender depths, Ouro-2.6B achieves 91.02% accuracy versus 91.41% with full text.",
+      "line": 1333
+     },
+     {
+      "claim": "team_finding",
+      "quote": "adding a deep-layer message to the shallower message reduces Qwen’s accuracy by 37.50 and 42.97 pp in the two mixed-depth configurations.",
+      "line": 1339
+     }
+    ],
+    "remark": "Three setups: one sender to one receiver (most results, main), two senders to one receiver (3 agents), and a four-role pipeline (64 questions per task). The paper does not compare team sizes, so varies_n is false. The text calls the four roles a pipeline but does not spell out whether each role sees only the previous state."
+   }
   },
   {
    "key_bib": "arxiv260701308",
@@ -792,7 +1137,57 @@
    },
    "carrier": "KV cache",
    "method": "CanonicalMerge",
-   "one_line": "Merges the agents' KV caches in an order set by their content, so the result is identical for any arrival order and duplicates are absorbed."
+   "one_line": "Merges the agents' KV caches in an order set by their content, so the result is identical for any arrival order and duplicates are absorbed.",
+   "team": {
+    "agents_main": 3,
+    "agents_max": 4,
+    "main_structure": "fan-in",
+    "structures": [
+     "fan-in",
+     "chain"
+    ],
+    "varies_n": true,
+    "varies_n_result": "CanonicalMerge keeps 0.93 accuracy with two thinkers (partitioned k = 2, query-known, greedy), but with three thinkers the flat 3-way merge falls to 0.07 and 0.06 on the two chain families, 0.03 on constraint and 0.23 on discount, and reaches 0.73 on recipe (full text 0.97 to 1.00).",
+    "team_finding": "With three jointly necessary fragments the flat 3-way merge scores 0.07 on the neonym chain family and a pairwise merge tree 0.06, while letting one thinker run on another's cache recovers 0.73 and a full sequential chain 0.97 (full text 1.00).",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; fan-in",
+      "quote": "A judger agent then consumes a ⋆ merged cache C = Merge(C1 , . . . , CN ) and decodes the answer with the same model M .",
+      "line": 373
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "Table 3: Headline matrix on partitioned k = 2, 100 problems each.",
+      "line": 777
+     },
+     {
+      "claim": "agents_max",
+      "quote": "We built a k = 3 partitioned benchmark (three jointly-necessary fragments, the same five families).",
+      "line": 1599
+     },
+     {
+      "claim": "chain",
+      "quote": "running the second thinker on the first’s latent state (mix), or chaining all three (seq3), recovers quality up to the full-text ceiling.",
+      "line": 1674
+     },
+     {
+      "claim": "varies_n",
+      "quote": "coincide at R = 1 (no duplication) at 0.93, matching the headline k = 2 query-known accuracy to within sampling noise (Table 3).",
+      "line": 1398
+     },
+     {
+      "claim": "varies_n",
+      "quote": "neonym relay chain chain 1.00 ± 0.00 1.00 ± 0.00 0.07 ± 0.02 0.06 ± 0.04",
+      "line": 2311
+     },
+     {
+      "claim": "team_finding",
+      "quote": "A flat 3-way CanonicalMerge (par3) collapses to chance on chain-structured problems, and so does a pairwise merge tree (treemerge).",
+      "line": 1670
+     }
+    ],
+    "remark": "Counts include the judger, which consumes the merged cache (2 or 3 thinkers + 1). varies_n rests on k = 2 and k = 3 versions of the partitioned benchmark, not on one controlled sweep; the authors state that their accuracy claims remain N = 2. The sequential chain (seq3) involves no merge, so it is a comparison topology rather than CanonicalMerge itself. N up to 5 is checked only for byte identity on synthetic tensors and is not counted."
+   }
   },
   {
    "key_bib": "arxiv260500444",
@@ -864,7 +1259,36 @@
    },
    "carrier": "hidden state",
    "method": "MACF",
-   "one_line": "Splits a long video among vision-language agents, each of which sends 32 compact tokens made from its last-layer hidden states to a coordinator that answers."
+   "one_line": "Splits a long video among vision-language agents, each of which sends 32 compact tokens made from its last-layer hidden states to a coordinator that answers.",
+   "team": {
+    "agents_main": 7,
+    "agents_max": 7,
+    "main_structure": "fan-in",
+    "structures": [
+     "fan-in"
+    ],
+    "varies_n": true,
+    "varies_n_result": "Accuracy rises at every step from one to six local agents (plus the coordinator); read from the plot in Figure 4, LongVideoBench goes from about 48.5 with one local agent to 55.7 with four and 56.8 with six.",
+    "team_finding": "Accuracy grows with the number of local agents but with shrinking gains: read from Figure 4, about +4.3 points from one to two local agents and about +0.4 from five to six.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; agents_max",
+      "quote": "At inference time, we increase the number of local agents to 6.",
+      "line": 559
+     },
+     {
+      "claim": "fan-in",
+      "quote": "We adopt a startopology in which all local agents communicate directly with a central coordinator.",
+      "line": 428
+     },
+     {
+      "claim": "varies_n; team_finding",
+      "quote": "As shown in Figure 4, MACF exhibits a consistent performance improvement as the number of agents increases.",
+      "line": 828
+     }
+    ],
+    "remark": "Counts include the coordinator (6 local agents + 1). Training uses 4 local agents. Figure 4 values are read off the plot (only the 56.8 at six agents is also in a table). The text attributes Figure 4 to MLVU-Test, the plot title says LongVideoBench; 56.8 matches the LongVideoBench table entry."
+   }
   },
   {
    "key_bib": "arxiv261211675",
@@ -936,7 +1360,31 @@
      "line": 2694
     }
    ],
-   "note": "Architecture paper; the pretrained-LLM evidence is 1-16 training episodes scored in-sample on a 0.5B model, with a fixed random graph, so communication itself is not learned. In the direct comparison the message does not raise joint accuracy over no message. In a separate toy-model radar pilot, no learned model differs in task performance, and the graph does not help. The authors disclaim generalisation and superiority over text."
+   "note": "Architecture paper; the pretrained-LLM evidence is 1-16 training episodes scored in-sample on a 0.5B model, with a fixed random graph, so communication itself is not learned. In the direct comparison the message does not raise joint accuracy over no message. In a separate toy-model radar pilot, no learned model differs in task performance, and the graph does not help. The authors disclaim generalisation and superiority over text.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "two-way",
+    "structures": [
+     "two-way"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; agents_max",
+      "quote": "Both agents share a frozen Qwen2.5-0.5B-Instruct backbone (Yang et al., 2024) (24 layers, hidden width 896",
+      "line": 2444
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "The graph contains two eight-dimensional nodes, starts at zero, and is either bidirectionally connected with unit edge weights or disconnected.",
+      "line": 2445
+     }
+    ],
+    "remark": "Preliminary in-sample diagnostics and toy pilots only; the paper says evaluation is ongoing and has no headline result table. Agents interact through a shared latent graph, coded two-way because its two nodes are connected in both directions."
+   }
   },
   {
    "key_bib": "arxiv260811676",
@@ -1008,7 +1456,37 @@
    },
    "carrier": "hidden state",
    "method": "XBridge",
-   "one_line": "Sends the sender's context tokens mapped to the receiver's vocabulary, plus its last-layer hidden states, which the frozen receiver reads through trained gated cross-attention."
+   "one_line": "Sends the sender's context tokens mapped to the receiver's vocabulary, plus its last-layer hidden states, which the frozen receiver reads through trained gated cross-attention.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 3,
+    "main_structure": "pair",
+    "structures": [
+     "pair",
+     "fan-in"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "Combining two independently trained bridges without retraining (Llama and Mistral senders, one document each, Qwen receiver) gives 70.4% F1 on HotpotQA, against 67.0% for a single sender with full context and 56.8% for two text senders.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "We evaluate three heterogeneous pairs: Llama→Qwen, Qwen→Llama, and Mistral→Qwen.",
+      "line": 939
+     },
+     {
+      "claim": "agents_max; fan-in",
+      "quote": "We assign each document to a separate sender, Llama for the first and Mistral for the second, and let the receiver (Qwen) integrate both via their respective bridges.",
+      "line": 1783
+     },
+     {
+      "claim": "team_finding",
+      "quote": "Dual XB RIDGE achieves 70.4% F1 (Table 13), outperforming both the single-sender full-context baseline (67.0%, +3.4 pp) and dual NLComm (56.8%, +13.6 pp).",
+      "line": 1786
+     }
+    ],
+    "remark": "varies_n set to false: the single-sender row in Table 13 is called a baseline and its method is not named; its 67.0 differs from the 78.8 that Table 1 gives XBridge (and from the 78.4 of FullComm) for Llama to Qwen on HotpotQA. If read as XBridge with one sender, varies_n would be true (67.0 to 70.4)."
+   }
   },
   {
    "key_bib": "arxiv261026840",
@@ -1086,7 +1564,31 @@
    },
    "carrier": "hidden state",
    "method": "LatComm",
-   "one_line": "Compresses a frozen encoder LLM's hidden states for a context into a fixed-size reusable packet that another frozen LLM reads through gated cross-attention."
+   "one_line": "Compresses a frozen encoder LLM's hidden states for a context into a fixed-size reusable packet that another frozen LLM reads through gated cross-attention.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; agents_max",
+      "quote": "context into a fixed-size packet and sends it to a different frozen receiver LLM, which reads the packet through cross-attention",
+      "line": 19
+     },
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "generation, and we do not test the multi-agent and agent-memory uses that motivate reusable packets.",
+      "line": 1409
+     }
+    ],
+    "remark": "One context-encoder LLM and one receiver LLM; the authors state that multi-agent use is not tested. One packet serves many questions of the same receiver, which is reuse, not broadcast."
+   }
   },
   {
    "key_bib": "arxiv260613945",
@@ -1158,7 +1660,46 @@
    },
    "carrier": "KV cache",
    "method": "LatentDx",
-   "one_line": "Each hospital agent distills its local prompt into 32 latent KV positions that a host agent concatenates to diagnose a rare disease; projectors handle different model families."
+   "one_line": "Each hospital agent distills its local prompt into 32 latent KV positions that a host agent concatenates to diagnose a rare disease; projectors handle different model families.",
+   "team": {
+    "agents_main": 3,
+    "agents_max": 5,
+    "main_structure": "fan-in",
+    "structures": [
+     "fan-in"
+    ],
+    "varies_n": true,
+    "varies_n_result": "With 1, 2, 3, 4 and 5 hospitals the time per query is 0.11, 0.19, 0.25, 0.34 and 0.42 s and peak memory 9.2, 10.2, 10.5, 10.8 and 11.2 GB; the judge score, read from the plot in Figure 5(a), rises from about 0.63 with one hospital to about 0.77 with two and then stays at about 0.77 to 0.78.",
+    "team_finding": "From one to five hospitals latency grows from 0.11 to 0.42 s and peak memory from 9.2 to 11.2 GB, and most of the judge-score gain comes from the second hospital (read from Figure 5(a)).",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "positions in all main experiments and use N =3 hospital agents unless otherwise specified",
+      "line": 882
+     },
+     {
+      "claim": "agents_main/main_structure; fan-in",
+      "quote": "with the host as hospital 0 and two remote hospi",
+      "line": 2416
+     },
+     {
+      "claim": "fan-in",
+      "quote": "The host concatenates the boundarywrapped blocks through input embeddings and generates the diagnosis.",
+      "line": 2404
+     },
+     {
+      "claim": "agents_max; varies_n",
+      "quote": "the scaling study reports the same simulated pipeline for N = 1 through 5.",
+      "line": 2094
+     },
+     {
+      "claim": "varies_n; team_finding",
+      "quote": "From one to five hospitals, LatentDx latency increases from 0.11 to 0.42 seconds and peak memory from 9.2 to 11.2 GB.",
+      "line": 2100
+     }
+    ],
+    "remark": "The host is itself one of the N hospitals (stated for the cross-family evaluation: hospital 0 plus two remote), so N is the count; treating the host as a separate role would give 4 main and 6 max. The text says scores improve \"throughout\" as N grows, but the plotted bars are nearly flat from N = 2 and dip slightly at N = 5. Judge scores are read off the plot."
+   }
   },
   {
    "key_bib": "arxiv261028905",
@@ -1217,7 +1758,42 @@
    },
    "carrier": "hidden state",
    "method": "Hidden Messages",
-   "one_line": "Passes four compressed vectors between two diffusion language models while both are still revising their answers."
+   "one_line": "Passes four compressed vectors between two diffusion language models while both are still revising their answers.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "two-way",
+    "structures": [
+     "two-way",
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure; agents_max",
+      "quote": "We give one gold fact to each of two agents, add four disjoint leakage-filtered distractors per agent, and keep the question and options common.",
+      "line": 264
+     },
+     {
+      "claim": "agents_main/main_structure; two-way",
+      "quote": "For QASC, recurrent communication consists of four synchronous exchanges followed by one receiver decision",
+      "line": 271
+     },
+     {
+      "claim": "two-way",
+      "quote": "Solving the task requires a two-stage out-and-back exchange",
+      "line": 256
+     },
+     {
+      "claim": "pair",
+      "quote": "The late schedule transmits only once and uses three agent forward passes",
+      "line": 351
+     }
+    ],
+    "remark": "The method is written for N agents with averaged messages, but only two are run. On QASC a single late one-way transfer (87.8%) beats four recurrent exchanges (80.8%), so the best QASC number belongs to \"pair\". The direction on HM-Synth is not stated beyond a designated receiver."
+   }
   }
  ],
  "reasoning": [
@@ -1284,7 +1860,37 @@
      "line": 2002
     }
    ],
-   "note": "Latent loses to text in 4 of 18 cells of Table 1 (GSM8K 4B; ARC-E and ARC-C 8B; ARC-C 14B). When agents reason in text, the latent channel is worse than TextMAS on all three ablated tasks; the paper does not point this out. The accuracy edge therefore needs latent reasoning, not just the latent channel. LatentMAS is slower than Single in most cells."
+   "note": "Latent loses to text in 4 of 18 cells of Table 1 (GSM8K 4B; ARC-E and ARC-C 8B; ARC-C 14B). When agents reason in text, the latent channel is worse than TextMAS on all three ablated tasks; the paper does not point this out. The accuracy edge therefore needs latent reasoning, not just the latent channel. LatentMAS is slower than Single in most cells.",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 4,
+    "main_structure": "chain",
+    "structures": [
+     "chain",
+     "fan-in"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, agents_max, chain",
+      "quote": "we adopt a chain-of-agents design (Zhang et al., 2024b; Zhao et al., 2026) comprising four LLM agents: planner, critic, refiner, and solver.",
+      "line": 244
+     },
+     {
+      "claim": "fan-in (hierarchical; math, science, code experts to summarizer)",
+      "quote": "A summarizer agent then receives all intermediate re- sponses along with the question q and performs hierarchical",
+      "line": 255
+     },
+     {
+      "claim": "main_structure",
+      "quote": "Table 1. Main results of LatentMAS on 6 general tasks under the Sequential MAS setting.",
+      "line": 572
+     }
+    ],
+    "remark": "Hierarchical setting = math, science and code agents plus a summarizer (also 4); coded fan-in from the paper text and Fig. 2, and the text does not say how the three expert caches are merged. An appendix case study traces one wrong answer to a refiner error, without numbers."
+   }
   },
   {
    "key_bib": "li2026obf",
@@ -1349,7 +1955,41 @@
      "line": 527
     }
    ],
-   "note": "No none/text/strong baseline, so the paper cannot show that the relay helps the receiver at all. Full relay re-run here on Qwen3-4B is below the SINGLE-agent scores printed in the LatentMAS paper on ARC-C (87.0 vs 89.2), MBPP+ (58.2 vs 63.5) and HumanEval+ (68.9 vs 75.0); setups may differ, so this is only a cross-paper observation. At 8B and 14B H-OBF is near-neutral against plain eviction. Transfer time is not charged."
+   "note": "No none/text/strong baseline, so the paper cannot show that the relay helps the receiver at all. Full relay re-run here on Qwen3-4B is below the SINGLE-agent scores printed in the LatentMAS paper on ARC-C (87.0 vs 89.2), MBPP+ (58.2 vs 63.5) and HumanEval+ (68.9 vs 75.0); setups may differ, so this is only a cross-paper observation. At 8B and 14B H-OBF is near-neutral against plain eviction. Transfer time is not charged.",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 4,
+    "main_structure": "chain",
+    "structures": [
+     "chain"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "In the four-agent chain the fully relayed cache grows linearly with the number of agents (analysis, not measured at other team sizes); compression cuts the relay per non-judger agent from 290.1 MB to about 62 MB (4.65-4.72x for the OBF variants).",
+    "quotes": [
+     {
+      "claim": "agents_main, agents_max, chain",
+      "quote": "Four agents are arranged in a pipeline: Planner, Critic, Refiner, and Judger.",
+      "line": 709
+     },
+     {
+      "claim": "main_structure",
+      "quote": "4B [26] as the backbone, evaluating only the sequential multi-agent setting.",
+      "line": 492
+     },
+     {
+      "claim": "team_finding",
+      "quote": "in full, message length grows linearly with the number of agents.",
+      "line": 159
+     },
+     {
+      "claim": "team_finding",
+      "quote": "Eviction-based methods transfer roughly 62 MB against Full’s 290 MB, a 4.7× reduc- tion",
+      "line": 1326
+     }
+    ],
+    "remark": "Chain only; limitations state other topologies remain to be verified."
+   }
   },
   {
    "key_bib": "arxiv261008820",
@@ -1414,7 +2054,31 @@
      "line": 496
     }
    ],
-   "note": "Text beats KITE on 6 of 7 tasks with Qwen3-8B and 4 of 7 with Qwen3-4B; KITE beats text on 6 of 7 with Llama-3.2-3B. Full-layer LatentMAS loses to text in all 14 Qwen3 cells, the opposite of the LatentMAS paper. Sending more layers lowers accuracy. AIME sets have 30 problems and no seeds, and KITE is slower than LMAS on AIME with Qwen3. Without a receiver-alone run, gains from sending one layer could partly come from sending less harmful content."
+   "note": "Text beats KITE on 6 of 7 tasks with Qwen3-8B and 4 of 7 with Qwen3-4B; KITE beats text on 6 of 7 with Llama-3.2-3B. Full-layer LatentMAS loses to text in all 14 Qwen3 cells, the opposite of the LatentMAS paper. Sending more layers lowers accuracy. AIME sets have 30 problems and no seeds, and KITE is slower than LMAS on AIME with Qwen3. Without a receiver-alone run, gains from sending one layer could partly come from sending less harmful content.",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 4,
+    "main_structure": "chain",
+    "structures": [
+     "chain"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, agents_max",
+      "quote": "We consider a multi-agent system comprising four agents",
+      "line": 220
+     },
+     {
+      "claim": "main_structure, chain",
+      "quote": "agents collaborate in a sequential chain order (Zhang et al. 2024): A1 → A2 → A3 → A4. Specifically, the planner",
+      "line": 223
+     }
+    ],
+    "remark": "Agent count is stated in Section 3.1, not restated in the experimental setup; Fig. 6 decodes with \"solver agent A4\", which confirms it. \"Number of communicated KV layers\" is varied, not the number of agents."
+   }
   },
   {
    "key_bib": "yu2026diffmas",
@@ -1479,7 +2143,36 @@
      "line": 924
     }
    ],
-   "note": "The headline gain (+26.7 on AIME24) is fully matched by text MAS once that also gets SFT. Many gains are small or zero (32B: AIME25 50.0 = Single 50.0; OpenBookQA 91.2 = Single 91.2). Accuracy is non-monotonic in latent steps (10 steps best, 40 steps 63.3). No seeds on 30-problem AIME sets. LatentMAS is below Single in several cells (e.g. Ministral AIME24 33.3 vs 50.0)."
+   "note": "The headline gain (+26.7 on AIME24) is fully matched by text MAS once that also gets SFT. Many gains are small or zero (32B: AIME25 50.0 = Single 50.0; OpenBookQA 91.2 = Single 91.2). Accuracy is non-monotonic in latent steps (10 steps best, 40 steps 63.3). No seeds on 30-problem AIME sets. LatentMAS is below Single in several cells (e.g. Ministral AIME24 33.3 vs 50.0).",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 4,
+    "main_structure": "chain",
+    "structures": [
+     "chain"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "Zeroing the latent steps of the critic alone, the refiner alone, or the planner and critic together during training lowers AIME2024 accuracy from 76.7% to 70.0% in all three cases (Qwen3-8B), so the loss does not depend on position in the chain.",
+    "quotes": [
+     {
+      "claim": "agents_main, agents_max, chain, main_structure",
+      "quote": "a sequential four-agent structure consisting of a Planner, Critic, Refiner, and Solver.",
+      "line": 938
+     },
+     {
+      "claim": "team_finding",
+      "quote": "From the full DiffMAS accuracy of 76.7%, replacing the latent steps of any one agent with zeros reduces performance to 70.0% in all three cases.",
+      "line": 924
+     },
+     {
+      "claim": "team_finding (conditions)",
+      "quote": "No planner & critic No critic No refiner",
+      "line": 921
+     }
+    ],
+    "remark": "Method is written for K agents but only K=4 is run. Table 6 zeroes messages and keeps all agents, so varies_n is false; its text says \"any one agent\" while one column removes planner and critic together; AIME2024 has only 30 questions. StitchMAS (independently generated caches, concatenated) is a baseline and is not coded."
+   }
   },
   {
    "key_bib": "jin2026primitives",
@@ -1544,7 +2237,48 @@
      "line": 756
     }
    ],
-   "note": "Self-Consistency beats the system on GSM8K (95.0 vs 93.8). The full system also uses a GPT-5.2 organizer and a knowledge pool, so its gain over Single is not from latent messages alone; GPT-5.2 alone is never evaluated. With random structures the gain shrinks a lot (AIME25 66.7). On DeepSeek-Qwen-32B the full system equals Single on AIME24 (73.3). The channel-only test is one 30-problem dataset (gaps of 3-4 problems), no seeds. Table 16 lists GPT-5.2-organizer accuracies for the Llama organizer, which differ from Table 11."
+   "note": "Self-Consistency beats the system on GSM8K (95.0 vs 93.8). The full system also uses a GPT-5.2 organizer and a knowledge pool, so its gain over Single is not from latent messages alone; GPT-5.2 alone is never evaluated. With random structures the gain shrinks a lot (AIME25 66.7). On DeepSeek-Qwen-32B the full system equals Single on AIME24 (73.3). The channel-only test is one 30-problem dataset (gaps of 3-4 problems), no seeds. Table 16 lists GPT-5.2-organizer accuracies for the Llama organizer, which differ from Table 11.",
+   "team": {
+    "agents_main": 4,
+    "agents_max": null,
+    "main_structure": "fan-in",
+    "structures": [
+     "two-way",
+     "fan-in",
+     "broadcast"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "On Qwen3-8B, the Voting primitive (three solvers feeding one selector) averages 71.3% over eight benchmarks, against 69.6% for Planning (one planner, three executors), 67.5% for Review (solver and critic, two rounds) and 58.8% for a single agent; structure and agent count change together, so this is not an effect of team size.",
+    "quotes": [
+     {
+      "claim": "agents_main",
+      "quote": "Since the sequential configuration uses four LLM agents, we adopt the same number of agents for fair comparison in single-primitive baselines, as well as TextMAS.",
+      "line": 709
+     },
+     {
+      "claim": "fan-in, main_structure, broadcast",
+      "quote": "three solvers and one selector for the Voting and Selection primitive; and one planner with three executors for the Planning and Exe- cution primitive.",
+      "line": 712
+     },
+     {
+      "claim": "two-way",
+      "quote": "in latent space, instantiated with two agents: a Solver A and a Critic B, connected through a latent feedback channel.",
+      "line": 593
+     },
+     {
+      "claim": "agents_max (null)",
+      "quote": "For Primitives-based MAS, the number of agents is not fixed; instead, it is determined by the Organizer",
+      "line": 715
+     },
+     {
+      "claim": "team_finding",
+      "quote": "66.7% 70.0% 61.4% 91.8% 81.0% 74.3% 70.3% 55.0% 71.3%",
+      "line": 767
+     }
+    ],
+    "remark": "AMBIGUOUS. agents_main=4 holds for the single-primitive rows of Table 3; the headline \"Primitives-based MAS\" row composes 2.5-3.4 primitives per query on average, chosen by the Organizer, with no agent count given, hence agents_max null (at least 4). No single main structure exists: fan-in was chosen because Voting is the best single primitive on average; \"mixed\" would be more exact. Review has two agents run for two rounds. Fig. 1 says caches also pass across primitives, but how is not described, so chain is not listed."
+   }
   },
   {
    "key_bib": "peng2026statebridge",
@@ -1609,7 +2343,26 @@
      "line": 440
     }
    ],
-   "note": "Noise is not a neutral control: it drives the receiver 23 points below Single, so it shows that noise hurts, not that the content of the message helps. On Qwen3-32B the receiver alone beats StateBridge on ARC-C (95.5 vs 94.5) and GSM8K (91.1 vs 90.2). Text beats StateBridge on GSM8K for 8B and 32B and on HumanEval+ for OLMo3. All Qwen3-4B/8B Single, Text and LatentMAS cells equal those printed in the LatentMAS paper; the paper does not say whether they were re-run. No seeds."
+   "note": "Noise is not a neutral control: it drives the receiver 23 points below Single, so it shows that noise hurts, not that the content of the message helps. On Qwen3-32B the receiver alone beats StateBridge on ARC-C (95.5 vs 94.5) and GSM8K (91.1 vs 90.2). Text beats StateBridge on GSM8K for 8B and 32B and on HumanEval+ for OLMo3. All Qwen3-4B/8B Single, Text and LatentMAS cells equal those printed in the LatentMAS paper; the paper does not say whether they were re-run. No seeds.",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 4,
+    "main_structure": "chain",
+    "structures": [
+     "chain"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, agents_max, chain, main_structure",
+      "quote": "Following Zou et al. (2026), we instantiate a sequential four-agent pipeline: (i) Planner decomposes the problem and outlines a solution strategy;",
+      "line": 987
+     }
+    ],
+    "remark": "The method is defined for one sender and one receiver and applied along the four-agent pipeline; whether the Judger receives only the last prefix or all earlier ones is not made explicit."
+   }
   },
   {
    "key_bib": "du2026interlat",
@@ -1674,7 +2427,48 @@
      "line": 324
     }
    ],
-   "note": "On MATH text wins overall: CoT (full) 38.35 vs Interlat 36.88; latent wins only on Level-5. A wrong-task message is better than no message for Qwen-0.5B (53.57 vs 50.48 seen) and LLaMA (65.00 vs 63.57 seen, 63.43 vs 58.46 unseen), so part of the gain is not content-specific; for Qwen-7B it is no better than none. Gains on unseen tasks over CoT are small (65.42 vs 64.93; 70.90 vs 70.65). Models: sender is the Instruct version, receiver is a fine-tuned Base version of the same family and size; one cross-family row (Qwen to LLaMA) exists."
+   "note": "On MATH text wins overall: CoT (full) 38.35 vs Interlat 36.88; latent wins only on Level-5. A wrong-task message is better than no message for Qwen-0.5B (53.57 vs 50.48 seen) and LLaMA (65.00 vs 63.57 seen, 63.43 vs 58.46 unseen), so part of the gain is not content-specific; for Qwen-7B it is no better than none. Gains on unseen tasks over CoT are small (65.42 vs 64.93; 70.90 vs 70.65). Models: sender is the Instruct version, receiver is a fine-tuned Base version of the same family and size; one cross-family row (Qwen to LLaMA) exists.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 3,
+    "main_structure": "pair",
+    "structures": [
+     "pair",
+     "chain",
+     "fan-in"
+    ],
+    "varies_n": true,
+    "varies_n_result": "On ALFWorld (Qwen2.5-0.5B-Base), success on seen/unseen tasks is 61.19/57.46% with 2 agents, 62.14/59.44% with a 3-agent chain and 62.85/60.77% with a 3-agent tree (two senders, one actor).",
+    "team_finding": "With three agents, two parallel senders (62.85/60.77% seen/unseen) do better than a relay through a second sender (62.14/59.44%); merging the two messages needs an additional learned projector in the adapter.",
+    "quotes": [
+     {
+      "claim": "agents_main, pair, main_structure",
+      "quote": "In this work, we consider two agents: a reasoning",
+      "line": 229
+     },
+     {
+      "claim": "pair, varies_n",
+      "quote": "chain-2 (Base) 61.19 57.46 Sequential: 1 Sender → 1 Actor",
+      "line": 573
+     },
+     {
+      "claim": "agents_max, chain, varies_n",
+      "quote": "chain-3 62.14 59.44 Sequential: Sender → Sender → Actor",
+      "line": 574
+     },
+     {
+      "claim": "fan-in, varies_n, team_finding",
+      "quote": "tree-3 62.85 60.77 Parallel: 2 Senders → Actor (Adapter merged)",
+      "line": 575
+     },
+     {
+      "claim": "team_finding",
+      "quote": "communication consistently yields higher success rates, with the parallel tree topology performing the best.",
+      "line": 579
+     }
+    ],
+    "remark": "Three-agent results come from one small model and one benchmark, without error bars; differences (0.7-3.3 points) are comparable to the standard deviations (about 1-5 points) the paper reports in its ablation table. Two-column text, so table rows are quoted."
+   }
   },
   {
    "key_bib": "zheng2025thoughtcomm",
@@ -1739,7 +2533,42 @@
      "line": 607
     }
    ],
-   "note": "The bolded claim of consistent wins fails once: LLaMA-3-8B on GSM8K (68.40 vs 69.20, within error). One prefix vector already gives the full gain and accuracy is almost flat from 1 to 16; with no swap or zero-prefix test, how much depends on message content is unknown. It is unclear whether text messages are also exchanged: the method says surface messages are broadcast but also speaks of no explicit message passing. Receiver LLM is frozen; only an autoencoder and adapter are trained."
+   "note": "The bolded claim of consistent wins fails once: LLaMA-3-8B on GSM8K (68.40 vs 69.20, within error). One prefix vector already gives the full gain and accuracy is almost flat from 1 to 16; with no swap or zero-prefix test, how much depends on message content is unknown. It is unclear whether text messages are also exchanged: the method says surface messages are broadcast but also speaks of no explicit message passing. Receiver LLM is frozen; only an autoencoder and adapter are trained.",
+   "team": {
+    "agents_main": 3,
+    "agents_max": 5,
+    "main_structure": "all-to-all",
+    "structures": [
+     "two-way",
+     "all-to-all"
+    ],
+    "varies_n": true,
+    "varies_n_result": "On MATH with two rounds and 2, 3, 4, 5 agents, accuracy is about 39, 46, 47, 51% for Llama-3-8B-Instruct and about 88, 93, 92, 93% for Qwen-3-1.7B (read from Fig. 10; no exact values are printed).",
+    "team_finding": "The clear gain is from 2 to 3 agents (about 39 to 46% and 88 to 93% on MATH, read from Fig. 10); the paper reports stable accuracy beyond 3.",
+    "quotes": [
+     {
+      "claim": "agents_main, main_structure, all-to-all",
+      "quote": "follow Subramaniam et al. [2025] by using three agents engaging in two rounds of debate.",
+      "line": 581
+     },
+     {
+      "claim": "two-way",
+      "quote": "these experiments, the setup involves two agents, two rounds, and a single prefix token used for communication.",
+      "line": 1625
+     },
+     {
+      "claim": "agents_max, varies_n",
+      "quote": "Figure 10: Performance as the number of agents increases on MATH for Llama-3-8B-Instruct and Qwen-3-1.7B.",
+      "line": 1681
+     },
+     {
+      "claim": "varies_n, team_finding",
+      "quote": "As shown in Fig. 10, both models initially benefit from more agents, achieving notable gains when increasing from 2 to 3. However, beyond 3 agents, accuracy plateaus or slightly declines, particularly",
+      "line": 1688
+     }
+    ],
+    "remark": "agents_max=5 is the x-axis of Fig. 10 (2 3 4 5). Fig. 10 values are my reading of the plot: print them as approximate or omit them. The plotted Llama curve still rises at 5 agents, although the text speaks of a plateau. Latent exchange goes through a shared autoencoder over all agents' states and is routed back to each agent; text messages are broadcast as well."
+   }
   },
   {
    "key_bib": "pham2024cipher",
@@ -1804,7 +2633,42 @@
      "line": 1015
     }
    ],
-   "note": "For LLaMA2-70B a useless partner still beats answering alone (63.3 and 61.5 vs 59.2), so about half of the 8.8-point gain does not need a relevant message. On Table 1 settings Self-Consistency nearly equals CIPHER on HS Math (41.3 vs 41.5). In the mixed debate the weaker 65B model gains most (35.0 to 62.5 on Arithmetic), while the 70B model gains 1.0 (73.5 to 74.5). Most runs use two copies of one model; one experiment mixes LLaMA2-70B and LLaMA-65B. Fig. 8 scores were read from the figure."
+   "note": "For LLaMA2-70B a useless partner still beats answering alone (63.3 and 61.5 vs 59.2), so about half of the 8.8-point gain does not need a relevant message. On Table 1 settings Self-Consistency nearly equals CIPHER on HS Math (41.3 vs 41.5). In the mixed debate the weaker 65B model gains most (35.0 to 62.5 on Arithmetic), while the 70B model gains 1.0 (73.5 to 74.5). Most runs use two copies of one model; one experiment mixes LLaMA2-70B and LLaMA-65B. Fig. 8 scores were read from the figure.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 4,
+    "main_structure": "two-way",
+    "structures": [
+     "two-way",
+     "all-to-all"
+    ],
+    "varies_n": true,
+    "varies_n_result": "On GSM8K with LLaMA2-70B, accuracy is about 68, 68 and 70% with 2, 3 and 4 debaters (read from the bars of Fig. 4b; no exact values are printed).",
+    "team_finding": "Going from 2 to 3 debaters does not change accuracy and a fourth adds about 2 points (about 68, 68, 70%, read from Fig. 4b), at the cost of more responses.",
+    "quotes": [
+     {
+      "claim": "agents_main, main_structure, two-way",
+      "quote": "Following Du et al. (2023), we assess the performance of CIPHER debates against the baselines in 3-round debates between 2 LLMs.",
+      "line": 436
+     },
+     {
+      "claim": "agents_max",
+      "quote": "CIPHER (0.250, 0.600) (0.001, 0.725, 1.067) (0.641, 0.464, 0.507, 0.202)",
+      "line": 1184
+     },
+     {
+      "claim": "all-to-all",
+      "quote": "4: Get updated prompt embedding embprompt ← concat(embprompt, cipher1, . . . , ciphern)",
+      "line": 344
+     },
+     {
+      "claim": "varies_n, team_finding",
+      "quote": "Likewise, from Fig. 4b, we observe that involving more debaters is beneficial to the debate with a similar trade-off.",
+      "line": 556
+     }
+    ],
+    "remark": "agents_max quote is the Table 7 row with temperatures for 2, 3 and 4 debaters. Fig. 4b values are my reading of the bars. All-to-all is used for the 3- and 4-debater runs. Temperatures are tuned separately for each team size."
+   }
   },
   {
    "key_bib": "bao2026tflow",
@@ -1869,7 +2733,36 @@
      "line": 407
     }
    ],
-   "note": "Text wins on all five benchmarks (by 1.3 to 9.8 points). With another sample's message the receiver keeps 5.84 of the 7.13-point gain (82%), so only 1.29 points are example-specific, contrary to the paper's reading. A static LoRA on the same data already gives 89.2 on GSM8K. TFlow is slower than the receiver alone on four of five tasks. Senders do one forward pass on the same question and generate no reasoning, so 'reasoning' is the best fit for lack, but the message may be mostly a trained adapter effect. Fig. 5 scores were read from the figure."
+   "note": "Text wins on all five benchmarks (by 1.3 to 9.8 points). With another sample's message the receiver keeps 5.84 of the 7.13-point gain (82%), so only 1.29 points are example-specific, contrary to the paper's reading. A static LoRA on the same data already gives 89.2 on GSM8K. TFlow is slower than the receiver alone on four of five tasks. Senders do one forward pass on the same question and generate no reasoning, so 'reasoning' is the best fit for lack, but the message may be mostly a trained adapter effect. Fig. 5 scores were read from the figure.",
+   "team": {
+    "agents_main": 3,
+    "agents_max": 3,
+    "main_structure": "fan-in",
+    "structures": [
+     "fan-in"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "Sender and generator cost grow linearly with the number of active senders N-1 (cost analysis only; the experiments use N=3).",
+    "quotes": [
+     {
+      "claim": "agents_main, agents_max",
+      "quote": "Parameter generator configuration. The system deploys N =3 agents sharing the same backbone instance:",
+      "line": 410
+     },
+     {
+      "claim": "fan-in, main_structure",
+      "quote": "When multiple senders are active, their generated LoRA updates are fused by a lightweight scalar gate before being applied to the receiver:",
+      "line": 314
+     },
+     {
+      "claim": "team_finding",
+      "quote": "The sender and generator costs scale linearly with the number of active senders N − 1, and the",
+      "line": 1207
+     }
+    ],
+    "remark": "Two senders (A, B) are fused into one receiver (C). No run with one sender or with more than two is reported."
+   }
   },
   {
    "key_bib": "fu2026c2c",
@@ -1934,7 +2827,52 @@
      "line": 543
     }
    ],
-   "note": "The \"Identical\" control keeps most of the gain over a fine-tuned receiver, so a different sharer adds only 0.75-2.0 points there. No swap test in the paper; outside audits find near-zero pairing gain. Best GSM8K number (78.01) is T-C2C, which also uses generated text."
+   "note": "The \"Identical\" control keeps most of the gain over a fine-tuned receiver, so a different sharer adds only 0.75-2.0 points there. No swap test in the paper; outside audits find near-zero pairing gain. Best GSM8K number (78.01) is T-C2C, which also uses generated text.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 3,
+    "main_structure": "pair",
+    "structures": [
+     "pair",
+     "fan-in"
+    ],
+    "varies_n": true,
+    "varies_n_result": "On MMLU with a Qwen3-0.6B receiver (35.53% alone), one sharer gives 60.71% (Qwen3-4B-Base) or 46.13% (Qwen2.5-1.5B-Math), and both together give 64.60%.",
+    "team_finding": "Two separately trained pairwise fusers combine without further training (64.60% against 60.71% for the better single sharer). With shared projectors and fusers, the second sharer adds little over Qwen3-4B-Base alone on MMLU-Redux (51.23 to 51.08% and 59.17 to 59.81% for two receivers); this design needs O(N) instead of O(N^2) fusers for N models.",
+    "quotes": [
+     {
+      "claim": "agents_main, pair, main_structure",
+      "quote": "As an initial exploration, this work focuses on pairwise communication to establish a foundation for future research.",
+      "line": 1870
+     },
+     {
+      "claim": "agents_max",
+      "quote": "We explore the scenario in which three models are involved in the communication.",
+      "line": 1875
+     },
+     {
+      "claim": "fan-in",
+      "quote": "Qwen3-0.6B as the Receiver and use both Qwen2.5-1.5B-Math and Qwen3-4B-Base as Sharers.",
+      "line": 1876
+     },
+     {
+      "claim": "varies_n",
+      "quote": "Sharer1 → Receiver 60.71 Sharer2 → Receiver 46.13 Sharer1, Sharer2 → Receiver 64.60",
+      "line": 1758
+     },
+     {
+      "claim": "team_finding",
+      "quote": "Coder-0.5B 46.07 42.44 4B-Base 51.23 59.17 Both 51.08 59.81",
+      "line": 1866
+     },
+     {
+      "claim": "team_finding",
+      "quote": "We provide a possible path towards more efficient scaling, with O(N) fusers instead of O(N2 ) fusers to communicate among N LLMs.",
+      "line": 1881
+     }
+    ],
+    "remark": "Multi-sharer results are appendix-only and called an initial exploration. Table 14 trains two sharers and two receivers jointly (4 models), but inference is stated as one-to-one or many-to-one, so agents_max is 3 and broadcast is not listed; counting the joint training would give 4. The text and the caption of Table 14 name different second sharers (Math-1.5B against Coder-0.5B)."
+   }
   },
   {
    "key_bib": "rossi2026lcf:LCF",
@@ -1999,7 +2937,31 @@
      "line": 663
     }
    ],
-   "note": "Disagrees with the 'evidence' group: both models see the same prompt; coded 'reasoning' because the receiver can only gain the sharer's processing of a shared question. LCF-256 beats the oracle router (ORF) on the weighted average, so the gain cannot come only from picking the better model's answer; the authors allow 'shifted decision boundaries' (line 405). No swap control."
+   "note": "Disagrees with the 'evidence' group: both models see the same prompt; coded 'reasoning' because the receiver can only gain the sharer's processing of a shared question. LCF-256 beats the oracle router (ORF) on the weighted average, so the gain cannot come only from picking the better model's answer; the authors allow 'shifted decision boundaries' (line 405). No swap control.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, agents_max",
+      "quote": "Limitations. The retained layer indices are specific to the trained Qwen2.5-0.5B-Instruct → Qwen3-0.6B checkpoint.",
+      "line": 702
+     },
+     {
+      "claim": "pair, main_structure",
+      "quote": "and the receiver is Qwen3-0.6B (Qwen Team, 2025). We",
+      "line": 261
+     }
+    ],
+    "remark": "Only the shared-context experiments (Section 4.1) are coded; LCF-X is excluded. One sharer and one receiver throughout."
+   }
   },
   {
    "key_bib": "chen2026dense",
@@ -2064,7 +3026,42 @@
      "line": 807
     }
    ],
-   "note": "Three regimes: shared input (reasoning), receiver without the question (input missing) and split HotpotQA evidence; group fits the first one only. On HotpotQA latent beats the raw-text upper bound, but the adapter was trained on HotpotQA with gold-guided traces while the text and receiver-only baselines are untrained, so this does not isolate communication. Payload estimate 27.2-30.2 MB vs 3.17-3.95 kB for text. In Mistral to Qwen, text is below the receiver alone on GSM8K (72.25 vs 82.40)."
+   "note": "Three regimes: shared input (reasoning), receiver without the question (input missing) and split HotpotQA evidence; group fits the first one only. On HotpotQA latent beats the raw-text upper bound, but the adapter was trained on HotpotQA with gold-guided traces while the text and receiver-only baselines are untrained, so this does not isolate communication. Payload estimate 27.2-30.2 MB vs 3.17-3.95 kB for text. In Mistral to Qwen, text is below the receiver alone on GSM8K (72.25 vs 82.40).",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 3,
+    "main_structure": "pair",
+    "structures": [
+     "pair",
+     "fan-in"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "With two senders that each hold one supporting document, concatenating their independently aligned caches gives HotpotQA EM/F1 of 55.97/70.15 (8B to 4B), 57.84/71.86 (4B to 8B) and 39.08/53.92 (14B to 4B), above a single receiver that reads all documents (35.88/47.32, 53.49/68.10, 35.88/47.32).",
+    "quotes": [
+     {
+      "claim": "agents_main, pair, main_structure",
+      "quote": "We evaluate our learned cache transformation across all six directed pairs among Qwen3-4B, 8B, and 14B",
+      "line": 675
+     },
+     {
+      "claim": "agents_max",
+      "quote": "Experiments cover up to three agents; broader topologies and cross-family generality remain future work.",
+      "line": 841
+     },
+     {
+      "claim": "fan-in",
+      "quote": "Multiple independently encoded memories. For the three-agent task, two senders encode their documents separately without seeing the later question.",
+      "line": 528
+     },
+     {
+      "claim": "team_finding",
+      "quote": "8B→4B 23.84 / 30.45 55.97 / 70.15 35.88 / 47.32 4B→8B 47.53 / 61.53 57.84 / 71.86 53.49 / 68.10 14B→4B 23.84 / 30.45 39.08 / 53.92 35.88 / 47.32",
+      "line": 807
+     }
+    ],
+    "remark": "The three-agent task (HotpotQA) has no two-agent counterpart, so varies_n is false. It uses an adapter trained for the two-memory setting, and both senders are instances of one model. In that task the receiver does not see the senders' documents."
+   }
   },
   {
    "key_bib": "arxiv260934754",
@@ -2154,7 +3151,31 @@
      "line": 2094
     }
    ],
-   "note": "In the private split-evidence protocol (receiver lacks evidence) Draft-KV is below the receiver alone in some cells, e.g. HotpotQA with the 0.6B sharer 21.91 vs 32.28. The swap control is part of training (a guard bounds harm from mismatched messages), so the near-receiver swap score is partly trained in. Sharer decodes a 368-token draft: latency 1.01x sharer alone, so no speed benefit over text. C2C is scored below the receiver alone in 29 of 35 settings."
+   "note": "In the private split-evidence protocol (receiver lacks evidence) Draft-KV is below the receiver alone in some cells, e.g. HotpotQA with the 0.6B sharer 21.91 vs 32.28. The swap control is part of training (a guard bounds harm from mismatched messages), so the near-receiver swap score is partly trained in. Sharer decodes a 368-token draft: latency 1.01x sharer alone, so no speed benefit over text. C2C is scored below the receiver alone in 29 of 35 settings.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, agents_max, pair, main_structure",
+      "quote": "Each model pair is trained separately, with both language models frozen (Appendix A).",
+      "line": 408
+     },
+     {
+      "claim": "pair",
+      "quote": "Evaluation settings. We evaluate under two protocols. In the Public protocol, sharer and receiver see the same question.",
+      "line": 410
+     }
+    ],
+    "remark": "One sharer and one receiver in every Draft-KV run. The four-agent LatentMAS chain in the paper is an audit of a prior method and is not coded."
+   }
   },
   {
    "key_bib": "feinashley2025mot",
@@ -2214,7 +3235,46 @@
      "line": 636
     }
    ],
-   "note": "Percent gains in the text are relative, not points (e.g. +10.95% is 5.97 points). Without latent exchange the system is below plain routing (58.06 vs RouterDC 58.54) but 3.5 points above the best single model, so much of that gain comes from routing. This is token-level fusion inside one decoder more than agent messaging."
+   "note": "Percent gains in the text are relative, not points (e.g. +10.95% is 5.97 points). Without latent exchange the system is below plain routing (58.06 vs RouterDC 58.54) but 3.5 points above the best single model, so much of that gain comes from routing. This is token-level fusion inside one decoder more than agent messaging.",
+   "team": {
+    "agents_main": 3,
+    "agents_max": 3,
+    "main_structure": "fan-in",
+    "structures": [
+     "fan-in"
+    ],
+    "varies_n": true,
+    "varies_n_result": "With top-K=3 routing, growing the expert pool from 1 to 2, 3, 4, 5, 6 and 7 LLMs raises average in-distribution accuracy from 45.20 to 50.45, 53.06, 54.11, 57.59, 58.46 and 60.53.",
+    "team_finding": "Dropping any one expert from the 7-expert pool at test time lowers average in-distribution accuracy from 60.53 to between 59.08 and 59.96.",
+    "quotes": [
+     {
+      "claim": "agents_main, agents_max",
+      "quote": "default MoT configuration employs Q = 8 stacks, top-K = 3 routed experts, shared latent dimension",
+      "line": 957
+     },
+     {
+      "claim": "main_structure fan-in",
+      "quote": "m). For the primary expert m∗ , cross-attention integrates the projected states from all active experts. We set queryℓ",
+      "line": 451
+     },
+     {
+      "claim": "main_structure fan-in",
+      "quote": "active experts contribute projected hidden states that the primary expert cross-attends to within interaction layers",
+      "line": 203
+     },
+     {
+      "claim": "varies_n",
+      "quote": "We study scaling by enabling subsets of the expert pool (1 to 7). Fig. 6c shows accuracy improves steadily with more experts, despite training once on the full pool. Top-K=3 routing remains effective beyond three experts",
+      "line": 761
+     },
+     {
+      "claim": "team_finding",
+      "quote": "Each row drops one expert from the 7-expert pool at test time, while using the same trained router.",
+      "line": 745
+     }
+    ],
+    "remark": "The number varied is the candidate pool (1-7); only the top K=3 experts run per query, so active experts are at most 3 and stay at 3 for pools of 3-7. Experts are routed models, not role-playing agents. Fan-in: 1 primary expert reads its peers."
+   }
   },
   {
    "key_bib": "zou2026recursivemas",
@@ -2279,7 +3339,48 @@
      "line": 1304
     }
    ],
-   "note": "The strong model alone wins in the distillation pattern; the paper presents this as a speed trade-off (1.5x faster). The sequential-pattern baselines are fine-tuned single agents, and it is not stated clearly whether the text loop received the same end-to-end training. Without a swap test the gain cannot be assigned to message content rather than to the trained links."
+   "note": "The strong model alone wins in the distillation pattern; the paper presents this as a speed trade-off (1.5x faster). The sequential-pattern baselines are fine-tuned single agents, and it is not stated clearly whether the text loop received the same end-to-end training. Without a swap test the gain cannot be assigned to message content rather than to the trained links.",
+   "team": {
+    "agents_main": 3,
+    "agents_max": 4,
+    "main_structure": "chain",
+    "structures": [
+     "chain",
+     "fan-in",
+     "two-way"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, main_structure chain",
+      "quote": "(i) Sequential Style, where we follow the chain-of-agents setting to assign three agents with complementary roles of Planner, Critic, and Solver and progressively decompose, judge, refine, and solve the problem",
+      "line": 204
+     },
+     {
+      "claim": "agents_max, fan-in",
+      "quote": "(ii) Mixture Style, where a mixture of domain-specialized agents (Math, Code, Science) reasons over the input problem in parallel, and their outputs are aggregated by a Summarizer agent to form the final answer",
+      "line": 206
+     },
+     {
+      "claim": "fan-in is latent",
+      "quote": "{Science Specialist Latent Thought Embeddings}. Given the latent information from all previous specialists, you should aggregate their reasoning and provide the final answer to the question",
+      "line": 1349
+     },
+     {
+      "claim": "two-way (last agent feeds the first again each round)",
+      "quote": "after the last agent 𝐴𝑁 completes latent thoughts generation, its latent outputs (representing the system’s latent answer to the input question) are passed back to the first agent 𝐴1 through the inner-outer RecursiveLink, thereby closing the recursive loop.",
+      "line": 291
+     },
+     {
+      "claim": "two-way (2-agent Deliberation Style)",
+      "quote": "(iv) Deliberation Style, where an inner-thinking Reflector is paired with a Tool-Caller that can invoke external tools (e.g., Python or search APIs).",
+      "line": 210
+     }
+    ],
+    "remark": "Every structure is a loop: the last agent's latents go back to the start for the next of r=1-3 rounds. The 2-agent styles (Distillation, Deliberation) are coded two-way for that reason; \"pair\" would fit a single round. In the 4-agent Mixture Style the three specialists' prompts also take latents \"from previous round\", which may amount to a broadcast back from the Summarizer, but the paper does not say so explicitly. Team sizes 2, 3 and 4 occur, but across different patterns and models, never as a comparison of N, so varies_n is false."
+   }
   },
   {
    "key_bib": "arxiv261032871",
@@ -2339,7 +3440,26 @@
      "line": 1100
     }
    ],
-   "note": "Receiver alone beats the text pipeline on MBPP+ (72.22 vs 71.16). Same-model StateBridge beats J-Comm on GPQA at both scales. In the cross-family test the J channel adds 4 of 198 over H and 2 over text, with no interval. Missing 8B-alone is a real gap because the sender may spend up to 32,768 latent steps, a cost the token reductions leave out."
+   "note": "Receiver alone beats the text pipeline on MBPP+ (72.22 vs 71.16). Same-model StateBridge beats J-Comm on GPQA at both scales. In the cross-family test the J channel adds 4 of 198 over H and 2 over text, with no interval. Missing 8B-alone is a real gap because the sender may spend up to 32,768 latent steps, a cost the token reductions leave out.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, agents_max, pair",
+      "quote": "The Sender performs continuous reasoning; the Receiver re- ceives a sequence of latent messages and generates the answer.",
+      "line": 177
+     }
+    ],
+    "remark": "Planner to Solver only. In ALFWorld the pair repeats each turn, but latents flow Sender to Receiver only."
+   }
   },
   {
    "key_bib": "arxiv260820927",
@@ -2399,7 +3519,36 @@
      "line": 500
     }
    ],
-   "note": "Added in January 2027, after PreLat (2612.02983) was found to list it as running a message control. Mentor and student are same-family models of different sizes (main pair Qwen3.5-27B to Qwen3.5-4B). The memory is refreshed every 16 generated tokens, so the mentor also reads the student output."
+   "note": "Added in January 2027, after PreLat (2612.02983) was found to list it as running a message control. Mentor and student are same-family models of different sizes (main pair Qwen3.5-27B to Qwen3.5-4B). The memory is refreshed every 16 generated tokens, so the mentor also reads the student output.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, main_structure pair",
+      "quote": "A frozen large mentor can guide a frozen small student",
+      "line": 64
+     },
+     {
+      "claim": "agents_max (all experiments use pairs)",
+      "quote": "It performs best on all eleven mentor–student pairs",
+      "line": 53
+     },
+     {
+      "claim": "repeated exchange",
+      "quote": "Every R generated tokens (⑥), the student sends its newest",
+      "line": 269
+     }
+    ],
+    "remark": "The mentor refreshes its latent memory every R tokens from text tokens the student sends back; latents flow mentor to student only, so coded pair, not two-way. Eleven mentor-student pairs are separate runs."
+   }
   },
   {
    "key_bib": "liu2026visionwormhole",
@@ -2464,7 +3613,63 @@
      "line": 1195
     }
    ],
-   "note": "Across Qwen3-VL-2B groups the team beats the standalone model by only 1.8 points while TextMAS is 1.4 points below it (Figure 7), so much of the gain over text is the text team being weak. Macro-average accuracy does not improve in one of six configurations; for Gemma/Qwen on 128 GSM8K questions VW 74.2 vs text 78.9. Roughly half or less of the gain over no message depends on the right question in the swap test (6 of 13; 10 of 21); no interval or test is reported. Text shows \"Published as a conference paper at ICLR 2027\"."
+   "note": "Across Qwen3-VL-2B groups the team beats the standalone model by only 1.8 points while TextMAS is 1.4 points below it (Figure 7), so much of the gain over text is the text team being weak. Macro-average accuracy does not improve in one of six configurations; for Gemma/Qwen on 128 GSM8K questions VW 74.2 vs text 78.9. Roughly half or less of the gain over no message depends on the right question in the swap test (6 of 13; 10 of 21); no interval or test is reported. Text shows \"Published as a conference paper at ICLR 2027\".",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 8,
+    "main_structure": "chain",
+    "structures": [
+     "chain",
+     "fan-in",
+     "pair"
+    ],
+    "varies_n": true,
+    "varies_n_result": "Extending the SmolVLM2/Gemma chain from 4 to 6 and 8 roles gives 87.5, 87.5 and 87.5% on GSM8K and 82.8, 87.5 and 84.4% on ARC-Challenge, while the speedup over text grows from 2.61x to 4.73x and 6.93x (GSM8K); the four-model pool goes from 4 to 6 roles with 68.8 to 73.4% on GSM8K and 78.1 to 79.7% on ARC-Challenge.",
+    "team_finding": "N backbones need N codecs and 2(N-1) affine maps, and going from 1 to 15 accumulated messages raises decoder time from 3.5 to 26 ms on Qwen while the receiver input stays at a fixed 64 positions (256 on Gemma).",
+    "quotes": [
+     {
+      "claim": "agents_main, main_structure chain",
+      "quote": "Planner, Critic, and Refiner execute in order, each appending one message to memory; the Judger generates the final answer after reading the accumulated messages.",
+      "line": 2530
+     },
+     {
+      "claim": "main experiments use this protocol",
+      "quote": "all main configurations use the sequential role protocol and context accumulation in Appendix C.3.",
+      "line": 1106
+     },
+     {
+      "claim": "fan-in",
+      "quote": "We also evaluate a parallel topology with three independent specialists and a final aggregator, using Gemma-3-4B and Qwen3-VL-8B-Thinking.",
+      "line": 2833
+     },
+     {
+      "claim": "pair",
+      "quote": "We evaluate Qwen-to-Gemma retrieval from key–value memories built from GSM8K question– answer pairs (Table 14). Qwen reads the target pair and 16 distractors. Gemma receives the message and query question",
+      "line": 2858
+     },
+     {
+      "claim": "agents_max, varies_n",
+      "quote": "We extend the sequential chain from four to six roles by adding a second critic and refiner round, in the two-model SmolVLM2/Gemma team and in the four-model pool, and to eight roles",
+      "line": 2999
+     },
+     {
+      "claim": "team_finding (translators)",
+      "quote": "N backbones need N codecs and 2(N − 1) affine maps",
+      "line": 2981
+     },
+     {
+      "claim": "team_finding (message cost)",
+      "quote": "The receiving model’s input length, and with it its memory and prefill cost, is the same for one message and for fifteen.",
+      "line": 3016
+     },
+     {
+      "claim": "team_finding (decoder time)",
+      "quote": "Decoder time 3.5 ms (M = 1) to 26 ms (M = 15) on Qwen and 3.4 ms to 26 ms on Gemma, about 1.6 ms per added message",
+      "line": 3022
+     }
+    ],
+    "remark": "Roles are counted as agents: the main teams have 4 roles on 2 (five configurations) or 4 (one configuration) backbones. Chain with cumulative memory, so the final role reads all three earlier messages. A 5-role, 5-model team is also run. The long-chain runs use 64 questions per benchmark."
+   }
   },
   {
    "key_bib": "wu2026sparsecoding",
@@ -2524,7 +3729,36 @@
      "line": 202
     }
    ],
-   "note": "Compression study of Vision Wormhole, not a new channel. With no receiver-alone or swap run, unchanged accuracy could also mean the receiver ignores the message. Dense accuracy is low for a 9B model (GSM8K 59.14, AIME 0%). The GPQA interval uses n=594, which is the number of messages (3 per question), not of questions."
+   "note": "Compression study of Vision Wormhole, not a new channel. With no receiver-alone or swap run, unchanged accuracy could also mean the receiver ignores the message. Dense accuracy is low for a 9B model (GSM8K 59.14, AIME 0%). The GPQA interval uses n=594, which is the number of messages (3 per question), not of questions.",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 4,
+    "main_structure": "chain",
+    "structures": [
+     "chain"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, main_structure (three sender roles)",
+      "quote": "Each benchmark question is processed by three sender roles—planner, critic, and refiner—and each role produces one Uref tensor.",
+      "line": 144
+     },
+     {
+      "claim": "the messages are consumed by a receiver",
+      "quote": "Table 2 shows task accuracy when the receiver consumes sparse reconstructions instead of dense messages.",
+      "line": 217
+     },
+     {
+      "claim": "one model pair",
+      "quote": "all experiments use one Qwen3.5-9B ↔ LFM2.5-VL-1.6B pair.",
+      "line": 296
+     }
+    ],
+    "remark": "AMBIGUOUS: the paper names three sender roles (planner, critic, refiner) and a receiver but never states the total or the wiring. 4 agents in a chain is inferred from the Vision Wormhole protocol it reuses; the paper's own text supports only three senders plus a receiver. Only one model pair (Qwen3.5-9B and LFM2.5-VL-1.6B) is used."
+   }
   },
   {
    "key_bib": "arxiv261037779",
@@ -2596,7 +3830,36 @@
    },
    "carrier": "KV cache",
    "method": "SelectKV; HyLaMAS",
-   "one_line": "SelectKV sends only the most relevant and novel new KV positions between agents; HyLaMAS also passes recurrent states so latent teams work with hybrid linear-attention models."
+   "one_line": "SelectKV sends only the most relevant and novel new KV positions between agents; HyLaMAS also passes recurrent states so latent teams work with hybrid linear-attention models.",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 4,
+    "main_structure": "chain",
+    "structures": [
+     "chain"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, main_structure chain",
+      "quote": "The latent protocols follow a sequential Planner–Critic–Refiner–Judger chain, with only the Judger decoding text.",
+      "line": 360
+     },
+     {
+      "claim": "agents_max",
+      "quote": "we repeated the evaluation using Qwen3.5-2B under the same four-agent, 40 latent-step protocol.",
+      "line": 876
+     },
+     {
+      "claim": "ablations use the same chain",
+      "quote": "All ablations use deterministic decoding, seed 42, and the sequential Planner–Critic–Refiner–Judger protocol.",
+      "line": 1009
+     }
+    ],
+    "remark": "Both methods (SelectKV, HyLaMAS) use the same 4-role chain with accumulated state. Longer chains are named only as future work."
+   }
   },
   {
    "key_bib": "arxiv260937017",
@@ -2668,7 +3931,36 @@
    },
    "carrier": "hidden state",
    "method": "LatCom",
-   "one_line": "A trained compressor jointly fuses the hidden-state trajectories of several senders into 64 soft tokens that are placed before the receiver's prompt."
+   "one_line": "A trained compressor jointly fuses the hidden-state trajectories of several senders into 64 soft tokens that are placed before the receiver's prompt.",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 9,
+    "main_structure": "fan-in",
+    "structures": [
+     "fan-in"
+    ],
+    "varies_n": true,
+    "varies_n_result": "With 3, 4, 6 and 8 senders and a fixed 64-slot budget, accuracy is 89.8, 90.0, 88.4 and 87.2 on GSM8K, 97.6, 97.6, 96.9 and 95.8 on ARC-Easy, and 92.8, 92.5, 91.3 and 90.6 on ARC-Challenge.",
+    "team_finding": "Compressing the three senders jointly into 64 slots beats compressing each sender separately and concatenating (InterLat, about 63 slots) by 1.9 points on Qwen3-4B and 1.77 points on Qwen3-8B.",
+    "quotes": [
+     {
+      "claim": "agents_main, main_structure fan-in",
+      "quote": "All methods are evaluated under a hierarchical multi-agent setting with three sender agents and one receiver agent.",
+      "line": 1991
+     },
+     {
+      "claim": "agents_max, varies_n",
+      "quote": "performance is stable from 3 to 4 senders and declines moderately with 6 or 8 senders. Even with 8 senders, the average drop on GSM8K, ARC-Easy, and ARCChallenge is only about 2.2 percentage points",
+      "line": 1040
+     },
+     {
+      "claim": "team_finding",
+      "quote": "InterLat, which independently compresses each sender before concatenating the compressed latents, LatCom improves average accuracy by 1.9 points on Qwen3-4B and 1.77 points on Qwen38B.",
+      "line": 588
+     }
+    ],
+    "remark": "Counts include the receiver: 3 senders + 1 in the main table, up to 8 senders + 1 in the sweep. The per-N values are labels extracted from Figure 8."
+   }
   },
   {
    "key_bib": "arxiv261023056",
@@ -2740,7 +4032,36 @@
    },
    "carrier": "KV cache",
    "method": "Thought Blocks",
-   "one_line": "A trained writer builds a fixed-size KV message in one forward pass, replacing the step-by-step latent rollout that the sender would otherwise run."
+   "one_line": "A trained writer builds a fixed-size KV message in one forward pass, replacing the step-by-step latent rollout that the sender would otherwise run.",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 4,
+    "main_structure": "chain",
+    "structures": [
+     "chain"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main",
+      "quote": "Thought Blocks reduce communication passes from 12 to 3 under our four-agent setup (75.0%)",
+      "line": 569
+     },
+     {
+      "claim": "agents_max",
+      "quote": "Our experiments use four agents per task. If a task requires more agents",
+      "line": 3711
+     },
+     {
+      "claim": "main_structure chain",
+      "quote": "We consider sequential collaboration among N language-model agents {Ai }N i=1 . Given a task q, each agent Ai receives a local textual input xi and, except for the first agent, an inter-agent message Mi−1 from its predecessor",
+      "line": 171
+     }
+    ],
+    "remark": "Roles are Planner, Critic, Refiner, Judger."
+   }
   },
   {
    "key_bib": "arxiv261121250",
@@ -2812,7 +4133,42 @@
    },
    "carrier": "embedding",
    "method": "Stream of Belief (SoB)",
-   "one_line": "Agents exchange and repeatedly revise blocks of probability-weighted token embeddings, then each decodes an answer and a majority vote decides."
+   "one_line": "Agents exchange and repeatedly revise blocks of probability-weighted token embeddings, then each decodes an answer and a majority vote decides.",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 16,
+    "main_structure": "all-to-all",
+    "structures": [
+     "all-to-all",
+     "two-way"
+    ],
+    "varies_n": true,
+    "varies_n_result": "Figure 9 tests N = 1, 2, 4, 8 and 16 agents on Qwen3-8B: from N=1 to N=16 accuracy rises from about 72 to 80 on MATH-500, 43.5 to 47 on GPQA-Diamond and 91 to 96 on BBH, while MedQA peaks near 76 at N=4 and falls to about 75 at N=16 (values read off the plot).",
+    "team_finding": "Adding agents helps only on some tasks: on MedQA accuracy peaks near 76 at N=4 and is about 75 at N=16 (read off Figure 9).",
+    "quotes": [
+     {
+      "claim": "agents_main",
+      "quote": "agents share the frozen base model and update synchronously.",
+      "line": 509
+     },
+     {
+      "claim": "main_structure all-to-all",
+      "quote": "Each agent updates its belief by incorporating the current beliefs of other agents alongside its own, enabling information to propagate across the system",
+      "line": 193
+     },
+     {
+      "claim": "agents_max, varies_n, two-way: axis label only, the values 1-16 are in the plot",
+      "quote": "Number of agents N",
+      "line": 2234
+     },
+     {
+      "claim": "varies_n, team_finding",
+      "quote": "increasing the number of agents yields taskdependent benefits, indicating that a larger population does not necessarily translate into stronger collective intelligence.",
+      "line": 2492
+     }
+    ],
+    "remark": "N = 1, 2, 4, 8, 16 was read from the Figure 9 image in the PDF (p. 12); the text file holds only the scattered axis labels, so no 8-word quote exists for agents_max=16 or for two-way (the N=2 case). Accuracies in the sweep are approximate and need the word \"about\". The final answer is a majority vote over texts, not an agent. The 3-agent debate and ThoughtComm runs are baselines."
+   }
   },
   {
    "key_bib": "arxiv261016165",
@@ -2884,7 +4240,26 @@
    },
    "carrier": "KV cache",
    "method": "CacheFuse",
-   "one_line": "Linearly interpolates the KV caches that two same-shape models of different size compute for the same prompt, with one scalar weight and no training."
+   "one_line": "Linearly interpolates the KV caches that two same-shape models of different size compute for the same prompt, with one scalar weight and no training.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, agents_max, pair",
+      "quote": "a sharer model’s KV cache is directly transferred to a receiver model to decode, without any text exchange.",
+      "line": 192
+     }
+    ],
+    "remark": ""
+   }
   },
   {
    "key_bib": "arxiv261111761",
@@ -2956,7 +4331,31 @@
    },
    "carrier": "KV cache",
    "method": "BridgeKV",
-   "one_line": "A large model prefills the prompt and a trained stitching module maps its KV cache into a small model, which then generates the answer."
+   "one_line": "A large model prefills the prompt and a trained stitching module maps its KV cache into a small model, which then generates the answer.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, main_structure pair",
+      "quote": "We propose BridgeKV, which uses a larger model for prefill and a smaller model of the same family for decoding.",
+      "line": 12
+     },
+     {
+      "claim": "agents_max",
+      "quote": "In each pair, the first model denotes the larger prefill anchor and the second model denotes the smaller decode anchor",
+      "line": 817
+     }
+    ],
+    "remark": "Prefill model to decode model for one request, not agents with roles. The serving simulator models machine pools and request load; those are not agents."
+   }
   },
   {
    "key_bib": "arxiv260936159",
@@ -3028,7 +4427,41 @@
    },
    "carrier": "hidden state",
    "method": "REST",
-   "one_line": "Adds four losses on the transferred hidden-state thought, beside the answer loss, when training the links of a recursive latent multi-agent system."
+   "one_line": "Adds four losses on the transferred hidden-state thought, beside the answer loss, when training the links of a recursive latent multi-agent system.",
+   "team": {
+    "agents_main": 3,
+    "agents_max": 3,
+    "main_structure": "chain",
+    "structures": [
+     "chain"
+    ],
+    "varies_n": true,
+    "varies_n_result": "Averaged over all REST configurations, the gain over CE-only training is +3.5 points with the 3-agent system and +3.3 points with a single agent recurring on its own states (best configurations +7.5 and +6.5).",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main, agents_max, main_structure chain",
+      "quote": "The system chains a planner A1 , a refiner A2 and a solver A3 (Figure 2, Table 1). The planner proposes an approach to the question, the refiner revises that approach, and the solver produces the answer.",
+      "line": 357
+     },
+     {
+      "claim": "loop over rounds",
+      "quote": "Once the solver finishes, its thought returns to the planner and the chain repeats for a further round",
+      "line": 366
+     },
+     {
+      "claim": "varies_n (multi-agent)",
+      "quote": "Averaged over all REST configurations, it improves accuracy over CE only by +3.5",
+      "line": 306
+     },
+     {
+      "claim": "varies_n (multi- and single-agent)",
+      "quote": "points in the multi-agent setting and +3.3 in the single-agent setting, under a matched training budget, the same training data, and the same latent budget. The best configurations reach +7.5 and +6.5 points, respectively.",
+      "line": 311
+     }
+    ],
+    "remark": "varies_n is a JUDGEMENT CALL: only N=1 (self-loop, no communication between agents) and N=3 are reported, so there is no sweep over team sizes; set it to false if N=1 should not count. The chain loops back to the planner for up to 3 rounds. The claim that loss compounds per hop is a theoretical argument without a per-hop accuracy number, so team_finding is empty."
+   }
   }
  ],
  "computation": [
@@ -3106,7 +4539,37 @@
      "line": 1030
     }
    ],
-   "note": "Quality versus full prefill is given only as plots. The sender is deliberately the weaker model, so the setting tests whether a worse model's cache can replace the receiver's own prefill, not whether the sender helps. Agentic use is one case study."
+   "note": "Quality versus full prefill is given only as plots. The sender is deliberately the weaker model, so the setting tests whether a worse model's cache can replace the receiver's own prefill, not whether the sender helps. Agentic use is one case study.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair",
+     "two-way"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "Models: We evaluate DroidSpeak on eight pairs of models",
+      "line": 591
+     },
+     {
+      "claim": "agents_max (coder + tester case study)",
+      "quote": "of two agents, a coder using evolcode model and a tester us-",
+      "line": 957
+     },
+     {
+      "claim": "two-way",
+      "quote": "ments to the coder agent for the next round’s modification.",
+      "line": 967
+     }
+    ],
+    "remark": "Main results are 8 sender-to-receiver model pairs. two-way applies only to the MetaGPT coder/tester case study (tester comments go back to the coder for the next round); the paper does not state separately that cache is reused in both directions. The A/B two-receiver figure is a timing illustration, not an experiment."
+   }
   },
   {
    "key_bib": "ye2025kvcomm",
@@ -3187,7 +4650,52 @@
      "line": 1972
     }
    ],
-   "note": "The text says AIME accuracy is \"comparable\" but Table A.2 shows it falling to about half of full prefill; the authors blame a shorter decoding budget. HumanEval at 2 agents also drops 86.3 to 81.4. Conversely MMLU at 2 agents is 64.7 vs 47.1 for recomputation, attributed to prompt failures of the baseline. Anchor memory reaches 95.1 GB in the 4K-token test, with 1260+ ms offloading."
+   "note": "The text says AIME accuracy is \"comparable\" but Table A.2 shows it falling to about half of full prefill; the authors blame a shorter decoding budget. HumanEval at 2 agents also drops 86.3 to 81.4. Conversely MMLU at 2 agents is 64.7 vs 47.1 for recomputation, attributed to prompt failures of the baseline. Anchor memory reaches 95.1 GB in the 4K-token test, with 1260+ ms offloading.",
+   "team": {
+    "agents_main": 5,
+    "agents_max": 5,
+    "main_structure": "chain",
+    "structures": [
+     "chain",
+     "fan-in"
+    ],
+    "varies_n": true,
+    "varies_n_result": "With 2/3/4/5 agents KVCOMM scores 81.5/81.7/80.6/79.6% on GSM8K, 64.7/68.6/68.0/69.9% on MMLU and 81.4/83.2/83.2/83.2% on HumanEval.",
+    "team_finding": "From two to five agents the reuse rate falls from 79.6% to 71.0% on GSM8K, 74.5% to 67.6% on MMLU and 87.6% to 77.8% on HumanEval, while TTFT speedup grows along the sequence from 1.11x at agent 1 to 7.82x at agent 5.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure and agents_max",
+      "quote": "for programming tasks. We evaluate performance across scenarios ranging from two to five agents.",
+      "line": 727
+     },
+     {
+      "claim": "chain: fully connected to predecessors within one turn",
+      "quote": "The distribution of anchors in a four-agent system on GSM8K, with each agent fully connected to its predecessors within a single conversational turn.",
+      "line": 2330
+     },
+     {
+      "claim": "fan-in: an agent takes the outputs of two others",
+      "quote": "Suppose an agent is assigned a unique agent id as xxx, and is succeeded to the other two agents, whose agent id are yyy and zzz respectively, the naming rule of the placeholders in Agent xxx’s",
+      "line": 1462
+     },
+     {
+      "claim": "varies_n",
+      "quote": "For GSM8K math reasoning, KVCOMM’s accuracy remains stable, only declining by 1.9% (81.5%→79.6%) from two to five agents, maintaining within ±2% of the original baseline. In",
+      "line": 776
+     },
+     {
+      "claim": "team_finding (reuse rate)",
+      "quote": "KVCOMM adaptively determines KV-cache reuse, consistently achieving high reuse rates (70%–87.6%). This rate naturally declines as agent number increases due to more diverse contexts, but KVCOMM still effectively identifies",
+      "line": 785
+     },
+     {
+      "claim": "team_finding (speedup)",
+      "quote": "Subsequent agents reduce prefilling dramatically to 26.9–38.6 ms via KVCOMM, achieving up to 7.82× speedup (Agent 5).",
+      "line": 796
+     }
+    ],
+    "remark": "Main table covers 2 to 5 agents; 5 is its largest and the abstract headline setting. Paper says \"fully-connected\", but this is a directed graph in which each agent reads all predecessors within one turn, so coded chain (each later agent also merges several caches, hence fan-in), not all-to-all; Sec. 6.1 leaves debate-style benchmarks to future work. MATH500/AIME appendix uses 2 to 4 agents."
+   }
   },
   {
    "key_bib": "jeon2026lragent",
@@ -3263,7 +4771,41 @@
      "line": 1463
     }
    ],
-   "note": "On the real benchmark the gain over recomputation is small (E2E 12.28 to 11.96 s; TTFT 1.03 to 0.77 s), unlike the 4.44x from the emulated trace. Naive FullShared is slower end to end than recomputation on LLaMA (17.69 vs 12.28 s) because lower accuracy lengthens trajectories."
+   "note": "On the real benchmark the gain over recomputation is small (E2E 12.28 to 11.96 s; TTFT 1.03 to 0.77 s), unlike the 4.44x from the emulated trace. Naive FullShared is slower end to end than recomputation on LLaMA (17.69 vs 12.28 s) because lower accuracy lengthens trajectories.",
+   "team": {
+    "agents_main": 3,
+    "agents_max": 3,
+    "main_structure": "chain",
+    "structures": [
+     "chain"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "For three agents on the longest trace reported (132.0k tokens), sharing the base and low-rank caches uses 32.37 GB against 64.34 GB when each agent keeps its own cache.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure and agents_max",
+      "quote": "We fine- tune three role-specific agents, plan, action, and reflect. The",
+      "line": 564
+     },
+     {
+      "claim": "chain: predefined order over one accumulated trajectory",
+      "quote": "The highlighted parts indicate agent-generated outputs, where agents execute in a predefined order (plan-plan-action). The plan agent first produces reasoning and selects a tool, then the action agent generates the tool arguments. If the selected tool",
+      "line": 1250
+     },
+     {
+      "claim": "team_finding (setting)",
+      "quote": "Since KV cache sharing methods typically maintain a single shared KV cache for three agents and recompute and overwrite it when needed, their memory usage is similar within 1 GB difference overall.",
+      "line": 1571
+     },
+     {
+      "claim": "team_finding (numbers)",
+      "quote": "66.4k 39.84 23.61 24.12 23.99 23.74 132.0k 64.34 32.11 33.12 32.87 32.37",
+      "line": 1591
+     }
+    ],
+    "remark": "Plan, action and reflect agents take turns over one shared cumulative cache; reflect can return control to plan, so the chain loops. The debate-style pair in App. A.5 is only a cache-similarity measurement, not a method run. N-agent cost formulas are analytical; only N=3 is run. The memory quote is two table rows (columns: length, Non-Shared, FullShared, DroidSpeak, BaseShared, BaseLRShared)."
+   }
   },
   {
    "key_bib": "bian2026tokendance",
@@ -3334,7 +4876,51 @@
      "line": 947
     }
    ],
-   "note": "Fidelity loss is attributed wholly to the CacheBlend backend and no answer-quality metric is given. The 1.9x prefill figure is against CacheBlend, not recomputation."
+   "note": "Fidelity loss is attributed wholly to the CacheBlend backend and no answer-quality metric is given. The 1.9x prefill figure is against CacheBlend, not recomputation.",
+   "team": {
+    "agents_main": 10,
+    "agents_max": 20,
+    "main_structure": "all-to-all",
+    "structures": [
+     "all-to-all"
+    ],
+    "varies_n": true,
+    "varies_n_result": "Collective reuse over serial reuse at QPS 1 gives speedups of 1.17x, 1.31x, 2.57x, 1.61x and 1.73x for 3, 5, 10, 15 and 20 agents.",
+    "team_finding": "The reuse speedup peaks at 2.57x with 10 agents and drops to 1.61x and 1.73x with 15 and 20 agents as scheduling overhead grows; storing 10 agents' caches costs about 1.8 full caches instead of 10 on the 7B model.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "For each system, we sweep the number of agents from 1 to 10 and the offered QPS from 1 to 16, recording round latency at each operating point. From",
+      "line": 696
+     },
+     {
+      "claim": "all-to-all",
+      "quote": "Multi-agent LLM applications organize execution in synchro- nized rounds where a central scheduler gathers outputs from all agents and redistributes the combined context. This All-",
+      "line": 28
+     },
+     {
+      "claim": "agents_max",
+      "quote": "We replay a single GenerativeAgents round while varying the number of agents (3, 5, 10, 15, and 20) and the offered QPS (1, 2, 4, 8, 12, and 16). All agents share the same set",
+      "line": 756
+     },
+     {
+      "claim": "varies_n",
+      "quote": "At low QPS, larger groups benefit more from amortization: the 10-agent configuration reaches 2.57× and the 5-agent configuration reaches 1.31× at 𝑄𝑃𝑆 = 1, while the 3-agent configuration achieves a more modest 1.17×. The 15-agent and 20-agent configurations",
+      "line": 767
+     },
+     {
+      "claim": "team_finding (overhead)",
+      "quote": "The 15-agent and 20-agent configurations reach 1.61× and 1.73× at 𝑄𝑃𝑆 = 1 respectively; beyond 10 agents, scheduling overhead grows and partially offsets the per-request amortization gain.",
+      "line": 771
+     },
+     {
+      "claim": "team_finding (storage)",
+      "quote": "For 𝑁 = 10 agents on the 7B model (𝑅 = 11.2), this is 1 + 9/11.2 ≈ 1.8 full caches instead of 10, a 5.6× re- duction in KV Cache memory.",
+      "line": 853
+     }
+    ],
+    "remark": "Serving traces replayed from GenerativeAgents and AgentSociety. Main scaling result sweeps 1 to 10 agents; 20 is only in the single-round reuse microbenchmark. The 1.8-cache figure is computed from the measured 11.2x compression. Paper calls the structure All-Gather via a central scheduler."
+   }
   },
   {
    "key_bib": "geng2026relaycaching",
@@ -3410,7 +4996,52 @@
      "line": 745
     }
    ],
-   "note": "Quality (Llama-3.1-8B, Qwen2.5-Coder-7B) and speed (Qwen3-0.6B, synthetic padded AIME) come from different models and workloads. Its CacheBlend result on HumanEval (82.6-85.7) contradicts KVCOMM's report of 21-33 for the same method, dataset and model family. The 9.2x figure is for the longest 12K-token setting."
+   "note": "Quality (Llama-3.1-8B, Qwen2.5-Coder-7B) and speed (Qwen3-0.6B, synthetic padded AIME) come from different models and workloads. Its CacheBlend result on HumanEval (82.6-85.7) contradicts KVCOMM's report of 21-33 for the same method, dataset and model family. The 9.2x figure is for the longest 12K-token setting.",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 5,
+    "main_structure": "chain",
+    "structures": [
+     "chain",
+     "fan-in"
+    ],
+    "varies_n": true,
+    "varies_n_result": "With 2/3/4 agents RelayCaching scores 84.84/85.50/85.17% on GSM8K, 69.28/71.90/67.97% on MMLU and 82.61/85.09/87.58% on HumanEval.",
+    "team_finding": "From Agent 2 to Agent 5 per-agent TTFT grows from 40.6 to 104.8 ms, against 85.2 to 493.9 ms for full prefill, so the speedup rises from 2.10x to 4.71x.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure (4-agent chain)",
+      "quote": "Evaluated in a 4-agent chain structure where agents sequentially verify and refine mathematical reasoning steps.",
+      "line": 1500
+     },
+     {
+      "claim": "agents_main/main_structure (columns of Table 1)",
+      "quote": "RelayCaching consistently maintains performance comparable to the Full-prefill. Columns indicate the number of agents in the workflow.",
+      "line": 722
+     },
+     {
+      "claim": "fan-in: each agent reads all earlier outputs",
+      "quote": "We utilize a homogeneous agent structure configured to form a strict cumulative context chain. The system prompt is set to empty. Agent i receives a user prompt consisting of the direct concatenation without separators: {user question}{output agent 0}...{output agent (i-1)}.",
+      "line": 1632
+     },
+     {
+      "claim": "agents_max",
+      "quote": "As context accumulates from Agent 2 to Agent 5, full prefill latency increases from 85.2 ms to 493.9 ms (5.8×)",
+      "line": 777
+     },
+     {
+      "claim": "varies_n",
+      "quote": "KVComm 84.23 82.34 84.91 RelayCaching 84.84 85.50 85.17",
+      "line": 733
+     },
+     {
+      "claim": "team_finding",
+      "quote": "In contrast, RelayCaching’s latency grows from 40.6 ms to only 104.8 ms (2.6×), achieving a 4.71× speedup at Agent 5. The breakdown reveals favorable scal-",
+      "line": 780
+     }
+    ],
+    "remark": "Main accuracy table covers 2 to 4 agents; 5 appears only in the latency breakdown. Text says \"fully connected\" following KVCOMM, but App. B.4-B.5 describe sequential chains with cumulative context. App. B.5 lists longer role sequences (five agents plus a decision node) for MMLU and HumanEval, yet no result with more than 4 is tabulated there. The varies_n quote is two GSM8K table rows."
+   }
   },
   {
    "key_bib": "shkolnikov2026agentmemory",
@@ -3481,7 +5112,34 @@
      "line": 499
     }
    ],
-   "note": "Group fit: this persists each agent's own cache with strict per-agent isolation; nothing is transferred between agents. The paper states the contribution is speed, not accuracy."
+   "note": "Group fit: this persists each agent's own cache with strict per-agent isolation; nothing is transferred between agents. The paper states the contribution is speed, not accuracy.",
+   "team": {
+    "agents_main": null,
+    "agents_max": null,
+    "main_structure": null,
+    "structures": [],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "no cache shared between agents (not applicable)",
+      "quote": "Multiple agents maintain isolated KV caches in a persistent block pool. The Q4",
+      "line": 170
+     },
+     {
+      "claim": "workload size, not exchange",
+      "quote": "with 4 agents (3 permanent, 1 ephemeral) and 25 total conversational turns.",
+      "line": 468
+     },
+     {
+      "claim": "workload size, not exchange",
+      "quote": "We tested a Wikipedia routing benchmark with 10 expert agents, each primed with a 2–4K token article on a statistics topic (Bayesian inference, regression analysis, hypothesis testing, etc.).",
+      "line": 478
+     }
+    ],
+    "remark": "Not applicable: each agent persists and reloads its OWN cache; no cache passes between agents. Workloads run with the system have 4 agents (5-phase prisoner's dilemma) and 10 routed experts; batching serves 2 agents at once. Capacity figures (12 vs 3 agents at 8K) are memory-fit counts."
+   }
   },
   {
    "key_bib": "honavar2026qkvshare",
@@ -3552,7 +5210,41 @@
      "line": 255
     }
    ],
-   "note": "Latency is measured with uniform Q4, not the proposed adaptive method, and against a baseline in another runtime. At 2 hops the proposed method is below FP16 share; topology-aware allocation is tied with uniform Q4 (net -1). Plain FP16 cache copy (21.7-26.5 ms) is much faster than the proposed path. Nominal 8K is about 3,877 tokens."
+   "note": "Latency is measured with uniform Q4, not the proposed adaptive method, and against a baseline in another runtime. At 2 hops the proposed method is below FP16 share; topology-aware allocation is tied with uniform Q4 (net -1). Plain FP16 cache copy (21.7-26.5 ms) is much faster than the proposed path. Nominal 8K is about 3,877 tokens.",
+   "team": {
+    "agents_main": 5,
+    "agents_max": 5,
+    "main_structure": "chain",
+    "structures": [
+     "chain"
+    ],
+    "varies_n": true,
+    "varies_n_result": "On 150 GSM8K problems topology-aware Q8 scores 76.00/79.33/82.00/82.67% and topology-aware Q4 78.67/80.67/77.33/72.00% at 2/3/4/5 hops.",
+    "team_finding": "Over 2 to 5 hops uniform Q8 falls from 82.67% to 71.33% and FP16 sharing from 81.33% to 72.67%, while topology-aware Q8 reaches 82.67% at 5 hops; the authors say error accumulates but not monotonically.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure and agents_max",
+      "quote": "We report quantitative results on sequential chains only: E1 spans 2-5 agent hops on GSM8K,",
+      "line": 215
+     },
+     {
+      "claim": "varies_n",
+      "quote": "E1 studies how accuracy changes when caches are handed across 2-5 agent hops. Table 2 reports the full 150-problem GSM8K results for FP16 sharing, uniform quantization, and the two adaptive controllers",
+      "line": 242
+     },
+     {
+      "claim": "team_finding",
+      "quote": "Second, the clearest adaptive signal in the current results is at approximately 8 bits: adaptive_topology_q8 reaches 82.67% at 5 hops versus 71.33% for uniform_q8, although it does not consistently beat the local-only adaptive controller.",
+      "line": 257
+     },
+     {
+      "claim": "team_finding (accumulation)",
+      "quote": "The multi-hop GSM8K results show that quantization error does accumulate, but not monotonically and not equally across budgets.",
+      "line": 312
+     }
+    ],
+    "remark": "Paper counts \"2-5 agent hops\" and never says whether 5 hops means 5 agents or 5 handoffs (6 agents); coded as 5. Shortest setting (2 hops) may be a single pair, and E3 is a single handoff. Adaptive rows and baselines use different runtimes, so the authors call E1 directional. Prototype results."
+   }
   },
   {
    "key_bib": "sarker2026aaflow",
@@ -3628,7 +5320,46 @@
      "line": 1197
     }
    ],
-   "note": "Headline gains come from an analytical cost model. In the appendix, live vLLM and SGLang servers have higher throughput than AAFLOW+ (704.08 vs 280.30 tok/s on vLLM, Mistral)."
+   "note": "Headline gains come from an analytical cost model. In the appendix, live vLLM and SGLang servers have higher throughput than AAFLOW+ (704.08 vs 280.30 tok/s on vLLM, Mistral).",
+   "team": {
+    "agents_main": 16,
+    "agents_max": 16,
+    "main_structure": "broadcast",
+    "structures": [
+     "broadcast"
+    ],
+    "varies_n": true,
+    "varies_n_result": "Modeled aggregate compute cost on Mistral is 30.700/30.700/58.371/113.714/224.399 s for 1/2/4/8/16 agents.",
+    "team_finding": "At 16 agents on Mistral the modeled aggregate cost is 224.399 s, against 2716.109 s for dense prefill and 1704.865 s for SGLang prefix caching.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure and agents_max",
+      "quote": "Table 2: Experiment-1: Mean TTFT reduction and Through- put with variation context grid and fixed 16 agents.",
+      "line": 842
+     },
+     {
+      "claim": "broadcast",
+      "quote": "A single root context is processed once, and𝑘 downstream agents evaluate different reasoning paths using the same prefix.",
+      "line": 779
+     },
+     {
+      "claim": "varies_n",
+      "quote": "Mistral grows from 30.700s at 1–2 agents to 224.399s at 16 agents.",
+      "line": 941
+     },
+     {
+      "claim": "team_finding",
+      "quote": "The dense baseline is much worse: at 16 agents, the dense to- tal aggregated compute cost is 2716.109 for Mistral.",
+      "line": 947
+     },
+     {
+      "claim": "remark: modeled cost",
+      "quote": "To evaluate multi-agent scaling, we extrapolate aggregate multi- agent compute time using an analytical cost model parameterized by empirical microbenchmarks gathered on our GPU cluster. In text-",
+      "line": 923
+     }
+    ],
+    "remark": "Agent-scaling numbers are EXTRAPOLATED with an analytical cost model from microbenchmarks, not a live 16-agent run; prompts are synthetic and no task accuracy is given. One materialized prefix is forked to k agents. Experiment 1 also uses branch factor 8 on top of 16 agents. The topology ends in a merge, but restricted KV merge is not evaluated separately, so fan-in is not listed. Debate/RAG are named as workloads without separate results."
+   }
   },
   {
    "key_bib": "zhang2026cachescout",
@@ -3694,7 +5425,29 @@
      "line": 1102
     }
    ],
-   "note": "Group fit: this is eviction/prefetch policy for each agent's own prefix cache, not cache transfer between agents. All comparisons are against other caching policies."
+   "note": "Group fit: this is eviction/prefetch policy for each agent's own prefix cache, not cache transfer between agents. All comparisons are against other caching policies.",
+   "team": {
+    "agents_main": null,
+    "agents_max": null,
+    "main_structure": null,
+    "structures": [],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "each agent reuses its own context",
+      "quote": "Different agents have different prompts, even within one task, so each needs its own context kept.",
+      "line": 236
+     },
+     {
+      "claim": "workload size, not exchange",
+      "quote": "uses a fixed agent team of Planner, Architect, Coder, Tester, Reviewer, and Documenter agents sharing a conver-",
+      "line": 771
+     }
+    ],
+    "remark": "Not applicable on a strict reading: cache policy that keeps each agent's OWN prefix until it returns; no cache is passed between agents. Blocks common to several agents (e.g. a system prompt) are scored jointly, but no cross-agent reuse is measured. Largest fixed team in a workload is 6 (HumanEval group chat); the SWE-bench setup has a lead agent and dynamically created workers, number not stated. Load is varied in tasks/s, not agents."
+   }
   },
   {
    "key_bib": "lee2026edgehandover",
@@ -3760,7 +5513,24 @@
      "line": 618
     }
    ],
-   "note": "Group fit: handover of one user's session between identical servers, not agents. Pure simulation with no LLM run. Cache transfer alone loses to recomputation when many users share the backhaul."
+   "note": "Group fit: handover of one user's session between identical servers, not agents. Pure simulation with no LLM run. Cache transfer alone loses to recomputation when many users share the backhaul.",
+   "team": {
+    "agents_main": null,
+    "agents_max": null,
+    "main_structure": null,
+    "structures": [],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "users, not agents",
+      "quote": "We consider a multi-UE HO scenario with K = 4 UEs. For",
+      "line": 549
+     }
+    ],
+    "remark": "Not applicable: one LLM session's cache moves from source to target base station (same model). K = 4 UEs by default, swept up to 12, are mobile users sharing the backhaul, not agents."
+   }
   },
   {
    "key_bib": "kim2026impactho",
@@ -3831,7 +5601,24 @@
      "line": 1037
     }
    ],
-   "note": "Group fit: mobility handover, not agents. The proposed latency is time to 99% of full accuracy, while baselines are timed to full restoration, so the latency targets differ."
+   "note": "Group fit: mobility handover, not agents. The proposed latency is time to 99% of full accuracy, while baselines are timed to full restoration, so the latency targets differ.",
+   "team": {
+    "agents_main": null,
+    "agents_max": null,
+    "main_structure": null,
+    "structures": [],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "users, not agents",
+      "quote": "Handover events arrive according to a Poisson process with mean rate ρ (users per second). Upon",
+      "line": 784
+     }
+    ],
+    "remark": "Not applicable: each user's cache moves from source to target edge node (same model). Concurrent users (1 to 8 handovers/s) compete for bandwidth and are not agents."
+   }
   },
   {
    "key_bib": "arxiv260212029",
@@ -3909,7 +5696,31 @@
      "line": 1444
     }
    ],
-   "note": "Most of the serving gain comes from pooling prefill workers, not from sharing caches: pooling gives +84% throughput and reuse a further 20%. Gains persist with only 0.2% prefix overlap. Accuracy is measured on single-turn benchmarks, never on the multi-agent workflows used for speed. Each decoder must be fine-tuned (12.1 GPU-hours for three)."
+   "note": "Most of the serving gain comes from pooling prefill workers, not from sharing caches: pooling gives +84% throughput and reuse a further 20%. Gains persist with only 0.2% prefix overlap. Accuracy is measured on single-turn benchmarks, never on the multi-agent workflows used for speed. Each decoder must be fine-tuned (12.1 GPU-hours for three).",
+   "team": {
+    "agents_main": 4,
+    "agents_max": 4,
+    "main_structure": "chain",
+    "structures": [
+     "chain"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure and agents_max",
+      "quote": "We evaluate PrefillShare in a four-agent, multi-turn serving scenario where agents are invoked sequentially over a largely shared prefix, creating frequent model switches and opportunities for prefill reuse.",
+      "line": 467
+     },
+     {
+      "claim": "chain: shared growing session context",
+      "quote": "the swarm workload lets each agent randomly hand off the request to another agent after completing its task segment, while preserving a shared and growing session context across agents.",
+      "line": 1419
+     }
+    ],
+    "remark": "Four specialized models take turns (round-robin for four rounds, or random handoff) over one growing session context, so the chain loops; coded as cumulative shared memory. Cache comes from a shared frozen prefill module, not from one agent's own generation. The orchestrator + 3 specialists workload also has 4 agents, but only 0.2% of the prefix is reusable across roles, so its gain is pooling, not exchange, and its structure is not listed. The 70B run uses 2 models. Sessions/s and concurrent sessions are load."
+   }
   },
   {
    "key_bib": "arxiv261223532",
@@ -3987,7 +5798,36 @@
      "line": 378
     }
    ],
-   "note": "Group fit: cache placement and scheduling inside one server; agents never exchange a latent message, they only hit a common prefix. Prefill only, with decode emulated at 100 tokens/s. The LMCache baseline is an emulation. On H200 throughput is similar to LMCache and p95 TTFT only 11% lower."
+   "note": "Group fit: cache placement and scheduling inside one server; agents never exchange a latent message, they only hit a common prefix. Prefill only, with decode emulated at 100 tokens/s. The LMCache baseline is an emulation. On H200 throughput is similar to LMCache and p95 TTFT only 11% lower.",
+   "team": {
+    "agents_main": null,
+    "agents_max": null,
+    "main_structure": "broadcast",
+    "structures": [
+     "broadcast"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "Discovering the prefix shared among subagents lets CoKV prefill 47.3% fewer tokens than HiCache for the initial subagent requests.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure: parent context/prefix reused by several subagents",
+      "quote": "Forks inherit the parent context by construction, while subagents that start fresh context begin with the same tool schemas, agent and environment instructions, project rules,",
+      "line": 372
+     },
+     {
+      "claim": "broadcast workload is replayed",
+      "quote": "AgentX preserves subagent launches and joins, allowing sibling subagents to run concurrently and parents to wait for their children.",
+      "line": 997
+     },
+     {
+      "claim": "team_finding",
+      "quote": "CoKV discovers the shared prefix among subagents and thus pre-fills 47.3% fewer tokens than HiCache for the initial subagent requests. Because each subagent waits for a response before issuing its next turn, faster",
+      "line": 1463
+     }
+    ],
+    "remark": "Number of subagents per session is not stated, so counts are null. Counts in the paper are load: up to 192 concurrent TraceLab sessions, and 163 subagents pooled over the footprint replay; the 8 DP ranks are GPUs. Broadcast holds only for the AgentX trace; the other main workload (TraceLab) is multi-turn reuse within a session. Sharing is prefix caching, not a message between agents."
+   }
   },
   {
    "key_bib": "arxiv260316104",
@@ -4065,7 +5905,47 @@
      "line": 1521
     }
    ],
-   "note": "Group fit: workflow scheduling over ordinary prefix caching, not a cache message between agents. Most of the gain is not from KV reuse: pre-warmed KV contributes 3.55%, and some gain comes from removing duplicate calls and caching outputs. With Qwen3-14B naive vLLM has a slightly higher hit rate than Helium."
+   "note": "Group fit: workflow scheduling over ordinary prefix caching, not a cache message between agents. Most of the gain is not from KV reuse: pre-warmed KV contributes 3.55%, and some gain comes from removing duplicate calls and caching outputs. With Qwen3-14B naive vLLM has a slightly higher hit rate than Helium.",
+   "team": {
+    "agents_main": 19,
+    "agents_max": 19,
+    "main_structure": "fan-in",
+    "structures": [
+     "fan-in",
+     "all-to-all"
+    ],
+    "varies_n": true,
+    "varies_n_result": "The number of parallel trader branches in the Trading workflow is varied from 4 to 16 and Helium stays faster than LangGraph throughout; exact latencies are only in the figure.",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure and agents_max",
+      "quote": "In total, the workflow consists of 19 agents, broken down into 88 LLM operators.",
+      "line": 1357
+     },
+     {
+      "claim": "fan-in",
+      "quote": "This workflow consists of multiple expert agents that concurrently process input contexts and questions, followed by a summarizer agent that aggregates the experts’ outputs to produce the final answer.",
+      "line": 998
+     },
+     {
+      "claim": "all-to-all (debate)",
+      "quote": "3 agents with distinct roles, 2 rounds of debate",
+      "line": 1085
+     },
+     {
+      "claim": "varies_n",
+      "quote": "we scale the number of parallel branches in the decision stage from 4 to 16 (Figure 8b). Helium consistently maintains its performance advantage across all configurations",
+      "line": 1733
+     },
+     {
+      "claim": "cache reuse across agents",
+      "quote": "the Trading workflow exhibits more prefix sharing across operators (e.g., system prompts shared across agents) than",
+      "line": 2804
+     }
+    ],
+    "remark": "AMBIGUOUS, check before printing. Agents pass TEXT along the workflow edges; what is reused is the KV cache of common prompt prefixes across LLM calls. Structures describe the workflow, not a latent channel; if the table needs state to travel along the edges, set counts and structures to null. 19 agents (88 LLM calls) is the end-to-end Trading workflow, which mixes parallel, debate and map-reduce stages; primitive workflows are smaller (14 experts + summarizer; 3 debaters for 2 rounds; 1 expert + 2 critics; 7 experts + writer). 16 branches would imply more than 19 agents, but no total is stated."
+   }
   },
   {
    "key_bib": "arxiv251217914",
@@ -4138,7 +6018,31 @@
    },
    "carrier": "KV cache",
    "method": "Q-KVComm",
-   "one_line": "Sends selected layers of the sender's KV cache, quantized to 4-8 bits per layer and calibrated across models, together with a short text list of extracted facts."
+   "one_line": "Sends selected layers of the sender's KV cache, quantized to 4-8 bits per layer and calibrated across models, together with a short text list of extracted facts.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure and agents_max",
+      "quote": "The serialized payload, along with extracted facts, is transmitted to the receiver.",
+      "line": 395
+     },
+     {
+      "claim": "models used",
+      "quote": "We evaluate Q-KVComm using TinyLlama-1.1B-Chat-v1.0 and Qwen2.5-1.5B-Instruct models, representing compact yet capable LLMs suitable for multi-agent deployments.",
+      "line": 413
+     }
+    ],
+    "remark": "Experiments are context transfer from one sender to one receiver. The team size is never stated as a number; inferred from the sender/receiver protocol and question-answering setup."
+   }
   },
   {
    "key_bib": "dery2026latentkv",
@@ -4214,7 +6118,36 @@
      "line": 824
     }
    ],
-   "note": "Mixed lack: in the Spanish-to-Russian experiment the receiver does not see the source-language prefix, closer to evidence. Passing a model's own cache through the shared space also lowers loss, so gains over the base may reflect adapter training rather than sender information. In Fig. 3d the 400M model alone stays far better than the 100M receiver with its cache. Compute saving is claimed but not measured."
+   "note": "Mixed lack: in the Spanish-to-Russian experiment the receiver does not see the source-language prefix, closer to evidence. Passing a model's own cache through the shared space also lowers loss, so gains over the base may reflect adapter training rather than sender information. In Fig. 3d the 400M model alone stays far better than the 100M receiver with its cache. Compute saving is claimed but not measured.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "With a shared space each model needs one adapter pair, so translator parameters grow linearly with the number of models; a 4th model added to a pool of 3 with the others frozen exchanges caches with a model it was never trained against with only mild degradation.",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure and agents_max (one source cache continued by one target)",
+      "quote": "and then generate the Russian suffix text with the Russian language expert after translating the (prefix) cache through the global latent space into the Russsian expert’s latent space.",
+      "line": 490
+     },
+     {
+      "claim": "team_finding (linear growth)",
+      "quote": "This ensures that the number of parame- ters required to learn a shared space only grows linearly as the number of models. Another ad-",
+      "line": 189
+     },
+     {
+      "claim": "team_finding (4th model)",
+      "quote": "Without explicitly training on a these translation paths, we are still able to zero- shot translate the between the k-v caches of the two models – seeds-{1, 4} – with only mild per- formance degradation compared to fully trained paths.",
+      "line": 558
+     }
+    ],
+    "remark": "Pools of 2, 3 and 4 models share one latent space, but every evaluated path has one source cache and one target model, so coded as pairs; pool size (max 4) is not team size. Linear growth is a design property, not a measured curve. Figure 4 losses are not given as numbers in the text."
+   }
   },
   {
    "key_bib": "arxiv260925053",
@@ -4290,7 +6223,26 @@
      "line": 1382
     }
    ],
-   "note": "Only paper in this group with both a no-message and a true wrong-message control. In Experiment 1 KV-only transfer is barely better than an empty receiver (3.115 vs 3.246) and the fully translated state loses to continued 4B (2.368 vs 2.307). The near-native gate failed."
+   "note": "Only paper in this group with both a no-message and a true wrong-message control. In Experiment 1 KV-only transfer is barely better than an empty receiver (3.115 vs 3.246) and the fully translated state loses to continued 4B (2.368 vs 2.307). The near-native gate failed.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure and agents_max",
+      "quote": "Evidence covers one direction, one geometry-matched Base-model pair, and 4K teacher-forced continuation;",
+      "line": 17
+     }
+    ],
+    "remark": "Two models, one direction (Qwen3.5 4B to 9B)."
+   }
   },
   {
    "key_bib": "arxiv260932259",
@@ -4368,7 +6320,37 @@
    },
    "carrier": "KV cache",
    "method": "HeteroFold",
-   "one_line": "Aligns tokens and layers across model families and maps the sender's KV cache with calibrated affine maps, so the receiver decodes without prefilling."
+   "one_line": "Aligns tokens and layers across model families and maps the sender's KV cache with calibrated affine maps, so the receiver decodes without prefilling.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 4,
+    "main_structure": "pair",
+    "structures": [
+     "pair",
+     "all-to-all"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "We evaluate all six directed transfers among Llama-3.1-8B-Instruct (Grattafiori et al., 2024), Qwen3-4B (Yang et al., 2025), and Ministral-3-14B-Instruct (Mistral AI, 2025), with all",
+      "line": 1349
+     },
+     {
+      "claim": "agents_max",
+      "quote": "Each task uses three or four agents from Llama-3.1-8B, Qwen3-4B, and Ministral-3-14B. Agents first vote independently, communicate for 15 rounds, and then vote again.",
+      "line": 1590
+     },
+     {
+      "claim": "all-to-all",
+      "quote": "Dense Latent, KV Ridge, and HeteroFold transfer messages through mapped KV caches without receiver prefill.",
+      "line": 1591
+     }
+    ],
+    "remark": "Headline table is six directed sender-to-receiver transfers; the 3- or 4-agent HiddenBench study (15 rounds) is secondary. Its 3- and 4-agent tasks are pooled, so no result by team size. In 4-agent tasks the two Qwen agents exchange text, not cache. HiddenBench result: 30.6% average and 29.2% majority accuracy, against 29.2% and 27.7% for text. Who reads whom in a round is not spelled out; all-to-all is inferred from group discussion."
+   }
   },
   {
    "key_bib": "arxiv260900891",
@@ -4446,7 +6428,31 @@
    },
    "carrier": "KV cache",
    "method": "CacheBridge",
-   "one_line": "Maps a source model's KV cache to a larger same-family target with compact calibrated linear maps and a pipelined serving system, replacing history re-prefill."
+   "one_line": "Maps a source model's KV cache to a larger same-family target with compact calibrated linear maps and a pipelined serving system, replacing history re-prefill.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure and agents_max",
+      "quote": "Qwen3 14B hands off retail tasks to 32B after the first successful get_order_details or get_product_details call, or after six agent calls.",
+      "line": 1059
+     },
+     {
+      "claim": "pair (multi-turn test)",
+      "quote": "On CoQA [31], with one handoff at turns 1–10 scored on all later turns, CacheBridge",
+      "line": 1594
+     }
+    ],
+    "remark": "One handoff per task or conversation, over five model pairs. QPS and concurrency are request load."
+   }
   },
   {
    "key_bib": "arxiv260830963",
@@ -4524,7 +6530,26 @@
    },
    "carrier": "KV cache",
    "method": null,
-   "one_line": "A learned transport module translates one model's prompt KV cache into another model's space, within or across families, so the target skips prefill."
+   "one_line": "A learned transport module translates one model's prompt KV cache into another model's space, within or across families, so the target skips prefill.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure and agents_max",
+      "quote": "the source model prefills the prompt and produces its native KV cache. A learned transport module maps this cache into the target model’s KV representation space, after which the frozen target model decodes directly from the translated state.",
+      "line": 346
+     }
+    ],
+    "remark": "Three source-to-target directions, one handoff each. Multi-agent use is motivation only."
+   }
   },
   {
    "key_bib": "arxiv261015509",
@@ -4602,7 +6627,26 @@
    },
    "carrier": "KV cache",
    "method": "CacheLink",
-   "one_line": "Adds a learned joint key/value correction, trained through the frozen receiver's outputs, to a linear KV mapping so the receiver continues without prefill."
+   "one_line": "Adds a learned joint key/value correction, trained through the frozen receiver's outputs, to a linear KV mapping so the receiver continues without prefill.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure and agents_max",
+      "quote": "We evaluate four sender→receiver pairs: Qwen3-14B→32B and Qwen3-8B→14B (Yang et al., 2025), Ministral-3-8B-Reasoning-2512→Ministral-3-14B-Reasoning2512 (Liu et al., 2026a), and Yi-1.5-9B→34B (01.AI et al., 2024).",
+      "line": 824
+     }
+    ],
+    "remark": "Four independent sender-to-receiver pairs, one handoff each."
+   }
   },
   {
    "key_bib": "arxiv260932610",
@@ -4690,7 +6734,32 @@
      "line": 933
     }
    ],
-   "note": "Translated caches usually sit near the small model rather than the large target. On 0.6B to 1.7B (Table 20, seed 42) ARC-C is 0.467, below the 0.568 of the source alone and far from the target's native 0.770. Averages for 0.6B/8B in L to S are below the small receiver reading the text itself. Speedups exclude the source's own prefill: counted in, the MoE gain is 1.8x at 64 tokens and none at 1024. No multi-agent task is run; the setting is model switching. Translation is timed in PyTorch outside vLLM."
+   "note": "Translated caches usually sit near the small model rather than the large target. On 0.6B to 1.7B (Table 20, seed 42) ARC-C is 0.467, below the 0.568 of the source alone and far from the target's native 0.770. Averages for 0.6B/8B in L to S are below the small receiver reading the text itself. Speedups exclude the source's own prefill: counted in, the MoE gain is 1.8x at 64 tokens and none at 1024. No multi-agent task is run; the setting is model switching. Translation is timed in PyTorch outside vLLM.",
+   "team": {
+    "agents_main": 2,
+    "agents_max": 2,
+    "main_structure": "pair",
+    "structures": [
+     "pair",
+     "two-way"
+    ],
+    "varies_n": false,
+    "varies_n_result": "",
+    "team_finding": "",
+    "quotes": [
+     {
+      "claim": "agents_main/main_structure",
+      "quote": "The experiments of §4.2 and §4.3 involve a single model switch. For multiple switches, we propose to use",
+      "line": 941
+     },
+     {
+      "claim": "two-way and agents_max",
+      "quote": "Multi-turn model switching on CoQA. Qwen3-4B ↔ Qwen3-8B alternate over 10 CoQA turns, reasoning",
+      "line": 892
+     }
+    ],
+    "remark": "Main tables are single switches, trained in both directions per pair. Two-way holds for the multi-turn study only, where two models alternate (10 CoQA turns; also QuAC and MultiChallenge) and each translates the other's new segment. Never more than two models."
+   }
   }
  ],
  "audits": [

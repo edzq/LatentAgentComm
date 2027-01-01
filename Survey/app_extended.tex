@@ -116,6 +116,21 @@ On GSM8K, \method{RelayCaching} stays within about a point of full prefill, and 
 \paragraph{Transfer cost.}
 With 12 users, moving the cache takes 3.35 seconds in a simulated edge handover, against 1.25 for recomputing it \citep{lee2026edgehandover}. In \method{AAFLOW+}, transfer over a 10~Gbps link beats recomputation in only one of six Llama3 settings, and in all six at 25~Gbps \citep{sarker2026aaflow}. Translated messages can also be large. An \method{XKV} message takes 672~KiB, far less than the 112~MiB raw cache but far more than 215 bytes of text.
 
+\subsection{Independent Audits}
+
+The studies in Table~\ref{tab:evidence} agree that a score above the receiver alone is weak evidence of communication. They disagree on how much the content matters, and the receiver's input is one reason. Models and prompts also differ, and no study varies the input, the interface and the model independently.
+
+\subsection{Teams of More Than Two Agents}
+
+\paragraph{Several senders.}
+\method{Interlat} does slightly better on unseen ALFWorld tasks with two parallel senders than with a relay through a second sender, 60.77 against 59.44, and reaches 57.46 with one sender \citep{du2026interlat}. Two bridges of \method{XBridge} that were trained separately can be combined without retraining, and score 70.4 F1 on HotpotQA against 56.8 for two text senders \citep{arxiv260811676}. \method{SDE} stays above text debate at every team size from two to five, but its accuracy does not rise with the number of debaters, 0.520 with two and 0.514 with five \citep{tang2025sde}. For the three-agent test of \method{CanonicalMerge}, the full text solves every problem in the same family \citep{arxiv260701308}. With a fixed budget of 64 vectors, \method{LatCom} falls from 89.8 on GSM8K with three senders to 87.2 with eight \citep{arxiv260937017}.
+
+\paragraph{Long chains and many messages.}
+\method{Vision Wormhole} scores 87.5 on 64 GSM8K questions with four, six and eight roles, while its speedup over text grows from 2.61$\times$ to 6.93$\times$ \citep{liu2026visionwormhole}. Quantized caches are less stable: over two to five hops, uniform 8-bit caches in \method{QKVShare} fall from 82.67 to 71.33 on GSM8K, and uncompressed ones from 81.33 to 72.67 \citep{honavar2026qkvshare}. In \method{KVCOMM}, the share of reused tokens on GSM8K falls from 79.6\% with two agents to 71.0\% with five \citep{ye2025kvcomm}.
+
+\paragraph{Model relation in reuse systems.}
+Of the 10 computation methods that compare task quality with recomputation, five are among the seven that move a cache between different models, and five are among the 15 that stay within one model or its variants.
+
 \section{Evaluation Protocol}
 \label{app:protocol}
 
@@ -183,4 +198,4 @@ Latent state may contain information that a text policy would redact, and it can
 Continuous interfaces allow training across agent boundaries, as in \method{DiffMAS} and \method{RecursiveMAS}. The challenge is to improve the task reward while keeping agents modular and preventing collusive or uninterpretable codes.
 
 \paragraph{Larger teams.}
-Most experiments use one sender and one receiver, or a short chain, so claims about large teams remain untested. Many papers also report a single run, although several of the effects in Section~\ref{sec:answers} are only a few points wide.
+Of the 45 methods that pass evidence or reasoning, 29 run a test with more than two agents, but few go beyond five. A swap test that replaces the message of one agent at a time would show which links a team needs. Many papers also report a single run, although several of the effects in Section~\ref{sec:answers} are only a few points wide.

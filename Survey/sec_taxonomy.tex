@@ -2,7 +2,7 @@
 \section{Taxonomy by What the Receiver Lacks}
 \label{sec:taxonomy}
 
-We classify a method by the relation between its message and what its receiver can already see. Figure~\ref{fig:taxonomy} places each paper by its main experiment, then by model relation and carrier. The category belongs to an experiment rather than to an interface, so one method can change category when its inputs change. This section gives representative methods, and Appendix~\ref{app:branches} describes the others.
+We classify a method by the relation between its message and what its receiver can already see. Figure~\ref{fig:taxonomy} places each paper by its main experiment, then by model relation and carrier. The category belongs to an experiment rather than to an interface, so one method can change category when its inputs change. Appendix~\ref{app:branches} describes the methods not discussed here.
 
 \input{fig_taxonomy}
 
@@ -17,7 +17,7 @@ Both agents see the same input, and the message carries a plan, a partial soluti
 \input{tab_ablations}
 
 \paragraph{Missing computation.}
-The receiver has the content, or could read it, and the state spares it the work. \method{DroidSpeak} reuses a prefix cache across fine-tuned variants and recomputes a few layers \citep{liu2026droidspeak}. \method{KVCOMM} corrects cache offsets when the same text follows different prefixes \citep{ye2025kvcomm}. Newer systems such as \method{HeteroFold} map caches between different models, so that the receiver can skip prefill \citep{arxiv260932259}. These systems matter for deployment, but a speedup does not show that one agent told another something new.
+The receiver has the content, or could read it, and the state spares it the work. \method{DroidSpeak} reuses a prefix cache across fine-tuned variants and recomputes a few layers \citep{liu2026droidspeak}. \method{KVCOMM} corrects cache offsets when the same text follows different prefixes \citep{ye2025kvcomm}. Newer systems such as \method{HeteroFold} map caches between different models, so that the receiver can skip prefill \citep{arxiv260932259}. A speedup alone does not show that new content was communicated.
 
 \paragraph{A controlled comparison.}
-\citet{cheng2026pay} audit \method{LatentMAS} in two conditions. When only the sender holds the needed facts, the correct cache yields about 100\% accuracy with Qwen3-8B, against 23--25\% for caches unrelated to the answer. On standard benchmarks that the receiver could attempt alone, correct and mismatched caches are equivalent within 2.8 points in most settings. The method is the same in both conditions. The carrier does not determine the category either, since KV caches appear in all three branches.
+\citet{cheng2026pay} audit \method{LatentMAS} in two conditions. When only the sender holds the needed facts, the correct cache yields about 100\% accuracy with Qwen3-8B, against 23--25\% for caches unrelated to the answer. On standard benchmarks that the receiver could attempt alone, correct and mismatched caches are equivalent within 2.8 points in most settings. The carrier does not determine the category either, since KV caches appear in all three branches.

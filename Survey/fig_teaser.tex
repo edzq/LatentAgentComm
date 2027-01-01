@@ -1,4 +1,4 @@
-% Teaser for page 1: one agent, two agents with text, two agents with latent state.
+% Teaser for page 1: text, latent state, and latent links in teams of agents.
 \suppressfloats[t]
 \begin{figure}[t]
 \centering
@@ -9,30 +9,24 @@
     \fill[#2!\o] ([xshift=\k*1.5mm-3.65mm,yshift=-.7mm]#1) rectangle ++(1.3mm,1.4mm);}
 \begin{tikzpicture}[x=1mm,y=1mm,font=\fontsize{7.5}{9}\selectfont,
   agent/.style={draw=teasertext!80,fill=white,rounded corners=1.2pt,minimum width=15mm,minimum height=11mm,inner sep=0pt},
+  dot/.style={draw=teaserlatent,fill=white,circle,minimum size=3.3mm,inner sep=0pt,line width=.6pt},
   flow/.style={-{Stealth[length=1.6mm]},line width=.7pt},
+  link/.style={-{Stealth[length=1.4mm]},line width=.8pt,teaserlatent},
   head/.style={anchor=west,font=\fontsize{8}{9.5}\selectfont\bfseries},
   note/.style={anchor=west,text=teasertext,font=\fontsize{7.5}{9}\selectfont\itshape}]
-% (a) one agent
+% (a) text
 \fill[teasertext!7,rounded corners=2pt] (0,0) rectangle (76,-23);
-\node[head] at (1,-3) {(a) One agent: latent reasoning};
-\node[agent] (A) at (38,-12) {}; \node at (38,-9.4) {Agent}; \teaserstate{38,-14}{teasertext}
-\draw[flow,teasertext] (45.5,-10) .. controls (53,-8) and (53,-16) .. (45.5,-14);
-\node[note] at (1,-20.6) {State stays inside one model. Nothing is communicated.};
-% (b) two agents, text
-\begin{scope}[yshift=-25mm]
-\fill[teasertext!7,rounded corners=2pt] (0,0) rectangle (76,-23);
-\node[head] at (1,-3) {(b) Two agents: text communication};
+\node[head] at (1,-3) {(a) Text communication};
 \node[agent] (S) at (10,-12) {}; \node at (10,-9.4) {Sender}; \teaserstate{10,-14}{teasertext}
 \node[agent] (R) at (66,-12) {}; \node at (66,-9.4) {Receiver}; \teaserstate{66,-14}{teasertext}
 \node[draw=teasertext!60,fill=white,rounded corners=3pt,inner sep=1.3mm] (T) at (38,-12) {``Gate is now B7.''};
 \draw[flow,teasertext] (S) -- node[above,inner sep=1pt] {write} (T);
 \draw[flow,teasertext] (T) -- node[above,inner sep=1pt] {read} (R);
 \node[note] at (1,-20.6) {People can read it, but it costs writing and reading.};
-\end{scope}
-% (c) two agents, latent
-\begin{scope}[yshift=-50mm]
+% (b) latent
+\begin{scope}[yshift=-25mm]
 \fill[teaserlatent!8,rounded corners=2pt] (0,0) rectangle (76,-23);
-\node[head,text=teaserlatent] at (1,-3) {(c) Two agents: latent communication};
+\node[head,text=teaserlatent] at (1,-3) {(b) Latent communication};
 \node[agent,draw=teaserlatent] (S) at (10,-12) {}; \node at (10,-9.4) {Sender}; \teaserstate{10,-14}{teaserlatent}
 \node[agent,draw=teaserlatent] (R) at (66,-12) {}; \node at (66,-9.4) {Receiver}; \teaserstate{66,-14}{teaserlatent}
 \draw[flow,teaserlatent,line width=1.1pt] (S) -- (R);
@@ -41,7 +35,25 @@
 \node[below,inner sep=1pt,text=teasertext] at (38,-14.3) {translated if models differ};
 \node[note] at (1,-20.6) {No text in between, but people cannot read it.};
 \end{scope}
+% (c) teams
+\begin{scope}[yshift=-50mm]
+\fill[teaserlatent!8,rounded corners=2pt] (0,0) rectangle (76,-26);
+\node[head,text=teaserlatent] at (1,-3) {(c) Latent links in a team of agents};
+% chain
+\node[dot] (c1) at (5,-11.5) {}; \node[dot] (c2) at (13.5,-11.5) {}; \node[dot] (c3) at (22,-11.5) {};
+\draw[link] (c1) -- (c2); \draw[link] (c2) -- (c3);
+\node[anchor=base] at (13.5,-19.8) {Chain};
+% fan-in
+\node[dot] (f1) at (33,-7.3) {}; \node[dot] (f2) at (33,-11.5) {}; \node[dot] (f3) at (33,-15.7) {}; \node[dot] (f4) at (44,-11.5) {};
+\foreach \i in {1,2,3} \draw[link] (f\i) -- (f4);
+\node[anchor=base] at (38.5,-19.8) {Fan-in};
+% all-to-all
+\node[dot] (d1) at (57,-7.8) {}; \node[dot] (d2) at (70,-7.8) {}; \node[dot] (d3) at (57,-15.2) {}; \node[dot] (d4) at (70,-15.2) {};
+\foreach \a/\b in {1/2,1/3,2/4,3/4,1/4,2/3} \draw[link,{Stealth[length=1.1mm]}-{Stealth[length=1.1mm]},line width=.5pt] (d\a) -- (d\b);
+\node[anchor=base] at (63.5,-19.8) {All-to-all};
+\node[note] at (1,-23.6) {Every link passes a state from a sender to a receiver.};
+\end{scope}
 \end{tikzpicture}
-\caption{An example of latent communication and its alternatives. One agent may reason over its own state (a). Two agents usually exchange text (b). In latent communication, the sender's state itself reaches the receiver (c).}
+\caption{An example of text and latent communication, and its extension to teams. Agents usually exchange text (a). In latent communication, the sender's state itself reaches the receiver (b). Larger teams combine several such links (c).}
 \label{fig:teaser}
 \end{figure}
