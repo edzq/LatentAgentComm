@@ -70,11 +70,13 @@ We organize the review around three decisions. Which interface can connect the a
 \paragraph{Relation to prior reviews.}
 \citet{arxiv250214321} examine communication across LLM workflows, while \citet{chen2026fivews} connect agent communication to reinforcement learning and emergent language. We adopt the representation, alignment and fusion framework of \citet{liu2026beyond} and examine how the same interface supports different claims as receiver access and comparison budgets change.
 
+\citet{sironi2026agent} survey five message types, from designed symbols to model state, and propose text as the default. They reserve latent state for two cases: a map between different models that passes a swap test and beats both the input as text and the receiver alone, or the cache of a document that a copy of the same model lacks, sent beside its text. We share their emphasis on swap tests and receiver access. Our scope is narrower, and we classify their second case as system-level reuse, because the receiver also obtains the document as text and the cache only spares it the read. We also cover later evidence, including \method{PreLat} \citep{arxiv261202983}.
+
 \section{Scope and Literature-Collection Protocol}
 
 \subsection{Inclusion and exclusion}
 
-We extended a September collection of 42 references with targeted searches for communication mechanisms, evaluations, safety and cache transport. The December search identified 50 additional candidates through keyword queries and citation tracing. We selected 15 for this update, covering new interface designs, controlled evaluations and boundary cases. The resulting 57 references include background and systems papers. The companion repository records search terms and candidate sources. This is a selective review of published work and preprints. We synthesize reported experiments without rerunning them or pooling scores across incompatible settings.
+We extended a September collection of 42 references with targeted searches for communication mechanisms, evaluations, safety and cache transport. The December search identified 50 additional candidates through keyword queries and citation tracing. We selected 15 for this update, covering new interface designs, controlled evaluations and boundary cases. We then added one concurrent survey \citep{sironi2026agent}. The resulting 58 references include background and systems papers. The companion repository records search terms and candidate sources. This is a selective review of published work and preprints. We synthesize reported experiments without rerunning them or pooling scores across incompatible settings.
 
 \begin{table}[t]
 \centering
@@ -125,7 +127,7 @@ Alignment mechanisms form a spectrum:
   \item \textbf{Fixed arithmetic or layer correspondence:} the sender state is added to, concatenated with, or injected at a selected receiver layer.
   \item \textbf{Learned pairwise translation:} a projector/fuser maps a particular sender to a particular receiver, as in \method{C2C}, \method{LCF}, dense alignment, and \method{XKV} \citep{fu2026c2c,rossi2026lcf,chen2026dense,liu2026xkv}.
   \item \textbf{Shared hub space:} each model learns adapters to a global latent space, reducing many-model alignment from pairwise modules toward hub-and-spoke scaling \citep{dery2026latentkv,liu2026visionwormhole}.
-  \item \textbf{Closed-form alignment:} \method{StateBridge} estimates an orthogonal map with norm calibration and vocabulary anchors instead of training a projector \citep{peng2026statebridge}.
+  \item \textbf{Closed-form alignment:} \method{StateBridge} maps final hidden states into the input embedding space of the same model, using an orthogonal map with norm calibration and vocabulary anchors instead of a trained projector \citep{peng2026statebridge}. Its experiments use one shared model per system, and the authors leave heterogeneous models to future work.
 \end{enumerate}
 
 Heterogeneity must be stated precisely.  Models may differ only in fine-tuning adapters, or in family, depth, number of KV heads, head dimension, tokenizer, language, and modality.  Claims of ``cross-model'' communication are therefore not comparable unless these differences are enumerated.
@@ -218,7 +220,7 @@ Activation Communication \citep{ramesh2025activations} & 2025, ICML & Intermedia
 
 \method{Vision Wormhole} \citep{liu2026visionwormhole} & 2026, arXiv / work in progress & States mapped into visual tokens & Universal visual hub across VLM families & Heterogeneous reasoning & Inject through receiver visual pathway & Reduces pairwise alignment from $O(N^2)$ toward $O(N)$; evidence is early and modality-specific. \\
 
-\method{LCF}/\method{LCF-X} \citep{rossi2026lcf} & 2026, ICML & Compressed KV cache / fixed-size summary & Learned lightweight pairwise adapter & Shared context and different contexts & Shared low-dimensional cache channel & A 13 MB adapter is reported against a 956 MB C2C adapter; LCF-X reports cross-context gains and 8.5$\times$ lower TTFT than text, but experiments are early and controlled. \\
+\method{LCF}/\method{LCF-X} \citep{rossi2026lcf} & 2026, ICML workshop & Compressed KV cache / fixed-size summary & Learned lightweight pairwise adapter; LCF-X tested between copies of one model & Shared context and different contexts & Shared low-dimensional cache channel & A 13 MB adapter is reported against a 956 MB C2C adapter; LCF-X reports cross-context gains and 8.5$\times$ lower TTFT than text, but experiments are early and controlled. \\
 
 Dense Latent Communication \citep{chen2026dense} & 2026, arXiv & Dense KV cache & Two-stage reconstruction then generation; heterogeneous Qwen sizes & Explicit context-aware and context-unaware tests & Cross-model cache transformation & Strong treatment of the context-regime axis; matches/exceeds text in context-aware tests and remains usable without receiver input, but still needs per-pair training. \\
 
@@ -228,7 +230,7 @@ Dense Latent Communication \citep{chen2026dense} & 2026, arXiv & Dense KV cache 
 
 Wenzel channel study \citep{wenzel2026channels} & 2026, arXiv & Dense and SAE-sparse hidden features & Procrustes / nonlinear cross-architecture maps & Concept and cross-lingual tests & Probe/retrieval and task evaluation & Quantifies feature loss through text and high sparse compression, but finds latent channels do not beat text on the tested tasks---a useful negative result. \\
 
-\method{StateBridge} \citep{peng2026statebridge} & 2026, COLM & Final-layer hidden states & Closed-form orthogonal map with calibration and vocabulary anchors & Math, code, QA; two families & Prepend as continuous prefix; training-free & Best or tied best on 22/26 reported model--task pairs; requires public states and a calibration/alignment procedure. \\
+\method{StateBridge} \citep{peng2026statebridge} & 2026, COLM & Final-layer hidden states & Closed-form orthogonal map with calibration and vocabulary anchors; same model at both ends & Math, code, QA; four models from two families & Prepend as continuous prefix; training-free & Best or tied best on 22/26 reported model--task pairs; requires public states and a calibration/alignment procedure. \\
 
 \method{XKV} \citep{liu2026xkv} & 2026, arXiv & Both sender and receiver KV caches & Learned layer map and receiver-native geometry; heterogeneous model pairs & Different contexts & Learned-query pooling, joint memory, per-head residual gates & Tests 45 dataset--pair settings and improves over LCF-X; still a trained pairwise translator. \\
 
@@ -243,7 +245,7 @@ The historical progression is not simply ``larger messages work better.''  \meth
 
 \subsection{Heterogeneity is shifting from exception to central problem}
 
-Early methods often assume identical models.  The more recent literature attacks heterogeneity through learned projectors (\method{C2C}, dense alignment, \method{XKV}), shared spaces (\method{LatentK-V}, \method{MoT}), a universal modality hub (\method{Vision Wormhole}), or a closed-form alignment (\method{StateBridge}).  Pairwise translators scale poorly: $N$ models can require $O(N^2)$ directed maps unless parameters are shared.  Hub approaches promise $O(N)$ adapters but must show that a global space preserves receiver-specific information.  Training-free approaches improve portability but may sacrifice nonlinear alignment capacity.
+Early methods often assume identical models.  The more recent literature attacks heterogeneity through learned projectors (\method{C2C}, dense alignment, \method{XKV}), shared spaces (\method{LatentK-V}, \method{MoT}), or a universal modality hub (\method{Vision Wormhole}).  Closed-form alignment (\method{StateBridge}) has so far been tested only between copies of one model.  Pairwise translators scale poorly: $N$ models can require $O(N^2)$ directed maps unless parameters are shared.  Hub approaches promise $O(N)$ adapters but must show that a global space preserves receiver-specific information.  Training-free approaches avoid fitting a projector for each pair but may sacrifice nonlinear alignment capacity.
 
 \subsection{Where does the receiver influence the message?}
 
@@ -346,7 +348,11 @@ For multi-agent scale, results should be plotted against both agent count $N$ an
 
 In five method--dataset comparisons audited by \citet{arxiv260934754}, swapping in an unrelated message changed accuracy by at most 0.60 percentage points, even though gains over the receiver alone reached 15.44 points. These observations concern the prior interfaces audited in that study. The comparison with the receiver alone changes both the interface and the message. Swapping messages holds the interface fixed and tests sensitivity to pairing.
 
-By contrast, in the Llama-3.2-3B to Gemma-3-4B configuration of \method{PreLat}, only the sender sees the supporting passages. Swaps cost 35--64 F1 points across HotpotQA, MuSiQue and 2WikiMultiHopQA \citep{arxiv261202983}. The drop establishes sensitivity to pairing in this configuration. To separate help from correct evidence and harm from distractors, report both arms relative to no message. The studies differ in supervision, architecture and tasks, so their difference cannot be attributed to evidence visibility alone.
+By contrast, in the Llama-3.2-3B to Gemma-3-4B configuration of \method{PreLat}, only the sender sees the supporting passages. Swaps cost 35--64 F1 points across HotpotQA, MuSiQue and 2WikiMultiHopQA \citep{arxiv261202983}. The drop establishes sensitivity to pairing in this configuration. Comparing both arms with no message separates help from harm. Macro-averaged F1 is 12.36 with no message, 59.05 with the correct message and 5.35 with a swapped one, so most of the gap comes from the correct evidence. In a single-seed development comparison, \method{PreLat} also scores 7.7--18.5 F1 points above the same receiver reading the full evidence as text. Only the latent side is trained in that comparison, so it does not show that latent state carries more than the text.
+
+\method{Draft-KV} shows why a swap test alone is insufficient. In 14 settings that split the gold evidence between the two models, the correct message beats a swapped one in 13, by 13.49 points on average. It beats the receiver alone in only 8, by 2.51 points on average, while swapped messages fall 10.98 points below the receiver alone \citep{arxiv260934754}. Most of the pairing gap in these settings therefore reflects harm from a wrong message.
+
+These studies differ in supervision, architecture and tasks, so their difference cannot be attributed to evidence visibility alone.
 
 \subsection{What survives a controlled comparison?}
 
@@ -358,7 +364,7 @@ By contrast, in the Llama-3.2-3B to Gemma-3-4B configuration of \method{PreLat},
 \toprule
 Study & Controlled contrast & Interpretation \\
 \midrule
-XKV \citep{liu2026xkv} & Dual-cache translation versus LCF-X across five datasets and nine ordered pairs. & Higher reported scores on each dataset support a design comparison. Message dependence requires its own control. \\
+XKV \citep{liu2026xkv} & Dual-cache translation versus LCF-X across five datasets and nine ordered pairs. & Macro score over three runs is 51.60, against 49.20 for LCF-X and 48.81 for text. Higher reported scores than LCF-X on each dataset support a design comparison. Message dependence requires its own control. \\
 LatentLens \citep{arxiv261131582} & Hold the agent workflow fixed across seven benchmarks with Qwen3 models. & The interface yielded no consistent benefit and sometimes reduced accuracy. Generalization to other families remains open. \\
 LCU \citep{arxiv261228783} & Compare ablation, decoding probes and attention use across four channel types. & A decodable signal can still fall short of a stronger standalone model. \\
 LatentCommBench \citep{arxiv261203355} & Compare compatible subsets of seven methods with single-model and text baselines. & No tested latent method led on average in either regime. Coverage differs between regimes. \\
