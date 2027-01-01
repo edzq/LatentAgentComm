@@ -32,6 +32,13 @@ Sparse coding of Vision Wormhole \citep{wu2026sparsecoding} & 2026, arXiv & Spar
 
 Table~\ref{tab:scope} lists the classes of work we considered and how this survey treats each one.
 
+\paragraph{Selection.}
+We extended a September collection of 42 references with targeted searches for communication mechanisms, evaluations, safety and cache transport. The December search identified 50 additional candidates through keyword queries and citation tracing. We screened all 50 in full text and added the 43 in which an internal state of one language model reaches another or is reused by it, or which evaluate, attack, protect or survey such methods. Seven fall outside this scope, and we cite three of them for contrast. We then added two surveys \citep{yu2026latentspace,sironi2026agent}. The resulting 90 references include background and systems papers. The companion repository records search terms, candidate sources and the coded evidence map. This is a selective review of published work and preprints. We synthesize reported experiments without rerunning them or pooling scores across incompatible settings.
+
+\paragraph{Status labels.}
+Venue labels in the method and systems tables reflect the September snapshot, except for one later acceptance that we updated. We cite the December additions by their preprint identifiers for traceability. A preprint citation does not establish peer-review status.
+
+\paragraph{Neighboring work.}
 Within-model reasoning is surveyed by \citet{zhu2025latentreasoning}. Single-model continuous reasoning, such as Coconut \citep{hao2025coconut}, supplies mechanisms later reused by multi-agent channels, but it does not itself involve inter-agent transfer.  Internalized multi-agent debate \citep{yi2026latentagents} similarly compresses a multi-agent training process into one model; it is adjacent to, rather than an instance of, runtime agent-to-agent communication.
 
 \begin{table*}[t]
@@ -57,7 +64,7 @@ General MARL communication & Learned continuous messages without LLM-agent focus
 
 Table~\ref{tab:surveys} compares the closest surveys. Two cover agent communication broadly, by workflow design \citep{arxiv250214321} or by who communicates, when and why \citep{chen2026fivews}. \citet{yu2026latentspace} review latent representations across language models and treat collaboration as one of seven abilities. Only \citet{liu2026beyond} focuses on latent communication between agents, organizing eighteen methods by what is sent, which spaces are aligned and how the state is fused. \citet{sironi2026agent} compare latent state with four other message types and give a rule for choosing among them.
 
-Two methods can send the same kind of cache through the same kind of adapter and still do different jobs. One may deliver a fact the receiver has never seen, another may pass on reasoning about a shared question, and a third may only save the receiver from reading a document again. A taxonomy based on the interface places them together, although each needs a different test. \citet{liu2026beyond} separates semantic messages from cache reuse and calls for baselines with matched access to information, but does not discuss message-swap controls. \citet{sironi2026agent} go further: they review swap tests and use what the receiver lacks to choose a message type and to group benchmarks. Their tree of methods, however, is still organized by message type and carrier.
+Two methods can send the same kind of cache through the same kind of adapter and still do different jobs. One may deliver a fact the receiver has never seen, another may pass on reasoning about a shared question, and a third may only save the receiver from reading a document again. A taxonomy based on the interface places them together, although each needs a different test. \citet{liu2026beyond} separates semantic messages from cache reuse and calls for baselines with matched access to information, but does not discuss message-swap controls. \citet{sironi2026agent} go further: they review swap tests and use what the receiver lacks to choose a message type and to group benchmarks. They also check fifteen methods for repeated runs, intervals and a passed swap test. Their tree of methods, however, is still organized by message type and carrier.
 
 \begin{table*}[t]
 \centering\tablefont
@@ -81,7 +88,7 @@ This survey & Latent communication between LLM agents & What the receiver lacks,
 \section{How the Evidence Map Was Coded}
 \label{app:coding}
 
-Each judgment in Table~\ref{tab:evidence-map} rests on the paper's own experiments with its own method, including its appendix. Related work and plans do not count. Language models made a first pass and had to attach a quotation and its location to every positive judgment. We then checked every result quoted in Section~\ref{sec:answers} against the paper, and searched again, with two sets of search terms, for swap tests in the papers marked as having none. The companion repository contains all judgments with their reasons and quotations.
+Each judgment in Table~\ref{tab:evidence-map} rests on the paper's own experiments with its own method, including its appendix. Related work and plans do not count. Language models made a first pass and had to attach a quotation and its location to every positive judgment. We then checked every result quoted in Section~\ref{sec:answers} and Appendix~\ref{app:results} against the paper, and searched again, with two sets of search terms, for swap tests in the papers marked as having none. The companion repository contains all judgments with their reasons and quotations.
 
 \begin{itemize}[leftmargin=1.4em]
   \item \textbf{None} requires the same receiver, with its usual input and no message. A different single-agent workflow counts in part.
@@ -98,7 +105,7 @@ Each judgment in Table~\ref{tab:evidence-map} rests on the paper's own experimen
 
 Section~\ref{sec:taxonomy} groups methods by what the receiver lacks. Section~\ref{sec:build} compares the main interface decisions. This appendix lists the options in more detail. The WHAT/WHICH/HOW axes introduced by \citet{liu2026beyond} are a useful spine, but they do not by themselves expose several experimental confounds.  We retain them and add four axes.
 
-\subsection{Carrier: what crosses the boundary?}
+\subsection{Carrier}
 
 \paragraph{Probability-weighted output embeddings.}
 \method{CIPHER} communicates an expectation over vocabulary embeddings, retaining the model's output distribution while removing token sampling \citep{pham2024cipher}.  This cell remains sparsely populated.
@@ -112,7 +119,7 @@ KV caches expose a dense record at many layers and positions, supporting richer 
 \paragraph{Alternative carriers.}
 The visual-hub design of \method{Vision Wormhole} maps sender states into a receiver's visual pathway \citep{liu2026visionwormhole}.  \method{TFlow} instead generates query-specific LoRA perturbations for the receiver, making a temporary weight update the message \citep{bao2026tflow}.  These papers broaden ``latent communication'' beyond tensors injected into the token stream or attention cache.
 
-\subsection{Alignment: which representation spaces correspond?}
+\subsection{Alignment}
 
 Alignment mechanisms form a spectrum:
 
@@ -139,7 +146,7 @@ The strongest hidden confound is what the receiver already knows.  We distinguis
 
 \method{C2C} deliberately assumes matching context length \citep{fu2026c2c}.  \method{LCF-X}, dense alignment, and \method{XKV} relax position-wise context alignment in different ways \citep{rossi2026lcf,chen2026dense,liu2026xkv}.  The context-unaware case is the cleanest semantic-transfer test because success cannot be explained by the receiver independently reading the same evidence.
 
-\subsection{Fusion: how does the receiver use the message?}
+\subsection{Fusion}
 
 Common mechanisms are addition or other arithmetic at an intermediate layer; concatenation or prepending as a continuous prefix; learned cross-attention over peer states; gated projection into selected KV layers; direct cache restoration; and query-specific weight modulation.  Fusion determines both expressive power and causal identifiability.  For example, cache restoration can save computation even when cache identity is irrelevant, so a speedup is not evidence of semantic communication.
 
@@ -162,7 +169,7 @@ B_{\mathrm{msg}} = {}& N_{\mathrm{elements}} \times b_{\mathrm{scalar}} \\
 
 alongside latency, compute, and accuracy.
 
-\subsection{Evidence: does the message actually communicate?}
+\subsection{Evidence of communication}
 
 End-task accuracy cannot distinguish four mechanisms: message presence, generic activation perturbation, example-specific content, and information supplied uniquely by another agent.  A minimal causal battery should compare the correct message against zero, moment-matched random, mismatched-example, and self-generated controls.  Two early causal audits make this distinction explicit \citep{zhang2026causalaudit,cheng2026pay}.  We therefore treat \emph{content-attributable gain} as a taxonomy axis, not merely an evaluation detail.
 
@@ -175,11 +182,11 @@ Table~\ref{tab:core} summarizes the core methods.  ``Reported evidence'' describ
 
 The historical progression is not simply ``larger messages work better.''  \method{CIPHER} preserves output uncertainty but stays close to the token interface.  Activation methods reach deeper representations but depend heavily on layer and position.  KV caches expose a richer, multi-layer memory, at the price of architecture coupling and payload size.  Recent work therefore separates \emph{capacity} from \emph{useful structure}: layer selection in \method{KVComm}, orthogonal residual backfill in \method{OBF}, fixed-size summaries in \method{LCF-X}, dual-cache retrieval in \method{XKV}, and sparse post-hoc codes for vision-mediated messages all seek to keep task-relevant content while discarding redundant state.
 
-\subsection{Heterogeneity is shifting from exception to central problem}
+\subsection{Heterogeneous models}
 
 Early methods often assume identical models.  The more recent literature attacks heterogeneity through learned projectors (\method{C2C}, dense alignment, \method{XKV}), shared spaces (\method{LatentK-V}, \method{MoT}), or a universal modality hub (\method{Vision Wormhole}).  Closed-form alignment (\method{StateBridge}) has so far been tested only between copies of one model.  Pairwise translators scale poorly: $N$ models can require $O(N^2)$ directed maps unless parameters are shared.  Hub approaches promise $O(N)$ adapters but must show that a global space preserves receiver-specific information.  Training-free approaches avoid fitting a projector for each pair but may sacrifice nonlinear alignment capacity.
 
-\subsection{Where does the receiver influence the message?}
+\subsection{Influence of the receiver on the message}
 
 Table~\ref{tab:interfaces} separates selection before transmission from fusion after delivery. In \method{LCF-X}, a sender summary can be formed independently of receiver state \citep{rossi2026lcf}. In \method{XKV}, the translator pools both caches and lets receiver positions query a joint memory \citep{liu2026xkv}. In \method{CacheBack}, the receiver first describes its needs to the sender, which filters its cache \citep{arxiv260932046}. These choices imply different accounting boundaries. For a remote translator, count inputs crossing device boundaries. For feedback-based selection, count the request as well as the reply.
 
@@ -245,7 +252,7 @@ Table~\ref{tab:added} summarizes the methods and systems added in the last round
 \paragraph{Boundary cases.}
 \method{SYNC} transmits discrete symbol indices and reconstructs directions locally \citep{arxiv261019696}. We classify the wire format separately from the continuous receiver operation. \method{LatentPort} transfers recurrent and attention state across a matched model pair \citep{arxiv260925053}. Its continuation loss measures state recovery, leaving collaborative question answering untested. AI Mindmeld connects encoders of proteins and small molecules to a language model \citep{arxiv261030215}. It includes a control with the embedding of another object, but its senders are not language models. \citet{arxiv260911365} test whether packets learned by one group of small agents work in another group trained separately, with swapped packets as a control. No group could read the packets of a group trained from a different starting point. We also left out four other candidates: in one, only image crops pass between agents; in another, receiving models read the states only during training; one proposes a concept without experiments; and one keeps each session's cache to itself. \method{KVGuard} checks how a serving system manages the caches of its own requests \citep{arxiv261106138}. We cite it for deployment risk, but nothing in it passes between models.
 
-\subsection{System-level reuse: related, valuable, and scientifically distinct}
+\subsection{System-level reuse}
 
 Table~\ref{tab:systems} preserves the system-level branch rather than excluding it.  The distinguishing test is whether the state is intended to convey sender-private semantic content or primarily to avoid recomputing content already present in the receiver's logical context.  The same paper can sit near the boundary: \method{DroidSpeak} studies cross-model cache reuse and quality, while \method{QKVShare} transports a quantized cache between agents.  Neither alone establishes that the cache conveys a novel message.
 
@@ -272,10 +279,19 @@ Edge handover \citep{lee2026edgehandover} and \method{ImpactHO} \citep{kim2026im
 \end{tabularx}
 \end{table*}
 
-\section{Safety and Causal Audits}
+\section{Safety, Deployment and Causal Audits}
 \label{app:safety}
 
 Table~\ref{tab:safety} lists attacks on latent channels, defenses, and audits of whether they carry the intended content.
+
+A receiver can behave differently when it reads a prompt directly and when it consumes a mapped cache for that prompt. \citet{arxiv261134278} study this distinction across source models, translators and handoff mechanisms. A safety evaluation should therefore compare both inputs on the same examples and report task quality alongside refusals.
+
+The interface itself can weaken safety. \citet{arxiv260939788} train links between frozen models on harmless mathematics data. Compared with text, the mean score for complying with harmful requests rises from 4.4 to 31.1 with two agents, and it also rises in a chain and in a mixture. Training with rewards instead of reference answers limits the two-agent score to 7.9, and retraining the links for safety can repair them. Safety therefore has to be tested on the whole system, after the interface is trained.
+
+Latent messages also escape monitors that read text. \method{LatentShield} scores the latent states just before an agent writes its output. At the best threshold for each model, it lowers the mean of harmful compliance and wrongful refusal for all five models tested, for example from 0.174 to 0.111 with Qwen3-4B \citep{arxiv261212681}. Text agents with a text monitor still do better on four of the five, with 0.059 in the same example.
+
+\paragraph{Integrity, confidentiality and observability.}
+Authentication can show that the received tensor is exactly what an authorized sender emitted \citep{brito2026lie}, but not that the sender is benign or the content relevant.  Anomaly detectors may catch large shifts in the representation, but adaptive attacks can evade them \citep{wang2026latentattack}.  Latent messages are not private either. With \method{LatentMAS} on Qwen3-4B, a trained decoder recovers private inputs from the shared cache with a success rate of 0.871. \method{LCGuard} transforms the cache before it is sent and lowers this to 0.216, while helpfulness falls from 0.780 to 0.710 \citep{arxiv260522786}. Serving software adds its own risk: of 67 cache-management bugs in one study, 59 raised no error, and one exposed the prompts and outputs of other users \citep{arxiv261106138}.  A deployable protocol therefore needs (i) tensor-shape and model-version negotiation, (ii) authenticated payload and metadata, (iii) access control for states that may encode private context, (iv) receiver-side range and health checks, and (v) a semantic audit suite.
 
 \begin{table*}[t]
 \centering

@@ -1,0 +1,42 @@
+% Sections 7 to 10, shared by main.tex and arr_main.tex.
+\section{Recommendations for Evaluation}
+\label{sec:evaluation}
+
+A paper should state what the receiver lacks and run the comparisons that match its claim (Table~\ref{tab:claims}). Before a swap test, confirm that the receiver does worse without the evidence than with it, and that swapped messages do not contain the answer. Papers should also report exactly what each agent sees, the bytes sent and the end-to-end time. Appendix~\ref{app:protocol} gives a full protocol.
+
+\begin{table}[t]
+\centering\tablefont
+\caption{The comparisons that each claim needs, and the other explanations that they rule out.}
+\label{tab:claims}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}P{.23\linewidth}YP{.31\linewidth}@{}}
+\toprule
+Claim & Comparisons needed & Rules out \\
+\midrule
+\textcolor{needevidence}{\textbf{It delivers evidence}} & No message; swapped message; the source as text & Harm from a wrong message; evidence available elsewhere \\
+\textcolor{needreasoning}{\textbf{The sender's reasoning helps}} & Same workflow with text; strongest model alone at equal compute; swapped message & Extra compute; a trained interface \\
+\textcolor{needcompute}{\textbf{Reuse saves work}} & Receiver recomputes the state; task quality; total time with transfer & Faster prefill with worse answers or no overall gain \\
+\textbf{It beats text} & Text sender with the same training and budget & Training only one side \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Safety and Deployment}
+\label{sec:safety}
+
+The interface itself can weaken safety. After links between frozen models are trained on harmless mathematics data, the mean score for complying with harmful requests is 31.1 with two agents, against 4.4 with text \citep{arxiv260939788}. Latent messages also escape monitors that read text. A monitor that scores the states helps, but text agents with a text monitor do better on four of five models \citep{arxiv261212681}. Nor are the messages private: a trained decoder recovers private inputs from a shared cache with a success rate of 0.871, which \method{LCGuard} lowers to 0.216 at some cost in helpfulness \citep{arxiv260522786}. Authentication shows who sent a state, but not whether its content is safe \citep{brito2026lie}. Safety therefore has to be tested on the whole system, after the interface is trained. Appendix~\ref{app:safety} gives details.
+
+\section{Open Problems}
+\label{sec:open}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=3pt]
+  \item \textbf{Benchmarks with private information.} The receiver should need a fact that only the sender has. Otherwise an experiment cannot separate information transfer from generic steering.
+  \item \textbf{Alignment of many models.} Translators trained for each pair do not scale. Shared spaces are promising, but need tests across unrelated architectures and model updates.
+  \item \textbf{Adaptive messages.} Most messages have a fixed capacity. Their size could depend on how uncertain the receiver is.
+  \item \textbf{Interpretability.} A probe can show that a message contains information, but not that the receiver uses it. Probes should be paired with interventions on the receiver.
+  \item \textbf{Larger teams.} Most experiments use one sender and one receiver, or a short chain, so claims about large teams remain untested. Appendix~\ref{app:open} gives details.
+\end{itemize}
+
+\section{Conclusion}
+
+What a latent communication result means depends on what the receiver lacked. Latent messages can deliver missing evidence. On shared inputs, similar gains can come from the sender's content or from the interface alone, and a swapped message helps to tell them apart. Cache reuse saves prefill time more reliably than total time. Most papers compare with text, but only 12 of 45 replace the message.

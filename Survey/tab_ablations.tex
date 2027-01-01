@@ -1,0 +1,24 @@
+% Table: ablations within single systems. Shared by main.tex and arr_main.tex.
+\begin{table*}[t]
+\centering\tablefont
+\caption{What changes when one design decision changes. Each row is an ablation within one paper, so rows cannot be compared with each other. Scores are accuracy unless noted. The last column states what the receiver lacked.}
+\label{tab:ablations}
+\begin{tabularx}{\textwidth}{P{.085\textwidth}P{.17\textwidth}YP{.20\textwidth}P{.15\textwidth}}
+\toprule
+Decision & Study & Change & Result & Receiver lacked \\
+\midrule
+State & \method{Draft-KV} \citep{arxiv260934754} & Cache of the drafted answer $\rightarrow$ cache of the prompt, ARC-C & 83.53 $\rightarrow$ 49.83 & Reasoning \\
+\midrule
+Selection & \method{LCF} \citep{rossi2026lcf} & Adapters on 28 layers $\rightarrow$ 9 layers & 31.94 $\rightarrow$ 31.26 & Reasoning \\
+ & \method{XKV} \citep{liu2026xkv} & Pool both caches $\rightarrow$ only the sender's & $-0.46$ (score or F1) & Evidence \\
+\midrule
+Alignment & \method{StateBridge} \citep{peng2026statebridge} & Orthogonal map $\rightarrow$ ridge regression & 82.4 $\rightarrow$ 75.3 & Reasoning \\
+ & Dense Latent Comm. \citep{chen2026dense} & Both training phases $\rightarrow$ answer phase only, receiver sees the input & 89.45 $\rightarrow$ 86.27 & Reasoning \\
+ & & The same change, receiver does not see the input & 89.14 $\rightarrow$ 43.88 & Evidence \\
+\midrule
+Fusion & \method{C2C} \citep{fu2026c2c} & Add to the receiver's cache $\rightarrow$ overwrite it (both without gates) & 44.88 $\rightarrow$ 20.70 & Reasoning \\
+ & Activation Comm. \citep{ramesh2025activations} & Overwrite the last token's state $\rightarrow$ add to it & 83.0 $\rightarrow$ 71.0 & Evidence \\
+ & \method{Vision Wormhole} \citep{liu2026visionwormhole} & Image tokens $\rightarrow$ learned soft prefix, GSM8K & 75.8 $\rightarrow$ 60.2 & Reasoning \\
+\bottomrule
+\end{tabularx}
+\end{table*}

@@ -12,6 +12,7 @@
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{amsmath,amssymb}
+\usepackage{pifont}
 \usepackage{pdflscape}
 \usepackage{threeparttablex}
 \usepackage[round,authoryear]{natbib}
@@ -47,27 +48,12 @@
 \maketitle
 
 \begin{abstract}
-When two agents share a document, passing a cache can save computation. When only one agent sees the document, the same interface may also convey missing evidence. We survey latent communication between language model agents across embeddings, hidden states, key--value caches and temporary weight updates. We propose a taxonomy based on what the receiver lacks: evidence, another agent's reasoning, or only computation. Each case calls for a different test: dependence on the correct message, improvement over alternative workflows, or resource savings. We also compare how messages are built, from the state that is sent to the way the receiver takes it in. We code the comparisons reported for 67 methods from their full texts. Of the 45 that pass evidence or reasoning, 33 compare with text, but only 12 test whether the message must belong to the current example. The results show that latent messages can deliver evidence the receiver has not seen, that gains on shared inputs often survive a wrong message, and that cache reuse saves prefill time more reliably than total time. We close with a protocol that matches each claim to the comparison it needs.
+When two agents share a document, passing a cache can save computation. When only one agent sees it, the same interface may also convey missing evidence. We survey latent communication between language model agents, which pass embeddings, hidden states, key--value caches or temporary weight updates instead of text. We propose a taxonomy based on what the receiver lacks: evidence, another agent's reasoning, or only computation. Each case calls for a different test. We code the comparisons that 67 methods ran from their full texts. Of the 45 that pass evidence or reasoning, 33 compare with text, but only 12 test whether the message must belong to the current example. The results show that latent messages can deliver evidence the receiver has not seen, that similar gains on shared inputs can come from the message or from the interface alone, and that cache reuse saves prefill time more reliably than total time. We close with a table that matches each claim to the comparison it needs.
 \end{abstract}
 
 \input{sec_intro}
 
-\section{Definition, Scope, and Paper Selection}
-\label{sec:scope}
-
-\begin{quote}
-\textbf{Latent inter-agent communication} is a protocol in which a state produced by a sender agent, conditioned on its observation or computation, is delivered to a receiver as a continuous representation and is intended to alter the receiver's task-relevant computation without first being serialized into natural-language text.
-\end{quote}
-
-The definition includes hybrids of text and latent state, and excludes reasoning within a single model. We also cover systems that only move or reuse caches, because they share the same interfaces, but we do not count them as evidence that new content was communicated. Appendix~\ref{app:scope} lists these boundaries, and Section~\ref{sec:build} compares the interface choices.
-
-\subsection{Inclusion and exclusion}
-
-We extended a September collection of 42 references with targeted searches for communication mechanisms, evaluations, safety and cache transport. The December search identified 50 additional candidates through keyword queries and citation tracing. We screened all 50 in full text and added the 43 in which an internal state of one language model reaches another or is reused by it, or which evaluate, attack, protect or survey such methods. Seven fall outside this scope, and we cite three of them for contrast. We then added two surveys \citep{yu2026latentspace,sironi2026agent}. The resulting 90 references include background and systems papers. The companion repository records search terms, candidate sources and the coded evidence map. This is a selective review of published work and preprints. We synthesize reported experiments without rerunning them or pooling scores across incompatible settings.
-
-\subsection{Status conventions}
-
-Venue labels in the method and systems tables reflect the September snapshot, except for one later acceptance that we updated. We cite the December additions by their preprint identifiers for traceability. A preprint citation does not establish peer-review status.
+\input{sec_scope}
 
 \input{sec_taxonomy}
 
@@ -75,95 +61,7 @@ Venue labels in the method and systems tables reflect the September snapshot, ex
 
 \input{sec_evidence}
 
-\section{How Should New Methods Be Evaluated?}
-\label{sec:evaluation}
-
-The gaps in Table~\ref{tab:evidence-map} suggest a simple rule: first state what the receiver lacks, then run the comparison that matches it.
-
-\paragraph{Shared input.}
-When both agents see the question and evidence, use the same agent roles, prompts and decoding budget with and without the interface. Include the stronger individual model. A gain can reflect additional computation even when no private fact crosses the boundary.
-
-\paragraph{Private evidence.}
-Record exactly which passages, images or tool outputs each agent sees. Compare the receiver alone, a text message from the same sender, and a receiver given the source evidence directly where feasible. Test whether changing the private fact changes the answer while unrelated answers remain stable. Before running a swap test, confirm that the receiver does worse without the evidence than with it, and that swapped messages do not contain the answer.
-
-\paragraph{State reuse.}
-For prefix handoff, compare with native recomputation on identical logical content. Measure continuation quality, time to first token and throughput. A private-evidence experiment requires a separate condition in which the receiver cannot recover the evidence from its own prompt.
-
-\subsection{A causal standard for communication claims}
-
-Let $Y(m)$ be receiver performance under message $m$.  Common papers report only $Y(m_{\mathrm{correct}})-Y(0)$.  A stronger design estimates at least:
-
-\begin{align}
-\Delta_{\mathrm{presence}} &= Y(m_{\mathrm{random}})-Y(0),\\
-\Delta_{\mathrm{identity}} &= Y(m_{\mathrm{mismatch}})-Y(m_{\mathrm{random}}),\\
-\Delta_{\mathrm{content}} &= Y(m_{\mathrm{correct}})-Y(m_{\mathrm{mismatch}}),\\
-\Delta_{\mathrm{other-agent}} &= Y(m_{\mathrm{correct}})-Y(m_{\mathrm{self}}).
-\end{align}
-
-The exact estimand depends on the task, but the principle is general: the control should preserve shape, magnitude, and insertion site while breaking the correspondence between message and example.  Where repeated runs are feasible, equivalence tests and correction for multiple comparisons are more informative than a nonsignificant difference.
-
-\subsection{Recommended Evaluation Protocol}
-
-We recommend that every new method report the following seven blocks.
-
-\begin{enumerate}[leftmargin=1.7em]
-  \item \textbf{Interface specification:} sender/receiver model and version, layer, token positions, tensor shape, precision, metadata, fusion operation, and whether gradients cross the interface.
-  \item \textbf{Context declaration:} exact information visible to each agent; shared, asymmetric, or context-unaware regime; whether token positions align.
-  \item \textbf{Payload accounting:} bytes per handoff and per solved example, including indices, scales, adapters loaded on the critical path, and integrity metadata.
-  \item \textbf{Matched baselines:} no communication, text with matched budget, direct-input oracle, full latent state, and the strongest compatible prior latent method.
-  \item \textbf{Causal controls:} zero, moment-matched random, mismatched-example, and self-message interventions.
-  \item \textbf{Efficiency report:} prefill, decode, transfer, and end-to-end latency; FLOPs; peak memory; throughput; hardware and batch size.
-  \item \textbf{Robustness and safety:} cross-domain and cross-model transfer, message corruption, malicious sender, model-version mismatch, and calibration drift.
-\end{enumerate}
-
-For multi-agent scale, results should be plotted against both agent count $N$ and total delivered bytes.  For heterogeneous systems, translator training cost and storage should be amortized explicitly rather than omitted from inference comparisons.
-
-
-\section{Safety, Integrity, and Deployment}
-\label{sec:safety}
-
-A receiver can behave differently when it reads a prompt directly and when it consumes a mapped cache for that prompt. \citet{arxiv261134278} study this distinction across source models, translators and handoff mechanisms. A safety evaluation should therefore compare both inputs on the same examples and report task quality alongside refusals.
-
-The interface itself can weaken safety. \citet{arxiv260939788} train links between frozen models on harmless mathematics data. Compared with text, the mean score for complying with harmful requests rises from 4.4 to 31.1 with two agents, and it also rises in a chain and in a mixture. Training with rewards instead of reference answers limits the two-agent score to 7.9, and retraining the links for safety can repair them. Safety therefore has to be tested on the whole system, after the interface is trained.
-
-Latent messages also escape monitors that read text. \method{LatentShield} scores the latent states just before an agent writes its output. At the best threshold for each model, it lowers the mean of harmful compliance and wrongful refusal for all five models tested, for example from 0.174 to 0.111 with Qwen3-4B \citep{arxiv261212681}. Text agents with a text monitor still do better on four of the five, with 0.059 in the same example. Table~\ref{tab:safety} in Appendix~\ref{app:safety} summarizes the attacks, defenses and causal audits.
-
-
-\subsection{Integrity, confidentiality, and observability}
-
-Authentication can show that the received tensor is exactly what an authorized sender emitted \citep{brito2026lie}, but not that the sender is benign or the content relevant.  Anomaly detectors may catch large shifts in the representation, but adaptive attacks can evade them \citep{wang2026latentattack}.  Latent messages are not private either. With \method{LatentMAS} on Qwen3-4B, a trained decoder recovers private inputs from the shared cache with a success rate of 0.871. \method{LCGuard} transforms the cache before it is sent and lowers this to 0.216, while helpfulness falls from 0.780 to 0.710 \citep{arxiv260522786}. Serving software adds its own risk: of 67 cache-management bugs in one study, 59 raised no error, and one exposed the prompts and outputs of other users \citep{arxiv261106138}.  A deployable protocol therefore needs (i) tensor-shape and model-version negotiation, (ii) authenticated payload and metadata, (iii) access control for states that may encode private context, (iv) receiver-side range and health checks, and (v) a semantic audit suite.
-
-
-\section{Open Problems}
-
-\paragraph{Causal benchmarks with private information.}
-The receiver should need a fact, observation, tool result, or intermediate computation available only to the sender.  Otherwise the experiment cannot separate information transfer from generic steering or duplicated evidence.
-
-\paragraph{Many-to-many heterogeneous alignment.}
-Pairwise learned translators offer accuracy but scale quadratically.  Shared hubs, compositional maps, vocabulary anchors, and modality bridges are promising, but need evaluation across unrelated families, depth/head geometry, tokenizers, languages, and model updates.
-
-\paragraph{Adaptive-rate communication.}
-Most latent messages have fixed capacity.  Sparse coding \citep{wu2026sparsecoding}, selective KV layers \citep{shi2026kvcomm}, and compression with residual recovery \citep{li2026obf} suggest that messages should adapt their payload to task uncertainty and marginal information value.
-
-\paragraph{Semantic interpretability.}
-Probe accuracy, SAE features, manifold overlap, or reconstructability do not automatically show that a receiver uses the encoded feature.  Interpretability should be paired with receiver-side interventions and task-level causal effects.
-
-\paragraph{Protocol and systems co-design.}
-Scientific prototypes often assume that activations can be moved freely.  Real deployment needs serialization, versioning, negotiation, quantization, transport, integrity, access control, and scheduling.  The systems-level literature in Table~\ref{tab:systems} supplies useful components, but these components must be evaluated without conflating cache reuse with semantic transfer.
-
-\paragraph{Malicious and privacy-sensitive channels.}
-Latent state may contain information that a text policy would redact, and it can carry adversarial directions that evade text monitors.  Future work should measure information leakage, support least-privilege access to state, and combine authenticated transport with semantic monitoring.
-
-\paragraph{Joint optimization and credit assignment.}
-Continuous interfaces permit gradients or parameter-efficient optimization across agent boundaries, as explored by \method{DiffMAS} and \method{RecursiveMAS}.  The challenge is to preserve modularity and prevent collusive or uninterpretable codes while improving task reward.
-
-\section{Conclusion}
-
-Latent communication between LLM agents is now a coherent research area rather than a single technique.  Its most visible design choice is the carrier, from output embeddings and hidden states to KV caches and temporary weight updates. What a result means, however, depends first on what the receiver lacked: evidence, another agent's reasoning, or only computation.  KV-cache methods currently dominate because they combine semantic capacity with opportunities for computation reuse, yet that same dual role creates the field's main ambiguity.  A cache speedup is not necessarily communication, and an accuracy delta is not necessarily evidence that the receiver used the correct sender's content.
-
-Our evidence map shows how far current work is from settling this. Most papers compare with text, few replace the message, and only 10 of 22 reuse systems compare task quality with recomputation. Latent messages can deliver missing evidence, but on shared inputs the gain often does not come from the content.
-
-The next phase should move from headline deltas to auditable protocols: matched text baselines, explicit byte accounting, private-information tasks, mismatched-message controls, many-model alignment costs, and authenticated transport.  Under those standards, latent channels may become both a high-bandwidth interface for collective intelligence and a measurable systems abstraction rather than an opaque shortcut.
+\input{sec_close}
 
 \section*{Limitations}
 
@@ -182,6 +80,8 @@ Latent interfaces require access to model internals, so the evidence comes mainl
 \appendix
 
 \input{appendix_details}
+
+\input{app_extended}
 
 \begin{landscape}
 \begin{scriptsize}

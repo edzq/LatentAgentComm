@@ -1,0 +1,46 @@
+% Figure: score without a message, with a swapped one and with the correct one. Shared by main.tex and arr_main.tex.
+\begin{figure*}[t]
+\centering
+% \resultrow{y}{colour}{method}{setting}{none}{swapped}{correct}{gain}{gain due to content}
+\newcommand{\resultrow}[9]{%
+  \draw[black!12,line width=.4pt] (0,#1) -- (100,#1);
+  \draw[#2!45,line width=1.6pt] (#5,#1) -- (#7,#1);
+  \draw[black!65,line width=.8pt,fill=white] (#5,#1) circle[radius=.9mm];
+  \fill[#2] (#7,#1) circle[radius=.95mm];
+  \draw[black!80,line width=1pt] ([xshift=-.85mm,yshift=-.85mm]#6,#1) -- ([xshift=.85mm,yshift=.85mm]#6,#1) ([xshift=-.85mm,yshift=.85mm]#6,#1) -- ([xshift=.85mm,yshift=-.85mm]#6,#1);
+  \node[anchor=east,align=right,inner sep=0pt] at (-4,#1) {#3{\fontsize{6.5}{7.5}\selectfont\color{black!60}\ #4}};
+  \node[anchor=east,inner sep=0pt] at (124,#1) {#8};
+  \node[anchor=east,inner sep=0pt] at (161,#1) {#9};}
+\newcommand{\resultaxis}[2]{%
+  \foreach \x in {0,25,50,75,100} {\draw[black!30,line width=.4pt] (\x,-1.9) -- (\x,-1.6); \node[anchor=north,inner sep=1pt,text=black!60,font=\fontsize{6.5}{7.5}\selectfont] at (\x,-1.95) {\x};}
+  \node[anchor=west,text=#1,font=\fontsize{8}{9.5}\selectfont\bfseries,inner sep=0pt] at (-91,27.4) {#2};
+  \node[anchor=east,inner sep=0pt,font=\fontsize{6.5}{7.5}\selectfont\itshape] at (124,27.4) {gain};
+  \node[anchor=east,inner sep=0pt,font=\fontsize{6.5}{7.5}\selectfont\itshape] at (161,27.4) {vs.\ swap};}
+\begin{tikzpicture}[x=.0018\textwidth,y=1mm,font=\fontsize{7.5}{9}\selectfont]
+\begin{scope}[xshift=.165\textwidth]
+\resultaxis{needevidence}{Missing evidence}
+\resultrow{23}{needevidence}{\method{PreLat}}{macro F1}{12.36}{5.35}{59.05}{$+$46.7}{$+$53.7}
+\resultrow{18.5}{needevidence}{\method{NLC}, looped}{RACE}{60.55}{58.11}{89.94}{$+$29.4}{$+$31.8}
+\resultrow{14}{needevidence}{\method{LatComm}}{12 tasks}{39.6}{45.6}{65.4}{$+$25.8}{$+$19.8}
+\resultrow{9.5}{needevidence}{\method{XKV}}{ROPES F1}{45.23}{54.86}{55.60}{$+$10.4}{$+$0.7}
+\resultrow{5}{needevidence}{Hidden Messages}{QASC}{72.6}{46.8}{80.8}{$+$8.2}{$+$34.0}
+\resultrow{.5}{needevidence}{\method{NLC}, no loops}{RACE}{59.38}{45.51}{59.28}{$-$0.1}{$+$13.8}
+\end{scope}
+\begin{scope}[xshift=.708\textwidth]
+\resultaxis{needreasoning}{Missing reasoning}
+\resultrow{23}{needreasoning}{\method{Draft-KV}}{ARC-C}{39.08}{38.23}{55.38}{$+$16.3}{$+$17.2}
+\resultrow{18.5}{needreasoning}{\method{C2C}}{ARC-C}{39.08}{54.10}{54.52}{$+$15.4}{$+$0.4}
+\resultrow{14}{needreasoning}{\method{Interlat}}{ALFWorld}{62.14}{61.43}{70.48}{$+$8.3}{$+$9.1}
+\resultrow{9.5}{needreasoning}{\method{TFlow}}{GSM8K}{84.99}{90.83}{92.12}{$+$7.1}{$+$1.3}
+\resultrow{5}{needreasoning}{\method{Vision Wormhole}}{MedQA}{48.33}{52.0}{55.33}{$+$7.0}{$+$3.3}
+\resultrow{.5}{needreasoning}{\method{MentorPulse}}{IFEval}{82.7}{79.0}{88.9}{$+$6.2}{$+$9.9}
+\end{scope}
+\begin{scope}[xshift=.27\textwidth,yshift=-7.5mm,x=1mm]
+\draw[black!65,line width=.8pt,fill=white] (0,0) circle[radius=.9mm]; \node[anchor=west] at (1,0) {no message};
+\draw[black!80,line width=1pt] (23.15,-.85) -- (24.85,.85) (23.15,.85) -- (24.85,-.85); \node[anchor=west] at (25,0) {another example's message};
+\fill[needevidence] (64,0) circle[radius=.95mm]; \fill[needreasoning] (66.5,0) circle[radius=.95mm]; \node[anchor=west] at (67.5,0) {correct message};
+\end{scope}
+\end{tikzpicture}
+\caption{Scores with no message, with another example's message and with the correct message. \textit{Gain} is the correct message minus no message, and \textit{vs.\ swap} is the correct message minus the swapped one. When the cross lies near the filled dot, the gain does not need the right message. Each row is one setting of one study, so rows should not be compared. The exception is \method{Draft-KV} and \method{C2C}, which \citet{arxiv260934754} ran on the same model pair. Appendix~\ref{app:results} lists the sources.}
+\label{fig:results}
+\end{figure*}

@@ -2,33 +2,22 @@
 \section{Introduction}
 \label{sec:intro}
 
-One agent reads a long report and hands the task to another. Today it usually writes a summary. Text works with any model and people can check it, but the sender must turn its internal state into tokens, and the receiver must process those tokens again. This costs time, and anything the summary omits is lost.
+Language model agents usually exchange text. One agent reads a long report, writes a summary and hands the task to another. Text works with any model and people can check it, but the sender must turn its internal state into tokens, the receiver must process them again, and anything the summary omits is lost. \emph{Latent communication} passes the model state itself (Figure~\ref{fig:teaser}). Agents now exchange output embeddings \citep{pham2024cipher}, hidden states \citep{ramesh2025activations,du2026interlat} and KV caches \citep{shi2026kvcomm,fu2026c2c,zou2026latentmas}, even between different models \citep{rossi2026lcf,liu2026xkv,liu2026visionwormhole}. Most of these papers report higher accuracy or lower latency than text.
 
 \input{fig_teaser}
-
-\emph{Latent communication} skips the text and passes the model state itself (Figure~\ref{fig:teaser}). Agents now exchange output embeddings \citep{pham2024cipher}, hidden states \citep{ramesh2025activations,tang2025sde,du2026interlat} and KV caches \citep{shi2026kvcomm,fu2026c2c,zou2026latentmas}, and they do so even when the two models differ \citep{rossi2026lcf,chen2026dense,liu2026xkv,liu2026visionwormhole}. Most of these papers report higher accuracy or lower latency than text.
-
-\paragraph{The same interface, opposite findings.}
-A simple test asks whether the receiver uses what it is sent: replace the message with one computed for a different example. In one audit of earlier methods, this changes accuracy by at most 0.60 points, although the same methods beat the receiver alone by up to 15.44 points \citep{arxiv260934754}. In another study, it costs 35--64 F1 points \citep{arxiv261202983}. Does the receiver read the message or not?
-
-\paragraph{Our answer: ask what the receiver lacks.}
-The two studies differ in many ways, but one difference stands out. In the first, both models see the same question and can attempt it alone. In the second, only the sender sees the supporting passages. An audit that holds the method fixed finds the same split: the identity of the message matters when the receiver needs private information, and matters little on most standard benchmarks \citep{cheng2026pay}. Figure~\ref{fig:examples} separates three situations. The receiver may lack \emph{evidence} that only the sender has seen, \emph{reasoning} that the sender has done on a shared input, or only \emph{computation}, because it could read the content itself. The same cache can serve all three, but a good result means something different in each. We therefore ask one question per situation:
-
-\begin{enumerate}[label=\textbf{RQ\arabic*:},leftmargin=*]
-  \item \emph{Evidence.} When only the sender has seen the evidence, does the latent message deliver it?
-  \item \emph{Reasoning.} When both agents see the same input, does the sender's state add anything beyond text or a stronger single model?
-  \item \emph{Computation.} When the receiver could read the content itself, how much does reusing the state save, and at what cost in quality?
-\end{enumerate}
-
 \input{fig_examples}
 
-\paragraph{How this survey differs.}
-Existing surveys organize the field by its interface. \citet{liu2026beyond} sorts latent methods by what is sent, which spaces are aligned and how the state is fused. \citet{sironi2026agent} compare latent state with four other message types, and they already use what the receiver lacks to choose a message type and to group benchmarks. Broader surveys cover agent communication \citep{arxiv250214321,chen2026fivews} or latent representations in language models \citep{yu2026latentspace}. We organize the methods themselves by what the receiver lacks, and we record for each one whether its experiments could show that the message supplied it. Appendix~\ref{app:surveys} compares the surveys in detail.
+It is less clear whether the receiver uses the content of these messages. A direct test replaces the message with one computed for a different example. In one audit, this changes accuracy by at most 0.60 points, although the same methods beat the receiver alone by up to 15.44 points \citep{arxiv260934754}. In another study, it costs 35--64 F1 points \citep{arxiv261202983}. The two studies differ in what the receiver can already see. In the first, both models read the same question. In the second, only the sender reads the supporting passages. An audit that holds the method fixed finds the same split \citep{cheng2026pay}.
 
-\paragraph{Contributions.}
-\begin{itemize}[leftmargin=1.2em]
-  \item \textbf{A taxonomy} that starts from what the receiver lacks and leads to individual papers (Section~\ref{sec:taxonomy}, Figure~\ref{fig:taxonomy}).
-  \item \textbf{A comparison of designs} based on ablations within single systems, showing how the choice of state, selection, alignment and fusion relates to what the receiver lacks (Section~\ref{sec:build}, Table~\ref{tab:ablations}).
-  \item \textbf{An evidence map} of the comparisons each paper ran, coded from its full text (Section~\ref{sec:evidence-map}, Table~\ref{tab:evidence-map}). Only 12 of the 45 methods that pass evidence or reasoning replace the message with one from another example.
-  \item \textbf{Answers to the three questions}, with the conditions under which current results support them (Section~\ref{sec:answers}), and a protocol for future comparisons (Section~\ref{sec:evaluation}).
-\end{itemize}
+This survey therefore organizes latent communication by what the receiver lacks before the message arrives (Figure~\ref{fig:examples}). The receiver may lack \emph{evidence} that only the sender has seen, \emph{reasoning} that the sender has done on a shared input, or only \emph{computation}, because it could read the content itself. The same cache can serve all three purposes, but a good result means something different in each. We ask one question about each case:
+
+\begin{enumerate}[label=\textbf{RQ\arabic*:},leftmargin=*,itemsep=1pt,topsep=3pt]
+  \item When only the sender has seen the evidence, does the latent message deliver it?
+  \item When both agents see the same input, does the sender's state add anything beyond text or a stronger single model?
+  \item When the receiver could read the content itself, how much does reusing the state save, and at what cost in quality?
+\end{enumerate}
+
+\paragraph{Related surveys.}
+Existing surveys organize latent communication by its interface. \citet{liu2026beyond} sorts methods by what is sent, which spaces are aligned and how the state is fused. This explains how a message is built, but a method that delivers private evidence and one that only saves prefill can fall into the same class. \citet{sironi2026agent} compare latent state with four other message types. They use what the receiver lacks to choose a message type, and check fifteen methods for repeated runs, intervals and swap tests, while their tree of methods follows message type and carrier. Broader surveys cover agent communication \citep{arxiv250214321,chen2026fivews} or latent representations in language models \citep{yu2026latentspace}. We classify the methods themselves by what the receiver lacks, and code for 67 of them the comparisons that a claim in each class requires. This separates results that show communication from results that show a better workflow or a faster system. Appendix~\ref{app:surveys} compares the surveys in detail.
+
+In summary, we contribute \ding{182}~a taxonomy of latent communication by what the receiver lacks (Section~\ref{sec:taxonomy}), \ding{183}~an evidence map of the comparisons that 67 methods ran (Section~\ref{sec:evidence-map}), and \ding{184}~a synthesis of what these comparisons show about each research question (Section~\ref{sec:answers}).

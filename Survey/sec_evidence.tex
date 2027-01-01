@@ -1,101 +1,68 @@
 % Sections 5 and 6, shared by main.tex and arr_main.tex.
-\section{What Has Been Tested?}
+\section{Evidence Map}
 \label{sec:evidence-map}
 
-A taxonomy says what a message is for, not whether an experiment showed that it worked. We therefore read the full text of the 67 methods in Figure~\ref{fig:taxonomy} and recorded which comparisons each paper ran with its own method (Table~\ref{tab:evidence-map}). \method{LCF} and \method{LCF-X} count separately because their receivers see different inputs.
+We read the full text of the 67 methods in Figure~\ref{fig:taxonomy} and recorded which comparisons each paper ran with its own method (Table~\ref{tab:evidence-map}).
 
-\input{tab_evidence_map}
+Of the 45 methods that pass evidence or reasoning, 33 compare with text and 33 with the receiver alone, but only 12 replace the message with one from another example. Most papers thus show that a workflow improved, and few show that the content of the message improved it. Each branch also has its own gap. For evidence, 6 of 18 methods run both decisive tests in full. For reasoning, 14 of 27 report the strongest model alone or a baseline with matched compute. For computation, 18 of 22 systems compare with recomputation, but only 10 compare task quality with it. These 10 include five of the seven systems that move a cache between different models, but only five of the 15 that stay within one model or its variants. Across both message branches, only \method{XKV}, \method{PreLat}, \method{Draft-KV}, \method{MentorPulse} and \method{Vision Wormhole} compare with no message, a swapped message, text and the strongest model. A missing mark is not a flaw in itself, because many papers ask a different question.
 
-\paragraph{The common test and the rare one.}
-Of the 45 methods that pass evidence or reasoning, 33 compare with text and 33 with the receiver alone. Only 12 replace the message with one from another example. Nine more run a related control, such as noise, zeros, an edited entity or an unrelated request. Most papers thus show that a workflow improved, but few show that the content of the message improved it.
-
-\paragraph{Each branch has its own gap.}
-In the evidence branch, 6 of 18 methods run both decisive tests in full. In the reasoning branch, 14 of 27 report the strongest model alone or a matched-compute baseline, and only \method{Draft-KV}, \method{MentorPulse} and \method{Vision Wormhole} combine this with the receiver alone, text and a swap. In the computation branch, 18 of 22 systems compare with recomputation, but only 10 compare task quality with it: 5 of the 7 that move a cache between different models, and 5 of the 15 that stay within one model or its variants. The others report speed, or a proxy such as perplexity.
-
-A missing mark is not a flaw in itself. Many papers ask a different question, and some tests became common only recently.
-
-\section{What Do the Results Show?}
+\section{Findings}
 \label{sec:answers}
 
-We now answer the three questions with the comparisons in Table~\ref{tab:evidence-map} and the independent audits in Table~\ref{tab:evidence}. Papers use different models and tasks, so we compare conditions only within a study.
+Papers use different models and tasks, so we compare conditions only within a study. Figure~\ref{fig:results} shows the studies that report all three message conditions, and Table~\ref{tab:evidence} collects independent audits. Appendix~\ref{app:results} gives further results. Let $Y_0$, $Y_s$ and $Y_c$ be the scores with no message, a swapped message and the correct message. The reported gain then splits into two parts:
+\begin{equation}
+\label{eq:split}
+\underbrace{Y_c-Y_0}_{\text{gain}}=\underbrace{Y_s-Y_0}_{\text{any message}}+\underbrace{Y_c-Y_s}_{\text{correct content}}.
+\end{equation}
+Only the second part depends on the content of the message. The two parts can also have opposite signs. In one audit of \method{LatentMAS} on GSM8K, a total effect of $-1.00$ points combines a loss of 6.17 from receiving any message with a gain of 5.17 from the correct content \citep{zhang2026causalaudit}.
 
-\subsection{RQ1: Does the Message Deliver Missing Evidence?}
+\input{tab_audits}
+
+\subsection{RQ1: Missing Evidence}
 \label{sec:rq1}
 
-\paragraph{It can.}
-\method{PreLat} raises macro-averaged F1 from 12.36 with no message to 59.05, and a swapped message gives only 5.35 \citep{arxiv261202983}. \method{LatComm} averages 39.6 over 12 tasks without a message, 65.4 with the correct one and 45.6 with a swapped one \citep{arxiv261026840}. Some methods come close to reading the source. With \method{NLC}, a looped 2.6B model scores 89.94 on RACE, against 60.55 with no message and 91.41 when it reads the passage \citep{arxiv261216395}. \method{KVComm} raises HotpotQA F1 from 0.23 to 0.65 for one Llama-3.2-3B pair, against 0.43 for text and 0.73 for one model that reads everything \citep{shi2026kvcomm}. With a Qwen receiver, \method{LatBridge} falls from 22.7\% to 0.4\% on MATH when the message is swapped \citep{arxiv261027813}. Its bridge model also reads the task, however, so this shows that the receiver depends on the message, not that the sender contributed to it.
+\paragraph{Gains from private evidence.}
+Latent messages can supply evidence that the receiver has not seen. In the top three rows of Figure~\ref{fig:results} (left), the correct message adds 26--47 points and a swapped one adds little or does harm. Some methods come close to reading the source: looped \method{NLC} scores 89.94, against 91.41 with the passage itself \citep{arxiv261216395}. The interface must be able to carry the content, however. Given private facts, \method{LatentMAS} answers all 500 questions, while the released \method{C2C} projector, which was trained for shared inputs, answers 114--117 with the correct cache and 104--126 with a swapped one \citep{cheng2026pay}.
 
-\paragraph{The interface must be able to carry it.}
-\citet{cheng2026pay} give the sender a list of private facts and ask the receiver about them. With Qwen3-8B, \method{LatentMAS} answers all 500 questions with the correct cache and 53--60 with a swapped one. The released \method{C2C} projector answers 114--117 and 104--126, although the same receiver answers at least 498 when it reads the facts as text. \method{C2C} was trained for shared inputs, so this is not its intended use, but it shows that an interface which helps in one branch need not work in another.
+\paragraph{Effect of wrong messages.}
+A swap test needs a no-message condition, because harm from a wrong message otherwise looks like help from the right one. Applied to a model without loops, \method{NLC} beats a swapped message by 13.8 points but does not beat sending nothing. For Hidden Messages, about a quarter of the swap effect is help \citep{arxiv261028905}.
 
-\paragraph{A small swap effect is hard to interpret.}
-\method{XKV} has a higher macro score than text and \method{LCF-X} (51.60, 48.81 and 49.20). In a separate swap test on ROPES, however, the F1 of one Gemma-3-1B pair falls only from 55.60 to 54.86, and shuffling the passages in both training and testing still gives 55.00 \citep{liu2026xkv}. The receiver had room to gain: it scores 45.23 alone and 52.45 when it reads both passages as text. Most of the gain in this test therefore does not depend on the correct message. Training the translator on the task may explain part of it. ROPES also reuses passages, as the authors note, so another example's message may still contain the answer. The published results cannot separate these explanations.
+\paragraph{Small swap effects.}
+\method{XKV} has a higher macro score than text and \method{LCF-X} (51.60, 48.81 and 49.20), but in a swap test with one model pair on ROPES, F1 falls only from 55.60 to 54.86 \citep{liu2026xkv}. Most of the gain in this test therefore does not depend on the correct message. Training on the task may explain part of it. ROPES also reuses passages, so another example's message may still contain the answer.
 
-\paragraph{A swap test can also mislead.}
-Without a no-message condition, harm from a wrong message looks like help from the right one. In 14 private-evidence settings, \method{Draft-KV} beats a swapped message by 13.49 points on average, but the receiver alone by only 2.51 \citep{arxiv260934754}. When \method{NLC} is applied to Qwen3-1.7B, a model without loops, the correct message beats a swapped one by 13.8 points on RACE, yet it scores 59.28 and no message scores 59.38 \citep{arxiv261216395}. Hidden Messages falls in between. On QASC, the correct message scores 80.8, a swapped one 46.8 and no message 72.6, so about a quarter of the swap effect is help \citep{arxiv261028905}.
+\paragraph{Comparison with text.}
+\method{CacheBack} gains 7.3--20.7 points over text of the same size \citep{arxiv260932046}, but \method{SwaT} wins with one model pair and loses on document images with another \citep{arxiv261015095}. Many studies train the latent interface and leave the text sender as it is. Against a text sender that was also fine-tuned, \method{PreLat} is not significantly better, 59.05 against 57.83 \citep{arxiv261202983}. Training alone can also explain much of a gain. A \method{LatComm} interface trained and tested with one fixed packet, which says nothing about the context, already averages 60.25, against 65.4 with real packets \citep{arxiv261026840}.
 
-\paragraph{The advantage over text is less certain.}
-\method{CacheBack} gains 7.3--20.7 points over text of the same size \citep{arxiv260932046}. \method{SwaT} beats text with one model pair, 57.8 against 42.9, but loses on document images with another, 29.0 against 38.7 \citep{arxiv261015095}. \method{Civil-Relay} loses slightly to text when a 4B model sends to an 8B one, 57.42 against 58.46 \citep{arxiv261140679}. Training can explain part of a gap, because many studies train the latent interface and leave the text sender as it is. Against a text sender that was also fine-tuned, \method{PreLat} is not significantly better, 59.05 against 57.83. In \method{LatComm}, an interface trained and tested with one fixed packet, which says nothing about the context, already averages 60.25 on the tasks where real packets reach 65.4.
-
-\paragraph{Answer.}
+\paragraph{Summary.}
 Latent messages can deliver evidence, in some settings almost completely. Whether they do it better than text depends on the message budget, the task and whether the text sender was trained too.
 
-\subsection{RQ2: Does the Sender's Reasoning Add Anything?}
+\subsection{RQ2: Missing Reasoning}
 \label{sec:rq2}
 
-\paragraph{Much of the gain survives a wrong message.}
-In an audit by \citet{arxiv260934754}, \method{C2C} gains 12.29--15.44 points over the receiver alone, while the correct message beats a swapped one by $-0.47$ to 0.42. \method{TFlow} scores 84.99 on GSM8K without a message, 90.83 with another question's message and 92.12 with the correct one \citep{bao2026tflow}. For one \method{Vision Wormhole} team on 300 MedQA questions, the counts are 145, 156 and 166 \citep{liu2026visionwormhole}. A trained interface or extra latent steps can thus help even when the content is wrong. Sometimes the state is not needed at all: on 100 MedQA questions, \method{HyLaMAS} scores 88\% with the full state and 90\% with none, a difference within noise \citep{arxiv261037779}.
+\paragraph{Source of the gain.}
+\method{C2C} and \method{Draft-KV} gain about the same on ARC-C with the same two models (Figure~\ref{fig:results}, right). \method{C2C} keeps its gain when the message is swapped, and \method{Draft-KV} loses all of it \citep{arxiv260934754}. Most of the gain of \method{TFlow} and about half of that of \method{Vision Wormhole} also survive a swap \citep{bao2026tflow,liu2026visionwormhole}, while \method{Interlat} and \method{MentorPulse} need the right message \citep{du2026interlat,arxiv260820927}. A trained interface or extra latent steps can thus help even when the content is wrong. The content matters when the sender has worked out something that the receiver would not.
 
-\paragraph{The content can still matter.}
-Over 35 shared-input settings of \method{Draft-KV}, the correct message beats a swapped one by 25.65 points on average. In \method{MentorPulse}, a 4B model scores 82.7 on IFEval alone, 88.9 with guidance from a 27B model and 79.0 with guidance for another example \citep{arxiv260820927}. A shared input does not make the message irrelevant when the sender has worked out something that the receiver would not.
+\paragraph{Comparison with the stronger model.}
+In \method{LatentCommBench}, a 4B sender alone averages 82.11, and the best latent method with a 1.7B receiver averages 69.45 \citep{arxiv261203355}. The larger model alone also beats \method{C2C} on LongBench \citep{fu2026c2c}, \method{RecursiveMAS} in its distillation setting \citep{zou2026recursivemas} and \method{MentorPulse} on all thirteen datasets. \method{Draft-KV} is an exception on MMLU-Redux.
 
-\paragraph{The stronger model alone is often better.}
-In \method{LatentCommBench}, a 4B sender alone averages 82.11, and the best latent method with a 1.7B receiver averages 69.45 \citep{arxiv261203355}. The larger model alone also beats \method{C2C} on LongBench, 47.90 against 37.97 \citep{fu2026c2c}, and wins on all five benchmarks in the distillation setting of \method{RecursiveMAS} \citep{zou2026recursivemas} and on all thirteen datasets of \method{MentorPulse}. In \method{CacheFuse}, a 4B receiver helped by an 8B sender only matches the 8B model on ARC-C, at 91.21, when the mixing weight is chosen on separate data \citep{arxiv261016165}. \method{Draft-KV} is an exception on MMLU-Redux, with 78.04 against 75.04 for its 8B sender. A smaller receiver may still be worthwhile for cost, but then cost is the claim to test.
+\paragraph{Comparison with text.}
+\method{LatentMAS} reports average gains of 2.8\% and 4.6\% over text agents \citep{zou2026latentmas}. Two independent studies find it well below text in their settings: 33.33 against 67.85 \citep{arxiv261203355}, and 64.20 against 82.99 \citep{arxiv261131582}. The second traces most of the loss to one alignment step, so small implementation choices can decide the comparison.
 
-\paragraph{Reported gains over text do not always transfer.}
-\method{LatentMAS} reports average gains of 2.8\% and 4.6\% over text agents \citep{zou2026latentmas}. Two independent studies find the opposite in their settings: 33.33 against 67.85 for text with Qwen3-1.7B \citep{arxiv261203355}, and 64.20 against 82.99 with Qwen3-8B \citep{arxiv261131582}. The second study traces most of its loss to one alignment step, so small implementation choices can decide the comparison. Text baselines need the same care. \method{CIPHER} beats text debate, but majority voting with the same number of responses comes within 1.7 points of it on three of five tasks \citep{pham2024cipher}.
+\paragraph{Summary.}
+Latent workflows can beat the receiver alone, but few results show that the sender's reasoning is the cause, and the workflows seldom beat the stronger model alone.
 
-\paragraph{Answer.}
-Sometimes. Latent workflows can beat the receiver alone, but the results rarely show that the sender's reasoning is the cause, and the workflows seldom beat the stronger model alone.
-
-\subsection{RQ3: What Does Reusing State Save?}
+\subsection{RQ3: Missing Computation}
 \label{sec:rq3}
 
-\paragraph{Prefill time falls sharply.}
-\method{DroidSpeak} cuts prefill delay by 1.7--3.1$\times$ \citep{liu2026droidspeak}, \method{RelayCaching} cuts the time to first token by 2.10--4.71$\times$ \citep{geng2026relaycaching}, and \method{KVCOMM} by up to 7.82$\times$ \citep{ye2025kvcomm}.
+\paragraph{Time.}
+Reuse cuts the time to first token by up to 4.71$\times$ in \method{RelayCaching} \citep{geng2026relaycaching} and 7.82$\times$ in \method{KVCOMM} \citep{ye2025kvcomm}, but it does not shorten generation. \method{LRAgent} reduces this time by up to 4.44$\times$ on an emulated trace, yet HotpotQA runs take 11.96 seconds instead of 12.28 \citep{jeon2026lragent}. The network can erase the saving: with 12 users, moving the cache takes 3.35 seconds in a simulated edge handover, against 1.25 for recomputing it \citep{lee2026edgehandover}. Translated messages can also be large. An \method{XKV} message takes 672~KiB, against 112~MiB for the raw cache and 215 bytes of text.
 
-\paragraph{Whole tasks gain less.}
-Reuse shortens prefill but not generation. \method{LRAgent} reduces the time to first token by up to 4.44$\times$ on an emulated trace, but HotpotQA runs take 11.96 seconds instead of 12.28 \citep{jeon2026lragent}. Agent Memory restores a 32K context up to 136$\times$ faster, and its multi-agent scenario finishes in 56.1 seconds instead of 72.9 \citep{shkolnikov2026agentmemory}. Smaller messages have the same limit: \method{OBF} sends 4.7$\times$ fewer bytes with no gain in total time on one machine \citep{li2026obf}.
+\paragraph{Task quality.}
+\method{RelayCaching} stays within about a point of full prefill on GSM8K. \method{KVCOMM} does well there too, but on AIME it falls from 17.5--19.2\% to 8.3--11.7\%, which the authors attribute mainly to a shorter decoding length. Results vary more when the models differ. \method{CacheBridge} nearly matches prefill on agent tasks \citep{arxiv260900891}. \method{HeteroFold} matches text on a group decision task, but one of its transfers lowers Qasper from 45.59 to 21.58 \citep{arxiv260932259}.
 
-\paragraph{Quality usually holds, but not always.}
-On GSM8K, \method{RelayCaching} stays within about a point of full prefill, and \method{LRAgent} loses about one point on HotpotQA. \method{KVCOMM} stays close on GSM8K, yet on AIME it falls from 17.5--19.2\% to 8.3--11.7\%, which the authors attribute mainly to a shorter decoding length, because reuse takes extra memory. Results vary more when the models differ. In \method{DroidSpeak}, reusing another variant's whole cache without recomputing any layer costs more than half of the HotpotQA accuracy for most pairs. \method{CacheBridge} solves 26.1\% of agent tasks when a 14B model hands over to a 32B one, against 26.7\% with prefill \citep{arxiv260900891}. \method{HeteroFold} matches text on a group decision task, but its transfer from Llama-3.1-8B to Ministral-3-14B lowers Qasper from 45.59 to 21.58 \citep{arxiv260932259}.
+\paragraph{Summary.}
+Reuse reliably saves prefill time. The saving for a whole task is smaller and depends on the link.
 
-\paragraph{The network can erase the saving.}
-With 12 users, moving the cache takes 3.35 seconds in a simulated edge handover, against 1.25 for recomputing it \citep{lee2026edgehandover}. In \method{AAFLOW+}, transfer over a 10~Gbps link beats recomputation in only one of six Llama3 settings, and in all six at 25~Gbps \citep{sarker2026aaflow}. Translated messages can also be large. An \method{XKV} message takes 672~KiB, far less than the 112~MiB raw cache but far more than 215 bytes of text.
+\subsection{Independent Audits}
 
-\paragraph{Answer.}
-Reuse reliably saves prefill time. The saving for a whole task is smaller, depends on the link, and should be reported together with task quality.
-
-\subsection{What Independent Audits Add}
-
-\begin{table*}[t]
-\centering\tablefont
-\caption{Independent tests of published latent methods. All use shared inputs except where noted. Settings and implementations differ from the original papers, so a low score here does not refute the original result.}
-\label{tab:evidence}
-\begin{tabularx}{\textwidth}{P{.17\textwidth}P{.21\textwidth}Y}
-\toprule
-Audit & Methods and tests & Main finding \\
-\midrule
-\citet{cheng2026pay} & \method{LatentMAS}, \method{C2C}, \method{KVComm}; swap, zero and random caches & With private facts, a large swap effect for \method{LatentMAS}, a partial one for \method{KVComm} and none detected for \method{C2C}. With shared questions, \method{LatentMAS} swaps are equivalent within 2.8 points in eight of nine cells. \\
-\citet{zhang2026causalaudit} & \method{LatentMAS}; swap, none and a self-written message & On GSM8K with Qwen3-4B, a total effect of $-1.00$ points hides a loss of 6.17 from receiving any message and a gain of 5.17 from the correct content. \\
-\citet{arxiv260934754} & \method{C2C}, \method{LatentMAS}; swap and none & Gains over the receiver reach 15.44 points, but the correct message beats a swapped one by at most 0.60. \\
-\citet{arxiv261203355} & Seven methods; none, text, strong, swap and cost & No latent method leads on average with shared or private evidence. The best learned interface for shared inputs sends about 12{,}700 times the bytes of text. \\
-\citet{arxiv261131582} & \method{LatentMAS}; none, text, zero and noise & With prompts held fixed, latent steps give no consistent gain. Zeros often score higher than the real states. \\
-\citet{arxiv261228783} & Four channel types; none, strong, matched compute & A channel can hold decodable information and still not beat a stronger single model. \\
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-The studies in Table~\ref{tab:evidence} test methods proposed by others. They agree that a score above the receiver alone is weak evidence of communication. They disagree on how much the content matters, and the receiver's input is one reason. Models, prompts and checkpoints also differ, and no study varies the input, the interface and the model independently. That experiment would test our account directly.
-
-Two limits apply to nearly all of this work. Most experiments use one sender and one receiver, or a short chain, so claims about large teams remain untested. And many papers report a single run, although several of the effects above are only a few points wide.
+The studies in Table~\ref{tab:evidence} agree that a score above the receiver alone is weak evidence of communication. They disagree on how much the content matters, and the receiver's input is one reason. Models and prompts also differ, and no study varies the input, the interface and the model independently.

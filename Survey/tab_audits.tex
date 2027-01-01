@@ -1,0 +1,18 @@
+% Table: independent audits. Shared by main.tex and arr_main.tex.
+\begin{table*}[t]
+\centering\tablefont
+\caption{Independent tests of published latent methods. All use shared inputs except where noted. Settings and implementations differ from the original papers, so a low score here does not refute the original result.}
+\label{tab:evidence}
+\begin{tabularx}{\textwidth}{P{.17\textwidth}P{.21\textwidth}Y}
+\toprule
+Audit & Methods and tests & Main finding \\
+\midrule
+\citet{cheng2026pay} & \method{LatentMAS}, \method{C2C}, \method{KVComm}; swap, zero and random caches & With private facts, a large swap effect for \method{LatentMAS}, a partial one for \method{KVComm} and none detected for \method{C2C}. With shared questions, \method{LatentMAS} swaps are equivalent within 2.8 points in eight of nine cells. \\
+\citet{zhang2026causalaudit} & \method{LatentMAS}; swap, none and a self-written message & On GSM8K with Qwen3-4B, a total effect of $-1.00$ points hides a loss of 6.17 from receiving any message and a gain of 5.17 from the correct content. \\
+\citet{arxiv260934754} & \method{C2C}, \method{LatentMAS}; swap and none & Gains over the receiver reach 15.44 points, but the correct message beats a swapped one by at most 0.60. \\
+\citet{arxiv261203355} & Seven methods; none, text, strong, swap and cost & No latent method leads on average with shared or private evidence. The best learned interface for shared inputs sends about 12{,}700 times the bytes of text. \\
+\citet{arxiv261131582} & \method{LatentMAS}; none, text, zero and noise & With prompts held fixed, latent steps give no consistent gain. Zeros often score higher than the real states. \\
+\citet{arxiv261228783} & Four channel types; none, strong, matched compute & A channel can hold decodable information and still not beat a stronger single model. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
