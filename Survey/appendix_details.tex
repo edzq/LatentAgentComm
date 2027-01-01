@@ -1,0 +1,214 @@
+% Appendix shared by main.tex and arr_main.tex: interface design axes and method details.
+% \methodrowsA and \methodrowsB hold the rows of the method table; each main file sets its own table layout.
+\newcommand{\methodrowsA}{%
+\method{CIPHER} \citep{pham2024cipher} & 2024, ICLR & Expected output embedding & Shared vocabulary or embedding mapping & Debate / shared question & Concatenation; training-free & Beats natural-language debate by a reported 0.5--5.0 points across five tasks; represents distributional output, not deep internal state. \\
+Activation Communication \citep{ramesh2025activations} & 2025, ICML & Intermediate hidden state & Same or compatible layer geometry & Reader-to-solver and coordination settings & Arithmetic injection; frozen models & Up to 27\% reported improvement with under one quarter of the compute of text communication; layer and position choice remain sensitive. \\
+\method{SDE} \citep{tang2025sde} & 2025, EMNLP & Token-wise hidden-state deltas plus text & Primarily same backbone & Hybrid, receiver also sees text & Layer/token-matched addition; no backbone retraining & Adds a trajectory signal to language and reports strong complex-reasoning results; does not isolate a text-free channel. \\
+\method{MoT} \citep{feinashley2025mot} & 2025, arXiv & Hidden states of selected experts & Learned shared space across heterogeneous experts & Shared query & Cross-attention; train router and interaction layers & Single-pass aggregation improves over routing baselines; closer to expert fusion than sequential agent messaging. \\
+\method{ThoughtComm} \citep{zheng2025thoughtcomm} & 2025, NeurIPS Spotlight & Identified latent thoughts & Nonparametric latent-variable identification & General multi-agent observations & Recover and assign shared/private factors & Strongest formal identifiability treatment; practical relation between identified variables and deployed LLM hidden states needs further validation. \\
+\method{Interlat} \citep{du2026interlat} & 2026, ACL & Last-layer hidden states & Learned sender-to-receiver adapter; heterogeneous experiments & Sequential planning and reasoning & Continuous prefix plus learned compression & Reports gains over CoT/single-agent baselines and up to 24$\times$ acceleration after compression; authors frame it as a feasibility study. \\
+\method{LatentMAS} \citep{zou2026latentmas} & 2026, ICML Spotlight & Autoregressive latent thoughts plus shared KV working memory & Mostly same/compatible backbone & Multi-stage latent collaboration & Prepend/shared working memory; training-free & Reports higher accuracy, 70.8--83.7\% fewer output tokens, and 4--4.3$\times$ speedup; causal audit shows strong transfer only when the receiver needs sender-private information. \\
+\method{KVComm} (Shi) \citep{shi2026kvcomm} & 2026, ICLR & Selected KV layers & Same model or fine-tuned variants & Only the sender sees the context & Attention-importance layer selection; training-free & Matches a direct-input upper bound while sending as few as 30\% of layers; causal audit later finds partial rather than universal example-specific transfer. \\
+\method{C2C} \citep{fu2026c2c} & 2026, ICLR & Full KV caches & Learned pairwise projector/fuser; cross-model & Shared input and equal context length & Gated per-layer KV fusion & Reports 3.1--5.4 point gain over text and 2.5$\times$ latency speedup; released projector shows no detected example-specific transfer in one causal audit regime. \\
+\method{LatentK-V} \citep{dery2026latentkv} & 2026, arXiv & KV cache & Per-model adapters into a global shared space & Shared and transfer-oriented settings & Read/write shared latent space & Demonstrates heterogeneous sizes, seeds, and languages plus soft-prompt transfer; task-level communication comparisons are less standardized. \\
+\method{Agent Primitives} \citep{jin2026primitives} & 2026, arXiv & Internal KV caches & Largely same backbone & Review, voting, planning primitives & Cache-based reusable modules & Treats latent communication as a reusable systems abstraction; semantic contribution is entangled with workflow redesign. \\
+\method{DiffMAS} \citep{yu2026diffmas} & 2026, arXiv; under review & Shared KV trace & Same or compatible backbone & Multi-stage trajectory & Cross-attention; LoRA training on final agent & Jointly optimizes latent communication and reasoning; acceptance status must not be inferred from ``under review at COLM 2026.'' \\
+\method{RecursiveMAS} \citep{zou2026recursivemas} & 2026, arXiv & Latent states through RecursiveLink & Learned link across heterogeneous agents & Recursive collaboration loop & Inner--outer-loop joint optimization & Reports accuracy, token, and speed gains across four patterns; message semantics and scaling beyond studied loops remain open. \\
+\method{Vision Wormhole} \citep{liu2026visionwormhole} & 2026, arXiv / work in progress & States mapped into visual tokens & Universal visual hub across VLM families & Heterogeneous reasoning & Inject through receiver visual pathway & Reduces pairwise alignment from $O(N^2)$ toward $O(N)$; evidence is early and modality-specific. \\
+\method{LCF}/\method{LCF-X} \citep{rossi2026lcf} & 2026, ICML workshop & Compressed KV cache / fixed-size summary & Learned lightweight pairwise adapter; LCF-X tested between copies of one model & Shared context and different contexts & Shared low-dimensional cache channel & A 13 MB adapter is reported against a 956 MB C2C adapter; LCF-X reports cross-context gains and 8.5$\times$ lower TTFT than text, but experiments are early and controlled. \\
+}
+\newcommand{\methodrowsB}{%
+Dense Latent Communication \citep{chen2026dense} & 2026, arXiv & Dense KV cache & Two-stage reconstruction then generation; heterogeneous Qwen sizes & Explicit context-aware and context-unaware tests & Cross-model cache transformation & Strong treatment of the context-regime axis; matches/exceeds text in context-aware tests and remains usable without receiver input, but still needs per-pair training. \\
+\method{OBF} \citep{li2026obf} & 2026, arXiv & Compressed relayed KV cache & Same-model relay & Sequential relay & Orthogonal low-rank backfill after eviction & Retains 9.9--20.2\% of prompt KV and reports 4.7$\times$ bandwidth reduction; focuses on compression rather than heterogeneity. \\
+\method{TFlow} \citep{bao2026tflow} & 2026, arXiv & Transient low-rank receiver weight updates & Learned generator for a fixed receiver architecture & Multiple senders, shared task & Fuse LoRA perturbations during receiver generation & Opens a weight-space channel and reports competitive accuracy with lower token/time cost; portability to unknown or changing receivers is limited. \\
+Wenzel channel study \citep{wenzel2026channels} & 2026, arXiv & Dense and SAE-sparse hidden features & Procrustes / nonlinear cross-architecture maps & Concept and cross-lingual tests & Probe/retrieval and task evaluation & Quantifies feature loss through text and high sparse compression, but finds latent channels do not beat text on the tested tasks---a useful negative result. \\
+\method{StateBridge} \citep{peng2026statebridge} & 2026, COLM & Final-layer hidden states & Closed-form orthogonal map with calibration and vocabulary anchors; same model at both ends & Math, code, QA; four models from two families & Prepend as continuous prefix; training-free & Best or tied best on 22/26 reported model--task pairs; requires public states and a calibration/alignment procedure. \\
+\method{XKV} \citep{liu2026xkv} & 2026, arXiv & Both sender and receiver KV caches & Learned layer map and receiver-native geometry; heterogeneous model pairs & Different contexts & Learned-query pooling, joint memory, per-head residual gates & Tests 45 dataset--pair settings and improves over LCF-X; still a trained pairwise translator. \\
+Sparse coding of Vision Wormhole \citep{wu2026sparsecoding} & 2026, arXiv & Sparse codes of latent visual messages & Post-hoc SAE on frozen channel & Nine reasoning benchmarks & Sparse payload transport & Reports 128$\times$ byte reduction with nearly unchanged mean accuracy in a single run; does not isolate sparsity from quantization, position selection, or low-rank effects. \\
+}
+
+\section{Corpus Boundaries}
+\label{app:scope}
+
+Table~\ref{tab:scope} lists the classes of work we considered and how this survey treats each one.
+
+Within-model reasoning is surveyed by \citet{zhu2025latentreasoning}. Single-model continuous reasoning, such as Coconut \citep{hao2025coconut}, supplies mechanisms later reused by multi-agent channels, but it does not itself involve inter-agent transfer.  Internalized multi-agent debate \citep{yi2026latentagents} similarly compresses a multi-agent training process into one model; it is adjacent to, rather than an instance of, runtime agent-to-agent communication.
+
+\begin{table*}[t]
+\centering\small
+\caption{Corpus boundaries.  ``Core'' is a scientific claim about sender-to-receiver information transfer; ``boundary'' is primarily an execution or state-management optimization.}
+\label{tab:scope}
+\begin{tabularx}{\textwidth}{P{0.18\textwidth}YY}
+\toprule
+Class & Included examples & Treatment in this survey \\
+\midrule
+Semantic latent communication & Embeddings, hidden states, state deltas, KV-cache translators, visual hubs, temporary weight perturbations & Core taxonomy and method comparison \\
+Hybrid communication & Text plus hidden-state trajectory or visible commitment plus latent payload & Core, with both channels reported \\
+Safety and causal audit & Latent attacks, integrity, mismatch/zero/random-message interventions & Dedicated section and evidence axis \\
+System-level reuse & Cross-prefix reuse, persistent/quantized cache storage, cache scheduling, distributed transfer & Third branch of the taxonomy; not counted as semantic evidence \\
+Single-model latent reasoning & Continuous chain of thought, recurrence, internalized debate & Technical substrate or adjacent work only \\
+General MARL communication & Learned continuous messages without LLM-agent focus & Historical background, outside the 2024--2026 core \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Interface Design Axes}
+\label{app:axes}
+
+Section~\ref{sec:taxonomy} groups methods by what the receiver lacks. This appendix describes the interface itself. The WHAT/WHICH/HOW axes introduced by \citet{liu2026beyond} are a useful spine, but they do not by themselves expose several experimental confounds.  We retain them and add four axes.
+
+\subsection{Carrier: what crosses the boundary?}
+
+\paragraph{Probability-weighted output embeddings.}
+\method{CIPHER} communicates an expectation over vocabulary embeddings, retaining the model's output distribution while removing token sampling \citep{pham2024cipher}.  This cell remains sparsely populated.
+
+\paragraph{Hidden states and activation trajectories.}
+Methods pass a selected activation, a sequence of final-layer states, state differences over generated tokens, or representations projected into a shared space.  Examples include activation addition \citep{ramesh2025activations}, hybrid state-delta trajectories \citep{tang2025sde}, latent prefixes \citep{du2026interlat,peng2026statebridge}, and cross-attention over hidden states from multiple experts \citep{feinashley2025mot}.  Hidden-state channels are smaller and easier to inject than full caches, but their semantics can be concentrated in particular positions or layers.
+
+\paragraph{KV caches.}
+KV caches expose a dense record at many layers and positions, supporting richer transfer and computation reuse.  They also impose the strongest architectural and bandwidth coupling.  KV methods range from selective layer sharing \citep{shi2026kvcomm}, learned projection and fusion \citep{fu2026c2c}, shared latent spaces \citep{dery2026latentkv}, cross-context summarization \citep{rossi2026lcf}, dense two-stage alignment \citep{chen2026dense}, and dual-cache translators \citep{liu2026xkv}, to compression of relayed caches \citep{li2026obf}.
+
+\paragraph{Alternative carriers.}
+The visual-hub design of \method{Vision Wormhole} maps sender states into a receiver's visual pathway \citep{liu2026visionwormhole}.  \method{TFlow} instead generates query-specific LoRA perturbations for the receiver, making a temporary weight update the message \citep{bao2026tflow}.  These papers broaden ``latent communication'' beyond tensors injected into the token stream or attention cache.
+
+\subsection{Alignment: which representation spaces correspond?}
+
+Alignment mechanisms form a spectrum:
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Native identity:} agents share a checkpoint or compatible architecture, so states are reused directly.
+  \item \textbf{Fixed arithmetic or layer correspondence:} the sender state is added to, concatenated with, or injected at a selected receiver layer.
+  \item \textbf{Learned pairwise translation:} a projector/fuser maps a particular sender to a particular receiver, as in \method{C2C}, \method{LCF}, dense alignment, and \method{XKV} \citep{fu2026c2c,rossi2026lcf,chen2026dense,liu2026xkv}.
+  \item \textbf{Shared hub space:} each model learns adapters to a global latent space, reducing many-model alignment from pairwise modules toward hub-and-spoke scaling \citep{dery2026latentkv,liu2026visionwormhole}.
+  \item \textbf{Closed-form alignment:} \method{StateBridge} maps final hidden states into the input embedding space of the same model, using an orthogonal map with norm calibration and vocabulary anchors instead of a trained projector \citep{peng2026statebridge}. Its experiments use one shared model per system, and the authors leave heterogeneous models to future work.
+\end{enumerate}
+
+Heterogeneity must be stated precisely.  Models may differ only in fine-tuning adapters, or in family, depth, number of KV heads, head dimension, tokenizer, language, and modality.  Claims of ``cross-model'' communication are therefore not comparable unless these differences are enumerated.
+
+\subsection{Context regime}
+
+The strongest hidden confound is what the receiver already knows.  We distinguish:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Shared-context}: sender and receiver process the same input; a transferred state may steer or enrich an already available representation.
+  \item \textbf{Context-aware asymmetric}: the receiver retains its own input but needs information available only to the sender.
+  \item \textbf{Context-unaware}: the receiver does not see the sender's source input and must recover useful information through the channel.
+  \item \textbf{Overlapping-prefix reuse}: both agents share content and the goal is to avoid re-prefill rather than transmit new semantics.
+\end{itemize}
+
+\method{C2C} deliberately assumes matching context length \citep{fu2026c2c}.  \method{LCF-X}, dense alignment, and \method{XKV} relax position-wise context alignment in different ways \citep{rossi2026lcf,chen2026dense,liu2026xkv}.  The context-unaware case is the cleanest semantic-transfer test because success cannot be explained by the receiver independently reading the same evidence.
+
+\subsection{Fusion: how does the receiver use the message?}
+
+Common mechanisms are addition or other arithmetic at an intermediate layer; concatenation or prepending as a continuous prefix; learned cross-attention over peer states; gated projection into selected KV layers; direct cache restoration; and query-specific weight modulation.  Fusion determines both expressive power and causal identifiability.  For example, cache restoration can save computation even when cache identity is irrelevant, so a speedup is not evidence of semantic communication.
+
+\subsection{Topology and optimization}
+
+Most studies use one sender and one receiver.  Iterative debate appears in \method{CIPHER}; relays and shared working memory appear in \method{LatentMAS}, \method{OBF}, and \method{DiffMAS}; fully connected five-agent execution is reported by the systems-oriented \method{KVCOMM}; and recursive multi-agent computation is explored by \method{RecursiveMAS} \citep{pham2024cipher,zou2026latentmas,li2026obf,yu2026diffmas,ye2025kvcomm,zou2026recursivemas}.  Bidirectional negotiation and large-agent scaling remain nearly empty cells.
+
+Optimization also varies from training-free injection, to frozen backbones with small translators, to joint or parameter-efficient training over multi-agent trajectories.  This distinction matters because learned pairwise adapters may make the channel accurate but expensive to extend to $N$ heterogeneous models.
+
+\subsection{Compression and bandwidth}
+
+FLOPs, token counts, latency, and bytes are different resources.  A full KV relay can be compute-efficient yet network-expensive.  \method{OBF} reports retained-cache ratios and a bandwidth reduction \citep{li2026obf}; \method{LCF} reports adapter size and fixed-size cross-context summaries \citep{rossi2026lcf}; sparse coding of \method{Vision Wormhole} activations reports explicit byte reduction \citep{wu2026sparsecoding}.  Most other methods do not provide an end-to-end payload calculation.  We therefore recommend reporting
+
+\begin{equation}
+\begin{split}
+B_{\mathrm{msg}} = {}& N_{\mathrm{elements}} \times b_{\mathrm{scalar}} \\
+& + B_{\mathrm{metadata}} + B_{\mathrm{integrity}},
+\end{split}
+\end{equation}
+
+alongside latency, compute, and accuracy.
+
+\subsection{Evidence: does the message actually communicate?}
+
+End-task accuracy cannot distinguish four mechanisms: message presence, generic activation perturbation, example-specific content, and information supplied uniquely by another agent.  A minimal causal battery should compare the correct message against zero, moment-matched random, mismatched-example, and self-generated controls.  Two early causal audits make this distinction explicit \citep{zhang2026causalaudit,cheng2026pay}.  We therefore treat \emph{content-attributable gain} as a taxonomy axis, not merely an evaluation detail.
+
+\section{Method Details}
+\label{app:methods}
+
+Table~\ref{tab:core} summarizes the core methods.  ``Reported evidence'' describes what the paper establishes, not an independent replication.
+
+\subsection{From embeddings to structured latent state}
+
+The historical progression is not simply ``larger messages work better.''  \method{CIPHER} preserves output uncertainty but stays close to the token interface.  Activation methods reach deeper representations but depend heavily on layer and position.  KV caches expose a richer, multi-layer memory, at the price of architecture coupling and payload size.  Recent work therefore separates \emph{capacity} from \emph{useful structure}: layer selection in \method{KVComm}, orthogonal residual backfill in \method{OBF}, fixed-size summaries in \method{LCF-X}, dual-cache retrieval in \method{XKV}, and sparse post-hoc codes for vision-mediated messages all seek to keep task-relevant content while discarding redundant state.
+
+\subsection{Heterogeneity is shifting from exception to central problem}
+
+Early methods often assume identical models.  The more recent literature attacks heterogeneity through learned projectors (\method{C2C}, dense alignment, \method{XKV}), shared spaces (\method{LatentK-V}, \method{MoT}), or a universal modality hub (\method{Vision Wormhole}).  Closed-form alignment (\method{StateBridge}) has so far been tested only between copies of one model.  Pairwise translators scale poorly: $N$ models can require $O(N^2)$ directed maps unless parameters are shared.  Hub approaches promise $O(N)$ adapters but must show that a global space preserves receiver-specific information.  Training-free approaches avoid fitting a projector for each pair but may sacrifice nonlinear alignment capacity.
+
+\subsection{Where does the receiver influence the message?}
+
+Table~\ref{tab:interfaces} separates selection before transmission from fusion after delivery. In \method{LCF-X}, a sender summary can be formed independently of receiver state \citep{rossi2026lcf}. In \method{XKV}, the translator pools both caches and lets receiver positions query a joint memory \citep{liu2026xkv}. In \method{CacheBack}, the receiver first describes its needs to the sender, which filters its cache \citep{arxiv260932046}. These choices imply different accounting boundaries. For a remote translator, count inputs crossing device boundaries. For feedback-based selection, count the request as well as the reply.
+
+\begin{table*}[t]
+\centering\small
+\caption{Interface choices and the comparison each motivates.}
+\label{tab:interfaces}
+\begin{tabularx}{\linewidth}{P{.23\linewidth}YY}
+\toprule
+Method & Design choice & Comparison to request \\
+\midrule
+SwaT \citep{arxiv261015095} & Translate across families without replaying the source prefix at the receiver. & Compare with native prefill and with a generated text summary separately. \\
+LatBridge \citep{arxiv261027813} & Reuse a shared bridge and compatible interfaces after model replacement. & Report training cost and quality after adding a new model. \\
+KITE \citep{arxiv261008820} & Restrict communication to a calibrated layer. & Vary depth at fixed task and report delivered bytes. \\
+Draft-KV \citep{arxiv260934754} & Read draft states through gated side memory. & Charge sender decoding and compare with sending the draft itself. \\
+Civil-Relay \citep{arxiv261140679} & Relay visually conditioned planning states to a text receiver. & Separate planning cost from the effect of visual state selection. \\
+PreLat \citep{arxiv261202983} & Compress question-conditioned prefill into slots read as soft tokens. & Test swapped messages and previously unseen model pairings. \\
+J-Comm \citep{arxiv261032871} & Combine hidden-state and Jacobian information. & Isolate the incremental benefit and cost of the second channel. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\paragraph{Two boundary cases.}
+\method{SYNC} transmits discrete symbol indices and reconstructs directions locally \citep{arxiv261019696}. We classify the wire format separately from the continuous receiver operation. \method{LatentPort} transfers recurrent and attention state across a matched model pair \citep{arxiv260925053}. Its continuation loss measures state recovery, leaving collaborative question answering untested.
+
+\subsection{System-level reuse: related, valuable, and scientifically distinct}
+
+Table~\ref{tab:systems} preserves the system-level branch rather than excluding it.  The distinguishing test is whether the state is intended to convey sender-private semantic content or primarily to avoid recomputing content already present in the receiver's logical context.  The same paper can sit near the boundary: \method{DroidSpeak} studies cross-model cache reuse and quality, while \method{QKVShare} transports a quantized cache between agents.  Neither alone establishes that the cache conveys a novel message.
+
+\begin{table*}[t]
+\centering
+\caption{Verified system-level reuse and transport work.  These papers are relevant to deployment but should not be counted as evidence that latent messages carry sender-private semantics.}
+\label{tab:systems}
+\fontsize{8}{9.5}\selectfont
+\begin{tabularx}{\textwidth}{P{2.7cm}P{2.2cm}YY}
+\toprule
+Work & Status & Primary mechanism & Why it remains at the systems boundary \\
+\midrule
+\method{DroidSpeak} \citep{liu2026droidspeak} & NSDI 2026 & Recompute selected layers and reuse the rest of another compatible model's prefix cache & Optimizes cross-model serving for shared prefixes; does not define a sender-private semantic protocol. \\
+\method{KVCOMM} (Ye) \citep{ye2025kvcomm} & NeurIPS 2025 & Online anchor-based correction of cache offsets across divergent prefixes & Reuses overlapping context for prefill acceleration; distinct from the same-named selective semantic \method{KVComm}. \\
+\method{LRAgent} \citep{jeon2026lragent} & ICML 2026 & Decompose multi-LoRA caches into shared base and low-rank adapter components & Exploits shared weights and trajectories rather than transmitting new agent information. \\
+\method{TokenDance} \citep{bian2026tokendance} & arXiv & Collective all-gather KV sharing and diff-aware storage & Workflow-level redundancy elimination. \\
+\method{RelayCaching} \citep{geng2026relaycaching} & arXiv & Reuse upstream decoding caches in downstream prefill, with selective repair & The downstream prompt already contains the upstream text; cache reuse avoids recomputation. \\
+Agent Memory Below the Prompt \citep{shkolnikov2026agentmemory} & arXiv & Persistent Q4 cache storage and restoration on edge devices & Preserves an agent's own memory across phases rather than defining a new semantic code. \\
+\method{QKVShare} \citep{honavar2026qkvshare} & arXiv & Mixed-precision cache handoff with a self-contained CacheCard & Quantizes and transports the latent payload; semantic selectivity remains to be established. \\
+\method{AAFLOW+} \citep{sarker2026aaflow} & arXiv & Zero-copy distributed KV operators for fork, composition, transfer, and eviction & Runtime orchestration and analytical performance modeling dominate the claim. \\
+\method{CacheScout} \citep{zhang2026cachescout} & arXiv & Learn agent execution transitions to guide cache eviction and prefetch & Predicts reuse opportunities without changing the inter-agent message semantics. \\
+Edge handover \citep{lee2026edgehandover} and \method{ImpactHO} \citep{kim2026impactho} & arXiv & Schedule full or importance-ordered cache transfer across edge nodes & Transfers a user's inference state across infrastructure, not between reasoning agents. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Safety and Causal Audits}
+\label{app:safety}
+
+Table~\ref{tab:safety} lists attacks on latent channels and audits of whether they carry the intended content.
+
+\begin{table*}[t]
+\centering
+\caption{Safety and causal-audit sub-literature.}
+\label{tab:safety}
+\fontsize{8}{9.5}\selectfont
+\begin{tabularx}{\textwidth}{P{3.0cm}P{2.2cm}YY}
+\toprule
+Work & Status & Intervention or threat & Main lesson \\
+\midrule
+When Latent Agents Lie \citep{brito2026lie} & arXiv & Substitute, rescale, or optimize a KV payload while preserving a plausible visible commitment & Text verification can miss cache tampering; an authenticated manifest binds payload, identity, session, and visible message. \\
+Out of Sight, Not Out of Mind \citep{wang2026latentattack} & EMNLP 2026 & Inject attack-associated steering directions into hidden states and inter-agent KV handoffs & Latent-only attacks can degrade clean executions, with KV handoffs especially vulnerable. \\
+Do Latent Channels Actually Communicate? \citep{zhang2026causalaudit} & arXiv & Controlled message replacements measuring presence, identity, example-specific content, and other-agent value & Aggregate gains can decompose into generic message effects and content-attributable effects with different signs. \\
+When Does Latent Communication Pay? \citep{cheng2026pay} & arXiv & Correct, mismatched, zero, and moment-matched random caches under receiver-need/no-need regimes & A large cache effect need not be a pairing effect; \method{LatentMAS}, \method{KVComm}, and \method{C2C} span strong, partial, and undetected example-specific transfer in released implementations. \\
+\bottomrule
+\end{tabularx}
+\end{table*}

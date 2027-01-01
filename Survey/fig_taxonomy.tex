@@ -1,0 +1,56 @@
+% Figure 2: taxonomy tree from what the receiver lacks to individual papers. Shared by main.tex and arr_main.tex.
+\begin{figure*}[!t]
+\centering
+\begin{forest}
+  for tree={grow'=east, parent anchor=east, child anchor=west, anchor=west, calign=center,
+    draw=black!45, rounded corners=2pt, font=\scriptsize,
+    inner xsep=3pt, inner ysep=2.4pt, l sep=3.2mm, s sep=1mm, fit=band,
+    edge={black!45, line width=.5pt},
+    edge path={\noexpand\path[\forestoption{edge}] (!u.parent anchor) -- ++(1.5mm,0) |- (.child anchor)\forestoption{edge label};}},
+  need/.style={fill=#1!32, draw=#1, text width=.12\textwidth, node options={align=flush center}, font=\scriptsize\bfseries,
+    for descendants={draw=#1!70, edge={#1!80, line width=.5pt}}, edge={#1!80, line width=.5pt}},
+  rel/.style={fill=#1!16, text width=.098\textwidth, node options={align=flush center}},
+  car/.style={fill=#1!7, text width=.088\textwidth, node options={align=flush center}},
+  pap/.style={fill=white, text width=.503\textwidth, node options={align=flush left}}
+  [{\rotatebox{90}{\textbf{What does the receiver lack?}}}, fill=black!6, inner xsep=2pt, inner ysep=5pt
+   [{Evidence\\[1pt]\normalfont only the sender has seen it}, need=needevidence
+    [Same model or fine-tuned variants, rel=needevidence
+     [KV cache, car=needevidence
+      [{\method{KVComm} (Shi) \citep{shi2026kvcomm}, \method{LCF-X} \citep{rossi2026lcf}, \method{CacheBack} \citep{arxiv260932046}}, pap]]
+     [Hidden state, car=needevidence
+      [{Activation Communication$^{\dagger\ddagger}$ \citep{ramesh2025activations}, \method{SDE}$^{\dagger}$ \citep{tang2025sde}}, pap]]]
+    [Different models, rel=needevidence
+     [KV cache, car=needevidence
+      [{\method{XKV} \citep{liu2026xkv}, \method{SwaT} \citep{arxiv261015095}, \method{Civil-Relay} \citep{arxiv261140679}}, pap]]
+     [Hidden state, car=needevidence
+      [{\method{PreLat} \citep{arxiv261202983}, \method{LatBridge} \citep{arxiv261027813}}, pap]]]]
+   [{Reasoning\\[1pt]\normalfont both see the same input}, need=needreasoning
+    [Same model, rel=needreasoning
+     [KV cache, car=needreasoning
+      [{\method{LatentMAS} \citep{zou2026latentmas}, \method{OBF} \citep{li2026obf}, \method{KITE} \citep{arxiv261008820}, \method{DiffMAS} \citep{yu2026diffmas}, \method{Agent Primitives} \citep{jin2026primitives}}, pap]]
+     [Hidden state, car=needreasoning
+      [{\method{StateBridge} \citep{peng2026statebridge}, \method{Interlat}$^{\ddagger}$ \citep{du2026interlat}, \method{ThoughtComm} \citep{zheng2025thoughtcomm}}, pap]]
+     [Embedding, car=needreasoning
+      [{\method{CIPHER}$^{\ddagger}$ \citep{pham2024cipher}}, pap]]
+     [Weight update, car=needreasoning
+      [{\method{TFlow} \citep{bao2026tflow}}, pap]]]
+    [Different models, rel=needreasoning
+     [KV cache, car=needreasoning
+      [{\method{C2C} \citep{fu2026c2c}, \method{LCF} \citep{rossi2026lcf}, Dense Latent Communication$^{\dagger}$ \citep{chen2026dense}, \method{Draft-KV}$^{\dagger}$ \citep{arxiv260934754}}, pap]]
+     [Hidden state, car=needreasoning
+      [{\method{MoT} \citep{feinashley2025mot}, \method{RecursiveMAS} \citep{zou2026recursivemas}, \method{J-Comm} \citep{arxiv261032871}}, pap]]
+     [Visual tokens, car=needreasoning
+      [{\method{Vision Wormhole} \citep{liu2026visionwormhole}, with sparse coding \citep{wu2026sparsecoding}}, pap]]]]
+   [{Computation\\[1pt]\normalfont it could read the content itself}, need=needcompute
+    [Same model or fine-tuned variants, rel=needcompute
+     [Reuse across agents, car=needcompute
+      [{\method{DroidSpeak} \citep{liu2026droidspeak}, \method{KVCOMM} (Ye) \citep{ye2025kvcomm}, \method{LRAgent} \citep{jeon2026lragent}, \method{TokenDance} \citep{bian2026tokendance}, \method{RelayCaching} \citep{geng2026relaycaching}}, pap]]
+     [{Store, move and schedule}, car=needcompute
+      [{Agent Memory \citep{shkolnikov2026agentmemory}, \method{QKVShare} \citep{honavar2026qkvshare}, \method{AAFLOW+} \citep{sarker2026aaflow}, \method{CacheScout} \citep{zhang2026cachescout}, edge handover \citep{lee2026edgehandover,kim2026impactho}}, pap]]]
+    [Different models, rel=needcompute
+     [Live context handoff, car=needcompute
+      [{\method{LatentK-V} \citep{dery2026latentkv}, \method{LatentPort} \citep{arxiv260925053}}, pap]]]]]
+\end{forest}
+\caption{Taxonomy of latent communication by what the receiver lacks, then by model relation and by message carrier (for computation, by use). Each paper sits under its main experimental setting, or the first reported when there are several. $^{\dagger}$Also tested when the receiver lacks something else. $^{\ddagger}$Also tested across different models. Benchmarks, audits, attacks and discrete-symbol methods are discussed in the text.}
+\label{fig:taxonomy}
+\end{figure*}
