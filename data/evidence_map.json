@@ -358,8 +358,8 @@
      "line": 648
     },
     "strong": {
-     "v": "partial",
-     "why": "Each of the three models, including the largest, is scored alone on ROPES with half or full context (Table 2), but there is no sharer-alone comparison on the other four datasets and no matched-compute run.",
+     "v": "yes",
+     "why": "Table 2 scores each of the three models alone, including the largest, with its own split and with full context. ROPES only, and not labelled as a sharer-alone comparison; no matched-compute run.",
      "quote": "Llama-3.2-3B 38.09/44.53 53.26/61.27",
      "line": 651
     },
@@ -1465,8 +1465,8 @@
      "line": 1351
     },
     "strong": {
-     "v": "partial",
-     "why": "No sender-alone row is given or discussed, but the 14B and 8B models appear alone as receivers of other pairs in the same table; Mistral alone is never given and no matched-compute run exists.",
+     "v": "yes",
+     "why": "The strongest model of every Qwen3 pair (8B or 14B) is scored alone on the same inputs, as the receiver of another pair in the same table. Not presented as a sender-alone row; Mistral alone is never given; no matched-compute run.",
      "quote": "Receiver-only 83.70 46.40 92.60 71.80 64.70 91.80 31.16",
      "line": 713
     },

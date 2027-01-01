@@ -88,7 +88,7 @@ Each judgment in Table~\ref{tab:evidence-map} rests on the paper's own experimen
   \item \textbf{Swap} requires a real message computed for another example. Noise, zeros, added distractors or an unrelated request count in part. So does replacing only one component: \method{Civil-Relay} replaces the image, and \method{J-Comm} replaces one of two channels.
   \item \textbf{Text} requires text written by the sender. Copying the source document into the receiver's prompt counts under \textbf{Full}.
   \item \textbf{Full} does not apply when both agents already see the same input.
-  \item \textbf{Strong} requires the strongest participating model alone, or a single model given a comparable budget. \method{Agent Primitives} uses self-consistency with more tokens than the method itself, which we accept.
+  \item \textbf{Strong} requires the strongest participating model alone, or a single model given a comparable budget. It also counts when a paper reports that model alone for another purpose, for example as the receiver of another pair. \method{Agent Primitives} uses self-consistency with more tokens than the method itself, which we accept.
   \item \textbf{Cost} requires both time and message size. Token counts alone count in part.
   \item \textbf{Quality} requires a task metric. Perplexity, logit agreement or a transferred cache as the reference counts in part.
 \end{itemize}
