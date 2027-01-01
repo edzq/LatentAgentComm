@@ -553,10 +553,10 @@
      "line": 2221
     },
     "strong": {
-     "v": "no",
-     "why": "Neither the sender answering alone nor a matched-compute single model is reported. Searched: sender alone, sender itself, answers directly, self-consis, best single, stronger.",
-     "quote": "",
-     "line": null
+     "v": "yes",
+     "why": "Gemma-3-4B, the larger model of the main pair, is scored alone as the receiver reading all the evidence (R_full; development split, seed 0). Not presented as a strongest-model baseline; the Llama-3.2-3B sender is never scored alone and no matched-compute run exists.",
+     "quote": "Rfull 66.4 0.886 ± 0.020 63.33 +7.70 ± 3.01 31.7 34.1",
+     "line": 2221
     },
     "cost": {
      "v": "partial",
@@ -1773,6 +1773,66 @@
    "note": "Receiver alone beats the text pipeline on MBPP+ (72.22 vs 71.16). Same-model StateBridge beats J-Comm on GPQA at both scales. In the cross-family test the J channel adds 4 of 198 over H and 2 over text, with no interval. Missing 8B-alone is a real gap because the sender may spend up to 32,768 latent steps, a cost the token reductions leave out."
   },
   {
+   "key_bib": "arxiv260820927",
+   "id": "2608.20927",
+   "lack": "reasoning",
+   "lack_quote": "At t=0 both models prefill the input x",
+   "lack_line": 329,
+   "models": "different",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "S-only: the frozen student alone, on all thirteen datasets.",
+     "quote": "student alone, no bridge, no memory",
+     "line": 1873
+    },
+    "swap": {
+     "v": "yes",
+     "why": "Ablation row 5 uses another sample's memory, including the initial one, on four datasets (IFEval, GovReport, MMLU-Pro, QuALITY).",
+     "quote": "5 MP−mismatch (incl. initial)",
+     "line": 2408
+    },
+    "text": {
+     "v": "yes",
+     "why": "T2T: one-shot guidance text written by the mentor; a refreshed version is also run.",
+     "quote": "one-shot mentor guidance text (Lg ≤ 384) prepended to the student prompt",
+     "line": 1875
+    },
+    "full": {
+     "v": "na",
+     "why": "Both models read the same input.",
+     "quote": null,
+     "line": null
+    },
+    "strong": {
+     "v": "yes",
+     "why": "M-only: the larger mentor alone, on all datasets; it beats the system on all thirteen for the main pair.",
+     "quote": "mentor answers alone",
+     "line": 1874
+    },
+    "cost": {
+     "v": "yes",
+     "why": "Payload bytes per update, transfer time and serving throughput are measured and priced.",
+     "quote": "payload is",
+     "line": 382
+    }
+   },
+   "seeds": "mean and SD over three seeds",
+   "key": [
+    {
+     "claim": "IFEval: correct 88.9, no message 82.7, mismatched 79.0, text 84.4, mentor alone 91.5",
+     "quote": "79.0±0.4 77.5±0.7 23.8±0.5 72.5±0.8 inference only",
+     "line": 2441
+    },
+    {
+     "claim": "Closes 52.2% of the mentor-student gap on macro average; text 26.9%, C2C 10.9%",
+     "quote": "and C2C at 10.9%",
+     "line": 500
+    }
+   ],
+   "note": "Added in January 2027, after PreLat (2612.02983) was found to list it as running a message control. Mentor and student are same-family models of different sizes (main pair Qwen3.5-27B to Qwen3.5-4B). The memory is refreshed every 16 generated tokens, so the mentor also reads the student output."
+  },
+  {
    "key_bib": "liu2026visionwormhole",
    "id": "2602.15382",
    "lack": "reasoning",
@@ -1805,10 +1865,10 @@
      "line": 2978
     },
     "strong": {
-     "v": "partial",
-     "why": "Standalone accuracy is shown for Qwen3-VL-2B and SmolVLM2-2.2B only, not the larger Gemma-3-4B; a control replaces the team with the final-role model writing its own messages; no matched-compute single agent.",
-     "quote": "Messages the final-role model writes for itself 149 153",
-     "line": 3089
+     "v": "yes",
+     "why": "A control runs every intermediate role with the final-role model, Gemma-3-4B, the largest in the team: one model with the same roles and protocol (ARC-Challenge 202 vs 214 of 256; MedQA 149 vs 157 and 153 vs 166 of 300). Standalone accuracy is shown only for the two smaller models.",
+     "quote": "every intermediate role is run by Gemma-3-4B.",
+     "line": 3069
     },
     "cost": {
      "v": "yes",
