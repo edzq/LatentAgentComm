@@ -216,6 +216,7 @@ Method & Receiver lacks & Carrier & What it does \\
 \method{CanonicalMerge} \citep{arxiv260701308} & Evidence & KV cache & Merges the caches of several agents in an order set by their content, so arrival order does not matter. \\
 \method{MACF} \citep{arxiv260500444} & Evidence & Hidden state & Splits a long video among agents; each sends 32 tokens built from its final hidden states. \\
 \method{HIVE} \citep{arxiv261211675} & Evidence & Hidden state & Stores observations in a latent graph whose states adapt each agent's frozen model. \\
+Hidden Messages \citep{arxiv261028905} & Evidence & Hidden state & Passes four compressed vectors between two diffusion models that are still revising their answers. \\
 \method{XBridge} \citep{arxiv260811676} & Evidence & Hidden state & Sends source tokens mapped to the receiver's vocabulary, plus hidden states read through cross-attention. \\
 \method{LatComm} \citep{arxiv261026840} & Evidence & Hidden state & Compresses a context once into a fixed-size packet that another model reads for every question. \\
 \method{LatentDx} \citep{arxiv260613945} & Evidence & KV cache & Distills a private clinical record into 32 latent positions for a host agent. \\
@@ -242,7 +243,7 @@ Context-reuse layer \citep{arxiv260830963} & Computation & KV cache & Translates
 Table~\ref{tab:added} summarizes the methods and systems added in the last round of screening.
 
 \paragraph{Boundary cases.}
-\method{SYNC} transmits discrete symbol indices and reconstructs directions locally \citep{arxiv261019696}. We classify the wire format separately from the continuous receiver operation. \method{LatentPort} transfers recurrent and attention state across a matched model pair \citep{arxiv260925053}. Its continuation loss measures state recovery, leaving collaborative question answering untested. AI Mindmeld connects encoders of proteins and small molecules to a language model \citep{arxiv261030215}. It includes a control with the embedding of another object, but its senders are not language models. \citet{arxiv260911365} test whether packets learned by one group of small agents work in another group trained separately, with swapped packets as a control. No group could read the packets of a group trained from a different starting point. We also left out four other candidates: in one, only image crops pass between agents; in another, receiving models read the states only during training; one proposes a concept without experiments; and one keeps each session's cache to itself.
+\method{SYNC} transmits discrete symbol indices and reconstructs directions locally \citep{arxiv261019696}. We classify the wire format separately from the continuous receiver operation. \method{LatentPort} transfers recurrent and attention state across a matched model pair \citep{arxiv260925053}. Its continuation loss measures state recovery, leaving collaborative question answering untested. AI Mindmeld connects encoders of proteins and small molecules to a language model \citep{arxiv261030215}. It includes a control with the embedding of another object, but its senders are not language models. \citet{arxiv260911365} test whether packets learned by one group of small agents work in another group trained separately, with swapped packets as a control. No group could read the packets of a group trained from a different starting point. We also left out four other candidates: in one, only image crops pass between agents; in another, receiving models read the states only during training; one proposes a concept without experiments; and one keeps each session's cache to itself. \method{KVGuard} checks how a serving system manages the caches of its own requests \citep{arxiv261106138}. We cite it for deployment risk, but nothing in it passes between models.
 
 \subsection{System-level reuse: related, valuable, and scientifically distinct}
 
@@ -274,11 +275,11 @@ Edge handover \citep{lee2026edgehandover} and \method{ImpactHO} \citep{kim2026im
 \section{Safety and Causal Audits}
 \label{app:safety}
 
-Table~\ref{tab:safety} lists attacks on latent channels and audits of whether they carry the intended content.
+Table~\ref{tab:safety} lists attacks on latent channels, defenses, and audits of whether they carry the intended content.
 
 \begin{table*}[t]
 \centering
-\caption{Safety and causal-audit sub-literature.}
+\caption{Attacks, defenses and causal audits.}
 \label{tab:safety}
 \fontsize{8}{9.5}\selectfont
 \begin{tabularx}{\textwidth}{P{3.0cm}P{2.2cm}YY}
@@ -287,6 +288,9 @@ Work & Status & Intervention or threat & Main lesson \\
 \midrule
 When Latent Agents Lie \citep{brito2026lie} & arXiv & Substitute, rescale, or optimize a KV payload while preserving a plausible visible commitment & Text verification can miss cache tampering; an authenticated manifest binds payload, identity, session, and visible message. \\
 Out of Sight, Not Out of Mind \citep{wang2026latentattack} & EMNLP 2026 & Inject attack-associated steering directions into hidden states and inter-agent KV handoffs & Latent-only attacks can degrade clean executions, with KV handoffs especially vulnerable. \\
+Safety of Latent Communication \citep{arxiv260939788} & arXiv & Train the links between frozen models on harmless, poisoned or harmful data & Even harmless training raises harmful compliance over text. Poisoning about 10\% of the data raises it further, and retraining the links can repair it. \\
+\method{LatentShield} \citep{arxiv261212681} & arXiv & Score the latent states before an agent writes, and add a safety instruction when the risk is high & Lowers the average of harmful compliance and wrongful refusal for five models. The gain is small in a larger workflow. \\
+\method{LCGuard} \citep{arxiv260522786} & arXiv & Train a decoder to recover private inputs from shared caches, and a transformation that resists it & Recovery becomes much harder at some cost in helpfulness. A stronger decoder still recovers more. \\
 Do Latent Channels Actually Communicate? \citep{zhang2026causalaudit} & arXiv & Controlled message replacements measuring presence, identity, example-specific content, and other-agent value & Aggregate gains can decompose into generic message effects and content-attributable effects with different signs. \\
 When Does Latent Communication Pay? \citep{cheng2026pay} & arXiv & Correct, mismatched, zero, and moment-matched random caches under receiver-need/no-need regimes & A large cache effect need not be a pairing effect; \method{LatentMAS}, \method{KVComm}, and \method{C2C} span strong, partial, and undetected example-specific transfer in released implementations. \\
 \bottomrule

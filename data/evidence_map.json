@@ -1159,6 +1159,65 @@
    "carrier": "KV cache",
    "method": "LatentDx",
    "one_line": "Each hospital agent distills its local prompt into 32 latent KV positions that a host agent concatenates to diagnose a rare disease; projectors handle different model families."
+  },
+  {
+   "key_bib": "arxiv261028905",
+   "id": "2610.28905",
+   "lack": "evidence",
+   "lack_quote": "Neither agent sees the other’s evidence.",
+   "models": "same",
+   "tests": {
+    "none": {
+     "v": "yes",
+     "why": "No-message condition on all three tasks.",
+     "quote": "compared with 9.8% without a message and 0.0% under derangement",
+     "line": null
+    },
+    "swap": {
+     "v": "yes",
+     "why": "Deranged message from an example with a different target, on all three tasks; zero, random and self messages are extra controls.",
+     "quote": "replacing each message with one produced for a different-target question reduces accuracy to 46.8%",
+     "line": null
+    },
+    "text": {
+     "v": "no",
+     "why": "The authors leave it to future work.",
+     "quote": "Matched text-channel and wall-clock comparisons are also future work.",
+     "line": null
+    },
+    "full": {
+     "v": "no",
+     "why": "No run in which the receiver reads both contexts; union-context states serve only as a training teacher.",
+     "quote": "no vote, canvas replacement, logit averaging, or union-context oracle is used",
+     "line": null
+    },
+    "strong": {
+     "v": "no",
+     "why": "One backbone per task and no matched-compute single agent.",
+     "quote": "",
+     "line": null
+    },
+    "cost": {
+     "v": "partial",
+     "why": "Gives the fixed message shape, the number of transfers and the number of forward passes, but no run time.",
+     "quote": "uses three agent forward passes, compared with four transmissions and nine forward passes",
+     "line": null
+    }
+   },
+   "seeds": "Paired bootstrap 95% intervals over examples; no repeated training runs",
+   "key": [
+    {
+     "claim": "QASC: 72.6 no message, 80.8 correct, 46.8 swapped, 87.8 with one late transfer",
+     "quote": "QASC accuracy rises from 72.6% without communication to 80.8% with matched recurrent messages."
+    }
+   ],
+   "note": "Diffusion language models with task-specific trained adapters. Swapped messages are far worse than none on QASC, so most of the 34.0-point swap effect is harm.",
+   "scope": {
+    "in": true
+   },
+   "carrier": "hidden state",
+   "method": "Hidden Messages",
+   "one_line": "Passes four compressed vectors between two diffusion language models while both are still revising their answers."
   }
  ],
  "reasoning": [
@@ -5181,6 +5240,10 @@
   {
    "id": "2609.25782",
    "why": "Each session's KV cache is moved between memory tiers and reused only by that same session; nothing passes between models or agents."
+  },
+  {
+   "id": "2611.06138",
+   "why": "KVGuard checks how one serving system manages the KV cache of its own requests; nothing passes between models or agents."
   }
  ]
 }

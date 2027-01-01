@@ -3,7 +3,7 @@
 \DeclareRobustCommand{\evyes}[1]{\tikz[baseline=-.6ex]\fill[#1] (0,0) circle (.62ex);}
 \DeclareRobustCommand{\evpart}[1]{\tikz[baseline=-.6ex]{\fill[#1] (0,.62ex) arc (90:270:.62ex) -- cycle; \draw[#1,line width=.4pt] (0,0) circle (.62ex);}}
 \DeclareRobustCommand{\evno}[1]{\tikz[baseline=-.6ex]\draw[#1,line width=.4pt] (0,0) circle (.62ex);}
-\begin{table*}[!tp]
+\begin{table*}[!t]
 \centering\fontsize{7.5}{9}\selectfont
 \setlength{\tabcolsep}{2.6pt}
 \caption{Evidence map: which comparisons each paper ran with its own method. \evyes{evgrey}~yes, \evpart{evgrey}~in part, \evno{evgrey}~not found, --~not applicable. A filled mark means that the comparison was run in at least one setting, not on every dataset. For \method{XKV}, None, Swap, Full and Strong were all run on one dataset, ROPES. \method{HIVE} ran its controls on at most 16 training episodes. Colour marks the comparisons that matter most for each branch. \textbf{None}: the same receiver without a message. \textbf{Swap}: a message computed for another example. \textbf{Text}: the sender writes text instead. \textbf{Full}: the receiver reads the source itself. \textbf{Strong}: the strongest model alone, or one model with matched compute. \textbf{Cost}: both time and bytes. \textbf{Recomp.}: the receiver recomputes the state. \textbf{Quality}: task quality against recomputation. Appendix~\ref{app:coding} gives the rules.}
@@ -30,6 +30,7 @@ Activation Comm. & \evyes{needevidence} & \evno{needevidence} & \evyes{evgrey} &
 \method{XBridge} & \evyes{needevidence} & \evpart{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evpart{evgrey} \\
 \method{LatComm} & \evyes{needevidence} & \evyes{needevidence} & \evno{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} \\
 \method{LatentDx} & \evyes{needevidence} & \evno{needevidence} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} & \evyes{evgrey} \\
+Hidden Messages & \evyes{needevidence} & \evyes{needevidence} & \evno{evgrey} & \evno{evgrey} & \evno{evgrey} & \evpart{evgrey} \\
 \midrule \multicolumn{7}{@{}l}{\textcolor{needcompute}{\textbf{Computation, same model or variants}}} \\
 \textit{Method} & Recomp. & Quality & Cost & & &  \\
 \method{DroidSpeak} & \evyes{needcompute} & \evyes{needcompute} & \evpart{evgrey} & & &  \\
