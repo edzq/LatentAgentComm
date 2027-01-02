@@ -23,7 +23,7 @@ A message should not erase input that the receiver still needs. \method{C2C} sco
 Most designs above concern one link. An agent in a MAS may also have to combine messages from several senders. Two \method{C2C} projectors that were trained separately work together without retraining, and raise MMLU accuracy from 60.71 with the better sender to 64.60 \citep{fu2026c2c}. Combining is harder when each sender holds a different part of the answer. When three agents each hold one necessary fact, merging their caches solves 7\% of the problems in one task family, and letting each agent compute on the previous agent's cache solves 97\% \citep{arxiv260701308}.
 
 \paragraph{Design implications.}
-These results suggest three hypotheses. For missing evidence, let the receiver say what it needs, and train where it cannot see the source. For missing reasoning, send states formed while the sender works on the problem. For missing computation, stay close to the cache that the receiver would compute itself.
+These results suggest three hypotheses. For missing evidence, let the receiver say what it needs, and train where it cannot see the source. For missing reasoning, send states formed while the sender works on the problem. For missing computation, stay close to the cache the receiver would compute.
 
 % Placed here so that the table appears near Section 5.
 \input{tab_evidence_map}

@@ -58,7 +58,7 @@ Latent workflows can beat the receiver alone, but few results show that the send
 Reuse cuts the time to first token by up to 4.71$\times$ in \method{RelayCaching} \citep{geng2026relaycaching} and 7.82$\times$ in \method{KVCOMM} \citep{ye2025kvcomm}, but it does not shorten generation. \method{LRAgent} reduces this time by up to 4.44$\times$ on an emulated trace, yet HotpotQA runs take 11.96 seconds instead of 12.28 \citep{jeon2026lragent}. The network can erase the saving: with 12 users, moving the cache takes 3.35 seconds in a simulated edge handover, against 1.25 for recomputing it \citep{lee2026edgehandover}. A translated \method{XKV} message takes 672~KiB, against 112~MiB for the raw cache and 215 bytes of text.
 
 \paragraph{Task quality.}
-\method{RelayCaching} stays within about a point of full prefill on GSM8K. \method{KVCOMM} does well there too, but on AIME it falls from 17.5--19.2\% to 8.3--11.7\%, which the authors attribute mainly to a shorter decoding length. Results vary more when the models differ. \method{HeteroFold} matches text on a group decision task, but one of its transfers lowers Qasper from 45.59 to 21.58 \citep{arxiv260932259}.
+\method{RelayCaching} stays within about a point of full prefill on GSM8K. \method{KVCOMM} does well there too, but on AIME it falls from 17.5--19.2\% to 8.3--11.7\%, which the authors attribute mainly to a shorter decoding length. Results vary more when the models differ. \method{HeteroFold} matches text on a group decision task, but one transfer lowers Qasper from 45.59 to 21.58 \citep{arxiv260932259}.
 
 \paragraph{Summary.}
 Reuse reliably saves prefill time. Whole-task savings are smaller and less certain.
