@@ -38,7 +38,7 @@
 % (c) teams
 \begin{scope}[yshift=-50mm]
 \fill[teaserlatent!8,rounded corners=2pt] (0,0) rectangle (76,-26);
-\node[head,text=teaserlatent] at (1,-3) {(c) Latent links in a team of agents};
+\node[head,text=teaserlatent] at (1,-3) {(c) Latent communication across a MAS};
 % chain
 \node[dot] (c1) at (5,-11.5) {}; \node[dot] (c2) at (13.5,-11.5) {}; \node[dot] (c3) at (22,-11.5) {};
 \draw[link] (c1) -- (c2); \draw[link] (c2) -- (c3);
@@ -54,6 +54,6 @@
 \node[note] at (1,-23.6) {Every link passes a state from a sender to a receiver.};
 \end{scope}
 \end{tikzpicture}
-\caption{An example of text and latent communication, and its extension to teams. Agents usually exchange text (a). In latent communication, the sender's state itself reaches the receiver (b). Larger teams combine several such links (c).}
+\caption{An example of text and latent communication in a multi-agent system (MAS). Agents usually exchange text (a). In latent communication, the sender's state itself reaches the receiver (b). A MAS combines several such links (c).}
 \label{fig:teaser}
 \end{figure}

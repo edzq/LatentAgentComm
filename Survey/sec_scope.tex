@@ -2,8 +2,8 @@
 \section{Definition and Scope}
 \label{sec:scope}
 
-\textbf{Latent inter-agent communication} is a protocol in which a state produced by a sender agent, conditioned on its observation or computation, is delivered to a receiver as a continuous representation, and is intended to alter the receiver's task-relevant computation without first being serialized into natural-language text.
+We define \textbf{latent inter-agent communication} as a protocol in which a state produced by a sender agent, conditioned on its observation or computation, is delivered to a receiver as a continuous representation, and is intended to alter the receiver's task-relevant computation without first being serialized into natural-language text.
 
-The definition describes one link. A team of agents is a graph of such links, such as a chain, several senders that feed one receiver (fan-in), or all-to-all exchange during a debate. We judge what the receiver lacks for each link, so one team can combine all three cases.
+The definition describes one link, and a MAS is a graph of such links. \method{LatentMAS} passes caches along a chain from a planner to a solver \citep{zou2026latentmas}. In \method{CacheBack}, three readers send messages to one receiver (fan-in) \citep{arxiv260932046}. In \method{ThoughtComm}, three agents debate and exchange states with one another (all-to-all) \citep{zheng2025thoughtcomm}. We judge each link separately, so one MAS can combine all three cases.
 
-The definition includes hybrids of text and latent state, and excludes reasoning within a single model. We also cover systems that only move or reuse caches, because they share the same interfaces, but we do not count them as evidence that new content was communicated. The search ended on 19 December 2026. Appendix~\ref{app:scope} lists the boundaries and the selection procedure.
+The definition includes hybrids that send text and latent state together \citep{tang2025sde}. It excludes latent reasoning within a single model \citep{hao2025coconut,zhu2025latentreasoning} and debate compressed into one model \citep{yi2026latentagents}. We also cover systems that only move or reuse caches \citep{liu2026droidspeak,ye2025kvcomm}, because they share the same interfaces, but we do not count them as evidence that new content was communicated. Appendix~\ref{app:scope} gives the selection procedure.

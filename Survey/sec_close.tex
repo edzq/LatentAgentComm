@@ -2,7 +2,7 @@
 \section{Recommendations for Evaluation}
 \label{sec:evaluation}
 
-A paper should state what the receiver lacks and run the comparisons that match its claim (Table~\ref{tab:claims}). Before a swap test, confirm that the receiver does worse without the evidence than with it, and that swapped messages do not contain the answer. Papers should also report what each agent sees, the bytes sent and the end-to-end time. Appendix~\ref{app:protocol} gives a full protocol.
+A paper should state what the receiver lacks and run the comparisons that match its claim (Table~\ref{tab:claims}). Before a swap test, confirm that the receiver does worse without the evidence than with it, and that swapped messages do not contain the answer. Papers should also report what each agent sees, the bytes sent and the total time (Appendix~\ref{app:protocol}).
 
 \begin{table}[t]
 \centering\tablefont
@@ -24,17 +24,17 @@ Claim & Comparisons needed & Rules out \\
 \section{Safety and Deployment}
 \label{sec:safety}
 
-The interface itself can weaken safety. After links between frozen models are trained on harmless mathematics data, the mean score for complying with harmful requests is 31.1 with two agents, against 4.4 with text \citep{arxiv260939788}. Latent messages also escape monitors that read text \citep{arxiv261212681}. Nor are the messages private: a trained decoder recovers private inputs from a shared cache with a success rate of 0.871, which \method{LCGuard} lowers to 0.216 at some cost in helpfulness \citep{arxiv260522786}. Safety therefore has to be tested on the whole system, after the interface is trained. Appendix~\ref{app:safety} gives details.
+The interface itself can weaken safety. After links between frozen models are trained on harmless mathematics data, the mean score for complying with harmful requests is 31.1 with two agents, against 4.4 with text \citep{arxiv260939788}. Latent messages also escape monitors that read text \citep{arxiv261212681}. Nor are the messages private: a trained decoder recovers private inputs from a shared cache with a success rate of 0.871, which \method{LCGuard} lowers to 0.216 at some cost in helpfulness \citep{arxiv260522786}. Safety must therefore be tested on the whole trained system (Appendix~\ref{app:safety}).
 
 \section{Open Problems}
 \label{sec:open}
 
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=3pt]
   \item \textbf{Benchmarks with private information.} The receiver should need a fact that only the sender has. Otherwise an experiment cannot separate information transfer from generic steering.
-  \item \textbf{Alignment of many models.} Shared spaces avoid one translator per pair, but need tests across unrelated architectures and model updates.
-  \item \textbf{Adaptive messages.} Most messages have a fixed capacity. Their size could depend on how uncertain the receiver is.
+  \item \textbf{Alignment of many models.} Shared spaces avoid one translator per pair, but need tests across architectures and updates.
+  \item \textbf{Adaptive messages.} Most messages have a fixed size, which could depend on the receiver's need.
   \item \textbf{Interpretability.} A probe shows what a message contains, but not whether the receiver uses it. Probes should be paired with interventions.
-  \item \textbf{Larger teams.} Few methods test more than five agents. Swapping the message of one agent at a time would show which links a team needs. Appendix~\ref{app:open} gives details.
+  \item \textbf{Larger teams.} Few methods test more than five agents. Swapping one agent's message at a time would show which links matter (Appendix~\ref{app:open}).
 \end{itemize}
 
 \section{Conclusion}

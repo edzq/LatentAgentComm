@@ -2,9 +2,9 @@
 \section{Evidence Map}
 \label{sec:evidence-map}
 
-We read the full text of the 67 methods in Figure~\ref{fig:taxonomy} and recorded which comparisons each paper ran with its own method (Table~\ref{tab:evidence-map}).
+We read the full text of all 67 methods and recorded which comparisons each paper ran (Table~\ref{tab:evidence-map}).
 
-Of the 45 methods that pass evidence or reasoning, 33 compare with text and 33 with the receiver alone, but only 12 replace the message with one from another example. Most papers thus show that a workflow improved, and few show that the content of the message improved it. For evidence, 6 of 18 methods run both decisive tests in full. For reasoning, 14 of 27 report the strongest model alone or a baseline with matched compute. For computation, 18 of 22 systems compare with recomputation, but only 10 compare task quality with it. Across both message branches, only \method{XKV}, \method{PreLat}, \method{Draft-KV}, \method{MentorPulse} and \method{Vision Wormhole} compare with no message, a swapped message, text and the strongest model. Team size differs between the branches as well. The main experiment uses more than two agents in 17 of 27 methods for reasoning, but in only 4 of 18 for evidence. Of the 12 methods with a full swap test, only \method{TFlow} and \method{Vision Wormhole} use such teams in their main experiment. A missing mark is not a flaw in itself, because many papers ask a different question.
+Of the 45 methods that pass evidence or reasoning, 33 compare with text and 33 with the receiver alone, but only 12 replace the message with one from another example. Most papers thus show that a workflow improved, and few show that the content of the message improved it. For evidence, 6 of 18 methods run both decisive tests in full. For reasoning, 14 of 27 report the strongest model alone or a baseline with matched compute. For computation, 18 of 22 systems compare with recomputation, but only 10 compare task quality with it. Across both message branches, only \method{XKV}, \method{PreLat}, \method{Draft-KV}, \method{MentorPulse} and \method{Vision Wormhole} compare with no message, a swapped message, text and the strongest model. Team size differs as well. The main experiment uses more than two agents in 17 of 27 methods for reasoning, but in only 4 of 18 for evidence. Of the 12 methods with a full swap test, only \method{TFlow} and \method{Vision Wormhole} use such teams in their main experiment. A missing mark is not a flaw in itself, because many papers ask a different question.
 
 \section{Findings}
 \label{sec:answers}
@@ -61,4 +61,4 @@ Reuse cuts the time to first token by up to 4.71$\times$ in \method{RelayCaching
 \method{RelayCaching} stays within about a point of full prefill on GSM8K. \method{KVCOMM} does well there too, but on AIME it falls from 17.5--19.2\% to 8.3--11.7\%, which the authors attribute mainly to a shorter decoding length. Results vary more when the models differ. \method{HeteroFold} matches text on a group decision task, but one of its transfers lowers Qasper from 45.59 to 21.58 \citep{arxiv260932259}.
 
 \paragraph{Summary.}
-Reuse reliably saves prefill time. The saving for a whole task is smaller and depends on the link.
+Reuse reliably saves prefill time. Whole-task savings are smaller and less certain.
