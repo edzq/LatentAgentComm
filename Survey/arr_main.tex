@@ -36,8 +36,10 @@
 \author{Survey draft\\\small Literature search through 19 December 2026}
 \date{}
 
-% Space removed below each float in the body. Set to 0pt for the standard ACL spacing.
-\newcommand{\floattrim}{\vspace{-6pt}}
+% Space removed around floats. For the standard ACL spacing, set both trims to 0pt and delete the \abovecaptionskip line.
+\newcommand{\floattrim}{\vspace{-10pt}}  % float followed by text
+\newcommand{\stacktrim}{\vspace{-6pt}}   % float followed by another float
+\setlength{\abovecaptionskip}{6pt}
 
 % Let two full-width tables share the top of a page (float limits only, no spacing changed).
 \renewcommand{\dbltopfraction}{0.9}
@@ -75,6 +77,14 @@ The boundary between semantic communication and system-level reuse depends on wh
 
 \paragraph{Scope of the conclusions.}
 Latent interfaces require access to model internals, so the evidence comes mainly from open-weight models. Most controlled comparisons use one sender and one receiver on question answering or reasoning benchmarks. Our conclusions may not extend to larger teams, long-running agents or models available only through text interfaces. We also have not validated the proposed evaluation protocol experimentally.
+
+\section*{Reproducibility}
+
+The companion repository contains the search record, the list of papers and the coded evidence map, with the quotation from each paper that supports a code. The appendix gives the selection procedure, the coding rules and the sources of the plotted results.
+
+\section*{AI Assistance}
+
+Generative AI assisted with literature search and organization, coding of the evidence map, figure and text drafting, and language editing. The authors are responsible for the analysis and the manuscript.
 
 \bibliography{references}
 

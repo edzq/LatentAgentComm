@@ -2,7 +2,7 @@
 \section{Recommendations for Evaluation}
 \label{sec:evaluation}
 
-A paper should state what the receiver lacks and run the comparisons that match its claim (Table~\ref{tab:claims}). It should also report what each agent sees, the bytes sent and the total time (Appendix~\ref{app:protocol}).
+A paper should state what the receiver lacks and run the comparisons that match its claim (Table~\ref{tab:claims}). Before a swap test, confirm that the receiver does worse without the evidence, and that swapped messages do not contain the answer. Papers should also report what each agent sees, bytes and total time (Appendix~\ref{app:protocol}).
 
 \begin{table}[t]
 \centering\tablefont
@@ -33,12 +33,12 @@ The interface itself can weaken safety. After links between frozen models are tr
 We list six limits and opportunities (Appendix~\ref{app:open}).
 
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=3pt]
-  \item \textbf{Advantage over text.} It is unclear when a state is better than words. In one benchmark, the best learned interface on shared inputs sends about 12,700 times the bytes of text and still scores lower \citep{arxiv261203355}. Content that is hard to verbalize, such as visual detail, is a better target.
+  \item \textbf{Advantage over text.} It is unclear when a state is better than words. In one benchmark, the best learned interface on shared inputs sends about 12,700 times the bytes of text and still scores lower \citep{arxiv261203355}. Content that is hard to verbalize, such as visual detail, is a better target. Agents could also learn when to use each.
   \item \textbf{Distributed evidence.} Agents in deployed MAS hold different documents, tools and access rights. Benchmarks should make them combine such facts, where simple cache merging can fail \citep{arxiv260701308}.
   \item \textbf{Larger MAS.} Only 5 of the 45 methods that pass evidence or reasoning test more than five agents. With a fixed budget, \method{LatCom} loses accuracy from three to eight senders \citep{arxiv260937017}. Swapping one agent's message at a time would show which links matter.
   \item \textbf{Two-way exchange.} In most designs, the receiver cannot influence what it gets. It should be able to state its need, ask again or refuse.
   \item \textbf{Model replacement.} A trained translator can break when either model is replaced. \method{LatBridge} reuses interfaces only while its bridge model stays fixed \citep{arxiv261027813}. Shared spaces need tests on unseen models.
-  \item \textbf{Oversight.} People cannot read latent messages, and the text sent beside a cache can hide tampering \citep{brito2026lie}. An explanation should predict the effect of editing a message.
+  \item \textbf{Oversight.} People cannot read latent messages, and the text sent beside a cache can hide tampering \citep{brito2026lie}. Probes show what a message contains, not whether the receiver uses it. An explanation should predict the effect of editing a message.
 \end{itemize}
 
 \section{Conclusion}
