@@ -5,7 +5,7 @@
 Building a latent message takes four decisions (Figure~\ref{fig:pipeline}). We compare them through ablations, which change one decision inside a single system (Table~\ref{tab:ablations}). Appendix~\ref{app:build} gives the details.
 
 \paragraph{State.}
-Embeddings are small and portable, while KV caches carry the most detail and are the most tied to one architecture. When the state is formed can matter more than its type. If \method{Draft-KV} sends the cache of the prompt instead of the drafted answer, accuracy falls from 83.53 to 49.83 and no longer depends on the correct message \citep{arxiv260934754}. The receiver already sees the prompt, so only the draft adds the sender's work.
+Embeddings are small and portable, while KV caches carry the most detail and are the most tied to one architecture. When the state is formed can matter more than its type. \method{Draft-KV} scores 34 points lower if it sends the cache of the prompt instead of the drafted answer \citep{arxiv260934754}. The receiver already sees the prompt, so only the draft adds the sender's work.
 
 \paragraph{Selection.}
 A small part of the state can be enough. \method{KITE} sends one layer and beats \method{LatentMAS}, which sends about 36 times as much, by 86.5 to 76.8 on HumanEval+ \citep{arxiv261008820}. The receiver can also help choose. At 8$\times$ compression, \method{CacheBack} keeps 93\% of the annotated evidence, against 68\% for the best selector that ignores the receiver's request \citep{arxiv260932046}.
@@ -17,13 +17,13 @@ A small part of the state can be enough. \method{KITE} sends one layer and beats
 Most methods for different models train one map per ordered pair, so a MAS with $N$ models needs up to $N(N-1)$ maps. Shared spaces need one or two modules per model. The training signal should match the need. When Dense Latent Communication skips the phase that reconstructs the receiver's cache, accuracy falls by about 3 points if the receiver sees the input, but from 89.14 to 43.88 if it does not \citep{chen2026dense}. An interface trained only for answers can appear to work as long as the receiver sees the question.
 
 \paragraph{Fusion.}
-A message should not erase input that the receiver still needs. \method{C2C} scores 20.70 when the translated cache overwrites the receiver's own, and 44.88 when it is added \citep{fu2026c2c}. Familiar entry points also help: \method{Vision Wormhole} scores 75.8 through image tokens and 60.2 through a learned soft prefix \citep{liu2026visionwormhole}.
+A message should not erase input that the receiver still needs. \method{C2C} scores 20.70 when the translated cache overwrites the receiver's own, and 44.88 when it is added \citep{fu2026c2c}.
 
 \paragraph{Combination in a MAS.}
-Most designs above concern one link. An agent in a MAS may also have to combine messages from several senders. Two \method{C2C} projectors that were trained separately work together without retraining, and raise MMLU accuracy from 60.71 with the better sender to 64.60 \citep{fu2026c2c}. Combining is harder when each sender holds a different part of the answer. When three agents each hold one necessary fact, merging their caches solves 7\% of the problems in one task family, and letting each agent compute on the previous agent's cache solves 97\% \citep{arxiv260701308}.
+An agent in a MAS may also have to combine messages from several senders. Two \method{C2C} projectors that were trained separately work together without retraining, and raise MMLU accuracy from 60.71 with the better sender to 64.60 \citep{fu2026c2c}. Combining is harder when each sender holds a different part of the answer. When three agents each hold one necessary fact, merging their caches solves 7\% of the problems in one task family, and letting each agent compute on the previous agent's cache solves 97\% \citep{arxiv260701308}. How to merge without losing facts is an open problem.
 
 \paragraph{Design implications.}
-These results suggest three hypotheses. For missing evidence, let the receiver say what it needs, and train where it cannot see the source. For missing reasoning, send states formed while the sender works on the problem. For missing computation, stay close to the cache the receiver would compute.
+These results suggest three hypotheses. For missing evidence, let the receiver say what it needs. For missing reasoning, send states formed while the sender works. For missing computation, stay close to the receiver's own cache.
 
 % Placed here so that the table appears near Section 5.
 \input{tab_evidence_map}

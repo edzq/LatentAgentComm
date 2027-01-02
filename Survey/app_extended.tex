@@ -176,17 +176,25 @@ Studies with many agents should plot results against both the number of agents a
 \section{Open Problems in Detail}
 \label{app:open}
 
-\paragraph{Causal benchmarks with private information.}
-Benchmarks should make the receiver need a fact, observation, tool result or intermediate computation that only the sender has. Otherwise an experiment cannot separate information transfer from generic steering or duplicated evidence.
+This appendix extends the six limits in Section~\ref{sec:open} and adds four others.
 
-\paragraph{Many-to-many heterogeneous alignment.}
-Learned translators can be accurate, but the number of pairs grows quadratically with the number of models. Shared hubs, compositional maps, vocabulary anchors and modality bridges are promising, but need tests across unrelated architectures, tokenizers, languages and model updates.
+\paragraph{Advantage over text.}
+Text is short, works with any model and can be checked. A latent message has to earn its extra cost. In the benchmark of \citet{arxiv261203355}, the best learned interface on shared inputs scores 69.45, against 81.27 for a text workflow, and sends about 12,700 times as many bytes. Part of the reported advantage may also come from training, since many studies train the latent interface and leave the text sender as it is (Section~\ref{sec:answers}). We see two directions. One is to look for content that text carries poorly, such as visual detail, uncertainty over several answers or a partly finished computation. The other is to let agents choose between text and state for each message, and to learn when the state is worth its cost.
 
-\paragraph{Adaptive-rate communication.}
-Most latent messages have a fixed capacity. Sparse coding \citep{wu2026sparsecoding}, selective KV layers \citep{shi2026kvcomm} and compression with residual recovery \citep{li2026obf} show that messages can be made smaller. The next step is to let the size follow the uncertainty of the task and the value of the added information.
+\paragraph{Distributed evidence.}
+In the 27 methods for missing reasoning, the agents see the same input in the main experiment, so the receiver could attempt the task alone. Benchmarks should make the receiver need a fact, observation, tool result or intermediate computation that only the sender has. Otherwise an experiment cannot separate information transfer from generic steering or duplicated evidence. Harder versions would spread the facts over several agents, so that no single message is enough, and include conflicting or outdated facts.
 
-\paragraph{Semantic interpretability.}
-Probes, sparse-autoencoder features and reconstructions can show that a message contains information, not that the receiver uses it. They should be paired with interventions on the receiver and measured effects on the task.
+\paragraph{Larger MAS.}
+Of the 45 methods that pass evidence or reasoning, 29 run a test with more than two agents, but only five go beyond five. More agents do not always help. With a fixed budget of 64 vectors, \method{LatCom} falls from 89.8 on GSM8K with three senders to 87.2 with eight \citep{arxiv260937017}, while the coordinator of \method{MACF} keeps improving up to six senders \citep{arxiv260500444}. Swapping the message of one agent at a time would show which links a team needs. It would also show how far an error in one message spreads, which matters more in a chain than in a pair. A further question is which links should be latent at all, since a MAS can use text where people need to check the exchange.
+
+\paragraph{Two-way exchange.}
+Most methods fix in advance which layers, positions or vectors to send. Sparse coding \citep{wu2026sparsecoding}, selective KV layers \citep{shi2026kvcomm} and compression with residual recovery \citep{li2026obf} make messages smaller, but the receiver does not take part in the choice. \method{CacheBack} shows the value of a request: at 8$\times$ compression it keeps 93\% of the annotated evidence, against 68\% for the best selector that ignores the request \citep{arxiv260932046}. Later protocols could let the receiver ask again when a message is not enough, signal doubt, or refuse a message that conflicts with its own input.
+
+\paragraph{Model replacement.}
+Learned translators can be accurate, but the number of pairs grows quadratically with the number of models, and a translator may have to be trained again when a model is updated. \method{LatBridge} keeps a bridge model fixed, so that replacing an agent affects only one of two interfaces. Its authors note that a change of the bridge itself may require adapting both sides \citep{arxiv261027813}. Shared hubs, compositional maps, vocabulary anchors and modality bridges are promising, but need tests on unseen models and across architectures, tokenizers and languages.
+
+\paragraph{Oversight.}
+Probes, sparse-autoencoder features and reconstructions can show that a message contains information, not that the receiver uses it. The text that agents show beside a latent message is not a reliable record either, because it can look plausible while the cache was replaced or rescaled \citep{brito2026lie}. Explanations should therefore be tested by intervention. If an explanation says that a message carries a fact, editing that fact in the message should change the receiver's answer accordingly.
 
 \paragraph{Protocol and systems co-design.}
 Prototypes often assume that activations can be moved freely. Deployment also needs serialization, quantization, transport and scheduling, besides the safeguards in Section~\ref{sec:safety}. The systems in Table~\ref{tab:systems} supply useful components, but their cache reuse should not be mistaken for semantic transfer.
@@ -197,5 +205,5 @@ Latent state may contain information that a text policy would redact, and it can
 \paragraph{Joint optimization and credit assignment.}
 Continuous interfaces allow training across agent boundaries, as in \method{DiffMAS} and \method{RecursiveMAS}. The challenge is to improve the task reward while keeping agents modular and preventing collusive or uninterpretable codes.
 
-\paragraph{Larger teams.}
-Of the 45 methods that pass evidence or reasoning, 29 run a test with more than two agents, but few go beyond five. A swap test that replaces the message of one agent at a time would show which links a team needs. Many papers also report a single run, although several of the effects in Section~\ref{sec:answers} are only a few points wide.
+\paragraph{Statistical reliability.}
+Many papers report a single run, although several of the effects in Section~\ref{sec:answers} are only a few points wide. Repeated runs and intervals would show which of these effects hold.

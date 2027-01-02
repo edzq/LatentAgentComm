@@ -2,7 +2,7 @@
 \section{Recommendations for Evaluation}
 \label{sec:evaluation}
 
-A paper should state what the receiver lacks and run the comparisons that match its claim (Table~\ref{tab:claims}). Before a swap test, confirm that the receiver does worse without the evidence than with it, and that swapped messages do not contain the answer. Papers should also report what each agent sees, the bytes sent and the total time (Appendix~\ref{app:protocol}).
+A paper should state what the receiver lacks and run the comparisons that match its claim (Table~\ref{tab:claims}). It should also report what each agent sees, the bytes sent and the total time (Appendix~\ref{app:protocol}).
 
 \begin{table}[t]
 \centering\tablefont
@@ -19,6 +19,7 @@ Claim & Comparisons needed & Rules out \\
 \textbf{It beats text} & Text sender with the same training and budget & Training only one side \\
 \bottomrule
 \end{tabularx}
+\floattrim
 \end{table}
 
 \section{Safety and Deployment}
@@ -26,17 +27,20 @@ Claim & Comparisons needed & Rules out \\
 
 The interface itself can weaken safety. After links between frozen models are trained on harmless mathematics data, the mean score for complying with harmful requests is 31.1 with two agents, against 4.4 with text \citep{arxiv260939788}. Latent messages also escape monitors that read text \citep{arxiv261212681}. Nor are the messages private: a trained decoder recovers private inputs from a shared cache with a success rate of 0.871, which \method{LCGuard} lowers to 0.216 at some cost in helpfulness \citep{arxiv260522786}. Safety must therefore be tested on the whole trained system (Appendix~\ref{app:safety}).
 
-\section{Open Problems}
+\section{Open Problems and Opportunities}
 \label{sec:open}
 
+We list six limits and opportunities (Appendix~\ref{app:open}).
+
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=3pt]
-  \item \textbf{Benchmarks with private information.} The receiver should need a fact that only the sender has. Otherwise an experiment cannot separate information transfer from generic steering.
-  \item \textbf{Alignment of many models.} Shared spaces avoid one translator per pair, but need tests across architectures and updates.
-  \item \textbf{Adaptive messages.} Most messages have a fixed size, but receivers' needs vary.
-  \item \textbf{Interpretability.} A probe shows what a message contains, but not whether the receiver uses it. Probes should be paired with interventions.
-  \item \textbf{Larger teams.} Few methods test more than five agents. Swapping one agent's message at a time would show which links matter (Appendix~\ref{app:open}).
+  \item \textbf{Advantage over text.} It is unclear when a state is better than words. In one benchmark, the best learned interface on shared inputs sends about 12,700 times the bytes of text and still scores lower \citep{arxiv261203355}. Content that is hard to verbalize, such as visual detail, is a better target.
+  \item \textbf{Distributed evidence.} Agents in deployed MAS hold different documents, tools and access rights. Benchmarks should make them combine such facts, where simple cache merging can fail \citep{arxiv260701308}.
+  \item \textbf{Larger MAS.} Only 5 of the 45 methods that pass evidence or reasoning test more than five agents. With a fixed budget, \method{LatCom} loses accuracy from three to eight senders \citep{arxiv260937017}. Swapping one agent's message at a time would show which links matter.
+  \item \textbf{Two-way exchange.} In most designs, the receiver cannot influence what it gets. It should be able to state its need, ask again or refuse.
+  \item \textbf{Model replacement.} A trained translator can break when either model is replaced. \method{LatBridge} reuses interfaces only while its bridge model stays fixed \citep{arxiv261027813}. Shared spaces need tests on unseen models.
+  \item \textbf{Oversight.} People cannot read latent messages, and the text sent beside a cache can hide tampering \citep{brito2026lie}. An explanation should predict the effect of editing a message.
 \end{itemize}
 
 \section{Conclusion}
 
-What a latent communication result means depends on what the receiver lacked. Latent messages can deliver missing evidence. On shared inputs, similar gains can come from the sender's content or from the interface alone, and a swapped message helps to tell them apart. Cache reuse saves prefill time more reliably than total time.
+What a latent communication result means depends on what the receiver lacked. Latent messages can deliver missing evidence. On shared inputs, similar gains can come from the sender's content or from the interface alone, and a swapped message helps to tell them apart. Cache reuse saves prefill time more reliably than total time. Larger MAS and distributed evidence are the next tests.
